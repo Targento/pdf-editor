@@ -17,9 +17,10 @@ const CORE = 'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1/';
 const CORE_FILES = ['tesseract-core-simd-lstm.wasm.js', 'tesseract-core-lstm.wasm.js', 'tesseract-core-simd.wasm.js', 'tesseract-core.wasm.js'];
 
 async function get(url) {
-  for (let i = 0; i < 3; i++) {
+  // CI runners sometimes lose DNS for a while (getaddrinfo ENOTFOUND): retry for about a minute
+  for (let i = 0; i < 6; i++) {
     try { const r = await fetch(url); if (!r.ok) throw new Error(r.status + ' ' + url); return Buffer.from(await r.arrayBuffer()); }
-    catch (e) { if (i === 2) throw e; await new Promise(r => setTimeout(r, 1500)); }
+    catch (e) { if (i === 5) throw e; console.log(`  retry ${i + 1} ${url}: ${e.cause?.code || e.message}`); await new Promise(r => setTimeout(r, 2000 * 2 ** i)); }
   }
 }
 async function vendor(url, rel, integrity) {
