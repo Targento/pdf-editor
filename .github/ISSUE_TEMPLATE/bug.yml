@@ -1,0 +1,29 @@
+name: Помилка
+description: Щось працює не так
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "**Не прикріплюйте справжні документи, підписи чи паспорти.** Якщо помилка залежить від файлу — опишіть його або зробіть копію без особистих даних."
+  - type: textarea
+    id: what
+    attributes:
+      label: Що сталося
+      description: Що робили, що очікували, що вийшло
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes:
+      label: Кроки, щоб повторити
+      placeholder: "1. Відкрив PDF на 3 сторінки\n2. Натиснув «Підпис»…"
+  - type: input
+    id: version
+    attributes:
+      label: Версія
+      description: Допомога (F1) → Про програму
+      placeholder: "1.4.0"
+  - type: input
+    id: env
+    attributes:
+      label: Браузер і пристрій
+      placeholder: "Chrome 140, Windows 11 / Safari, iPhone"

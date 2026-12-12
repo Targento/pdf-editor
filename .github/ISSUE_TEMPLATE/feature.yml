@@ -1,0 +1,14 @@
+name: Ідея або побажання
+description: Нова функція чи покращення
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: Що потрібно і для чого
+      description: Яку задачу це вирішить
+    validations: { required: true }
+  - type: textarea
+    id: how
+    attributes:
+      label: Як ви це бачите

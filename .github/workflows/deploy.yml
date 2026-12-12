@@ -1,0 +1,116 @@
+name: Deploy
+
+# One GitHub Pages site holds both environments:
+#   /          prod    = latest release tag vX.Y.Z (or prod_ref when run by hand, e.g. for a rollback)
+#   /staging/  staging = main
+# Every deploy re-runs CI on main first, then smoke-tests both live URLs.
+on:
+  push:
+    branches: [main]
+  workflow_call:
+    inputs:
+      prod_ref:
+        type: string
+        default: ''
+  workflow_dispatch:
+    inputs:
+      prod_ref:
+        description: 'Tag to serve as prod (empty = latest vX.Y.Z). Use an older tag to roll back.'
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  test:
+    # a release (or a manual rollback) passes prod_ref; its tag was already tested
+    if: inputs.prod_ref == ''
+    uses: ./.github/workflows/ci.yml
+    with:
+      ref: main
+
+  build:
+    needs: [test]
+    if: always() && (needs.test.result == 'success' || needs.test.result == 'skipped')
+    runs-on: ubuntu-latest
+    outputs:
+      prod_ref: ${{ steps.refs.outputs.prod }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, path: main, fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Pick the prod tag
+        id: refs
+        working-directory: main
+        run: |
+          want="${{ inputs.prod_ref }}"
+          if [ -z "$want" ]; then want=$(git tag --list 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -n1); fi
+          if [ -n "$want" ] && ! git rev-parse -q --verify "refs/tags/$want" >/dev/null; then echo "::error::Tag $want not found"; exit 1; fi
+          echo "prod=$want" >> "$GITHUB_OUTPUT"
+          echo "staging=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+          echo "Prod: ${want:-<no release yet>}, staging: main@$(git rev-parse --short HEAD)" >> "$GITHUB_STEP_SUMMARY"
+      - name: Check out prod tag
+        if: steps.refs.outputs.prod != ''
+        run: git -C main worktree add ../prod "${{ steps.refs.outputs.prod }}"
+      - name: Assemble site
+        run: |
+          if [ -d prod ]; then
+            node main/scripts/build-site.mjs --src prod --out _site --channel prod --ref "${{ steps.refs.outputs.prod }}"
+          else
+            mkdir -p _site
+            printf '<!doctype html><meta charset="utf-8"><title>Редактор PDF</title><meta http-equiv="refresh" content="0;url=staging/"><a href="staging/">Перша версія ще не випущена — відкрити staging</a>' > _site/index.html
+          fi
+          node main/scripts/build-site.mjs --src main --out _site/staging --channel staging --ref "main@${{ steps.refs.outputs.staging }}"
+          touch _site/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: _site }
+
+  deploy:
+    needs: build
+    if: always() && needs.build.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    outputs:
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v4
+
+  smoke:
+    name: Smoke test live (${{ matrix.env }})
+    needs: [build, deploy]
+    if: always() && needs.deploy.result == 'success'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        env: [staging, prod]
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Wait for Pages and run @smoke
+        env:
+          BASE_URL: ${{ needs.deploy.outputs.url }}${{ matrix.env == 'staging' && 'staging/' || '' }}
+        run: |
+          if [ "${{ matrix.env }}" = prod ] && [ -z "${{ needs.build.outputs.prod_ref }}" ]; then echo "No release yet — prod smoke skipped"; exit 0; fi
+          for i in $(seq 1 20); do curl -fsS "${BASE_URL}version.json" >/dev/null && break; sleep 6; done
+          npx playwright test --project=chromium --grep @smoke
+      - name: Refresh the update feed cache
+        if: matrix.env == 'prod'
+        run: curl -fsS "https://purge.jsdelivr.net/gh/${{ github.repository }}@latest/version.json" || true
