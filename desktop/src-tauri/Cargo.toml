@@ -1,6 +1,6 @@
 [package]
 name = "pdf-editor"
-version = "1.5.1"
+version = "1.6.0"
 description = "Редактор PDF: підпис документів зі скану, текст, розпізнавання, малювання, експорт"
 authors = ["Targento"]
 repository = "https://github.com/Targento/pdf-editor"
