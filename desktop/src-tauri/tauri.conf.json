@@ -8,6 +8,7 @@
     "frontendDist": "../dist"
   },
   "app": {
+    "withGlobalTauri": true,
     "windows": [
       {
         "label": "main",
@@ -44,6 +45,13 @@
       "wix": {
         "language": "uk-UA"
       }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDBBMDYyN0MyRTIyRTRFMTAKUldRUVRpN2l3aWNHQ3J6NENET2ZKS2RsaU9QN2VzTUg2Y2FGK1kyMVJNdmNNZHpQcjNSOHRLU3cK",
+      "endpoints": ["https://github.com/Targento/pdf-editor/releases/latest/download/latest.json"],
+      "windows": { "installMode": "passive" }
     }
   }
 }

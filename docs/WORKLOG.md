@@ -2,6 +2,8 @@
 
 Нові записи — зверху. Формат: `дата — автор — що зроблено (PR/коміт)`.
 
+- 2026-12-12 — claude — Автооновлення програми для Windows: `tauri-plugin-updater`, команди `update_check`/`update_install` (Rust), кнопка «Оновити й перезапустити» в Допомозі. CI підписує інсталятор ключем із секрету `TAURI_SIGNING_PRIVATE_KEY` і кладе `latest.json` у GitHub Release; реліз без ключа зупиняється. Правило 8 в AGENTS.md доповнено запитами оновлення. Ключ генерує власник (`desktop/README.md` → «Автооновлення»). E2E: `desktop-update.spec.mjs`.
+
 - 2026-12-12 — claude — Орфографія, мова інтерфейсу, шрифти. Перевірка правопису на Hunspell (`hunspell-asm` у Web Worker, словники wooorm з jsDelivr, кеш в IndexedDB, підкреслення через CSS Highlight API; nspell відкинуто: 4,4 с і 373 МБ на українському словнику проти 0,2 с і ~44 МБ). Переклад інтерфейсу на рівні DOM (`i18n/en.js`, `i18n/ru.js`, ключі збирає `scripts/i18n-keys.mjs`, CI перевіряє повноту). Системні шрифти з метрично сумісними замінниками і 17 нових вбудованих. Програма для Windows має всередині Hunspell, словники uk/en/ru з ліцензіями, переклади й нові шрифти. Порівняння версій: Допомога → «Версії програми», `docs/FEATURES.md`. `build-site.mjs` тепер копіює `i18n/`. E2E: `lang-spell.spec.mjs`, аудит верстки англійською й російською.
 
 - 2026-12-12 — claude — Етап 1 програми для Windows: Tauri 2 у `desktop/`, офлайн-збірка сторінки `scripts/build-desktop.mjs` (бібліотеки, ядро OCR, шрифти — локально з перевіркою SRI), іконка `desktop/app-icon.svg` (червона «PDF» з олівцем, зроблена Codex; також значок сайту), CI `desktop.yml` (інсталятори NSIS/MSI, перевірка запуску), інсталятори в GitHub Release.

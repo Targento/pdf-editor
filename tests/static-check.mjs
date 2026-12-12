@@ -65,6 +65,16 @@ if (cargoVer !== vj.version) fail(`desktop/src-tauri/Cargo.toml version ${cargoV
 const tconf = JSON.parse(await readFile('desktop/src-tauri/tauri.conf.json', 'utf8'));
 if (tconf.version !== '../../package.json') fail('tauri.conf.json must take its version from package.json');
 if (tconf.app?.windows?.[0]?.dragDropEnabled !== false) fail('tauri.conf.json: dragDropEnabled must be false, or dropping a PDF on the window stops working');
+// self-update: only the newest GitHub Release of this repository; the public key is base64 (minisign) or not set yet
+const updc = tconf.plugins?.updater;
+if (!updc) fail('tauri.conf.json: plugins.updater is missing');
+else {
+  if (JSON.stringify(updc.endpoints) !== JSON.stringify(['https://github.com/Targento/pdf-editor/releases/latest/download/latest.json'])) fail('tauri.conf.json: updater endpoint must be the latest GitHub Release of Targento/pdf-editor');
+  if (updc.pubkey && !/^[A-Za-z0-9+/]+=*$/.test(updc.pubkey)) fail('tauri.conf.json: plugins.updater.pubkey must be the base64 text of the .key.pub file');
+  if (updc.windows?.installMode !== 'passive') fail('tauri.conf.json: updater installMode must be passive');
+}
+if (process.env.RELEASE_TAG && !updc?.pubkey) fail(`release ${process.env.RELEASE_TAG}: set plugins.updater.pubkey in tauri.conf.json, or installed programs cannot update (desktop/README.md → «Автооновлення»)`);
+if (tconf.bundle?.createUpdaterArtifacts) fail('tauri.conf.json: keep createUpdaterArtifacts off; CI turns it on only when the signing key is there');
 if (!/## \[Unreleased\]/.test(cl)) fail('CHANGELOG.md has no [Unreleased] section');
 const tag = process.env.RELEASE_TAG;
 if (tag && tag !== 'v' + vj.version) fail(`tag ${tag} does not match version ${vj.version}`);

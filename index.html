@@ -1970,6 +1970,8 @@ const APP_VERSION='1.4.0',APP_DATE='2026-12-12';
 const REPO='Targento/pdf-editor',HOME_URL='https://targento.github.io/pdf-editor/';
 /* jsDelivr is the only update source the page's security policy allows; it mirrors the GitHub repository */
 const UPDATE_URL=`https://cdn.jsdelivr.net/gh/${REPO}@main/version.json`;
+/* the Windows program (Tauri) updates itself: latest.json of the newest GitHub Release, installer checked by its signature */
+const TAURI=window.__TAURI__?.core?.invoke?window.__TAURI__.core:null;
 const CHANGES=[
   ['1.4.0','2026-12-12',['Режим читання: сторінка на весь екран, гортання стрілками, коліщатком, свайпом; розворот на дві сторінки.','Навігація сторінками: стрілки й перехід на номер сторінки.',"М'який режим для очей: теплі або темні сторінки, вмикання за розкладом.",'Розділ «Допомога»: інструкція, кнопки, клавіші, перевірка оновлень.','Вкладка «Файл»: відкрити, створити документ, зберегти в той самий файл, зберегти як (тип, назва, папка).','Папка для збереження за замовчуванням (Chrome, Edge).','Порядок значків швидкого доступу — перетягуванням мишею.','Текст на кнопках більше не вилазить за межі.']],
   ['1.3.0','2026-12-11',['Захист PDF паролем або PIN-кодом (AES-256), обмеження друку, копіювання й змін.','Відкриття захищених PDF.','Сумісність файлів з Adobe Reader, Word і MuPDF перевірена.','Панель швидкого доступу ховається кнопкою ★ або клавішею Q.']],
@@ -2007,7 +2009,7 @@ const EDITIONS=[
     ['Повний екран','+','+','-'],
     ['AI для фото (прибирання складного фону)','+','потрібен інтернет','не завжди'],
     ['Встановлення','не потрібне','інсталятор','не потрібне'],
-    ['Оновлення','саме, після оновлення сторінки','новий інсталятор з GitHub','оновлює власник']]]];
+    ['Оновлення','саме, після оновлення сторінки','саме: «Оновити й перезапустити»','оновлює власник']]]];
 const edMark=v=>v==='+'?'<span class="ed-y" aria-label="так">✓</span>':v==='-'?'<span class="ed-n" aria-label="ні">—</span>':esc(v);
 function helpHtml(t){
   if(t==='editions')return `<p>Програма існує в трьох версіях. Основне вміють усі; додаткове залежить від того, де вона працює. Ваша версія виділена.</p>
@@ -2076,16 +2078,24 @@ function helpHtml(t){
     return `<div class="vbox"><span class="big">${APP_VERSION}</span><span>від ${APP_DATE.split('-').reverse().join('.')}</span><button class="btn pri" data-h="check">Перевірити оновлення</button></div>
     <div id="uState" class="ustate ${nv?'new':upd.last&&!upd.err?'ok':''}" aria-live="polite">${nv?updNewHtml(nv):upd.err&&upd.last?'Не вдалося перевірити: '+esc(upd.err):upd.last?'У вас остання версія.':'Натисніть «Перевірити оновлення».'}<br><small class="hint">${st}</small></div>
     <label class="chk"><input type="checkbox" id="updAuto" ${prefs.updAuto!==false?'checked':''}> Перевіряти оновлення автоматично раз на добу</label>
-    <p class="hint">Перевірка лише читає номер останньої версії з репозиторію проєкту. Жодних даних про вас чи ваші документи не передається.</p>
+    <p class="hint">Перевірка лише читає номер останньої версії з репозиторію проєкту. Жодних даних про вас чи ваші документи не передається.</p>${TAURI?'<p class="hint">Програма для Windows оновлюється сама до останньої версії: кнопка «Оновити й перезапустити» завантажує її, перевіряє підпис і перезапускає програму. Незбережені документи спершу треба зберегти.</p>':''}
     <h3>Історія змін</h3>${CHANGES.map(([v,d,l])=>`<p><b>${v}</b> <span class="hint">${d.split('-').reverse().join('.')}</span></p><ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('')}`}
   return ''}
-function updNewHtml(nv){return `<b>Доступна нова версія ${esc(nv.version)}</b>${nv.date?' від '+esc(nv.date.split('-').reverse().join('.')):''}.${Array.isArray(nv.notes)&&nv.notes.length?`<ul>${nv.notes.slice(0,8).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}<a class="btn pri" href="${esc(nv.url||HOME_URL)}" target="_blank" rel="noopener">Відкрити нову версію</a>`}
+function updNewHtml(nv){return `<b>Доступна нова версія ${esc(nv.version)}</b>${nv.date?' від '+esc(nv.date.split('-').reverse().join('.')):''}.${Array.isArray(nv.notes)&&nv.notes.length?`<ul>${nv.notes.slice(0,8).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${TAURI?'<button class="btn pri" data-h="install">Оновити й перезапустити</button>':`<a class="btn pri" href="${esc(nv.url||HOME_URL)}" target="_blank" rel="noopener">Відкрити нову версію</a>`}`}
+async function installUpdate(b){
+  if(isDirty()){toast('Спершу збережіть документ: після оновлення програма перезапуститься.',5000);return}
+  b.disabled=true;b.textContent='Завантажую оновлення…';
+  try{await TAURI.invoke('update_install')}/* on success the program restarts and never gets here */
+  catch(err){b.disabled=false;b.textContent='Оновити й перезапустити';toast('Не вдалося оновити: '+(err?.message||err),6000)}}
 function renderHelp(){requestAnimationFrame(()=>$(`#helpm [data-ht="${helpTab}"]`)?.scrollIntoView({block:'nearest',inline:'nearest'}));$$('#helpm [data-ht]').forEach(b=>{b.setAttribute('aria-selected',b.dataset.ht===helpTab);b.tabIndex=b.dataset.ht===helpTab?0:-1});$('#hVer').textContent='версія '+APP_VERSION;$('#helpBody').innerHTML=helpHtml(helpTab);$('#helpBody').scrollTop=0}
 function openHelp(tab){endEdit();if(tab)helpTab=tab;$('#helpm').hidden=false;renderHelp();$(`#helpm [data-ht="${helpTab}"]`).focus()}
 function closeHelp(){$('#helpm').hidden=true;$('#bHelp').focus()}
 async function checkUpdate(manual){
   upd.last=Date.now();
-  try{const r=await fetch(UPDATE_URL+'?t='+Math.floor(Date.now()/3.6e6),{cache:'no-store'});if(!r.ok)throw new Error(r.status===404?'репозиторій ще не опубліковано':'сервер відповів '+r.status);
+  if(TAURI)try{const u=await TAURI.invoke('update_check');
+    upd.latest=u?{version:String(u.version),date:'',notes:String(u.notes||'').split(/\r?\n/).map(s=>s.replace(/^[-*]\s*/,'').trim()).filter(Boolean),url:`https://github.com/${REPO}/releases/latest`}:{version:APP_VERSION,date:APP_DATE,notes:[],url:''};delete upd.err}
+    catch(err){upd.err=String(err?.message||err)||'немає зв’язку з сервером оновлень'}
+  else try{const r=await fetch(UPDATE_URL+'?t='+Math.floor(Date.now()/3.6e6),{cache:'no-store'});if(!r.ok)throw new Error(r.status===404?'репозиторій ще не опубліковано':'сервер відповів '+r.status);
     const j=await r.json();if(!j||typeof j.version!=='string'||!/^\d+\.\d+\.\d+$/.test(j.version))throw new Error('невідомий формат відповіді');
     upd.latest={version:j.version,date:String(j.date||''),notes:Array.isArray(j.notes)?j.notes.map(String):[],url:/^https:\/\//.test(j.url||'')?j.url:HOME_URL};delete upd.err}
   catch(err){upd.err=err.message==='Failed to fetch'?'немає зв’язку з сервером оновлень':err.message}
@@ -2097,7 +2107,7 @@ $('#bHelp').onclick=()=>openHelp(upd.latest&&verCmp(upd.latest.version,APP_VERSI
 $('#helpm .hnav').addEventListener('click',e=>{const b=e.target.closest('[data-ht]');if(b){helpTab=b.dataset.ht;renderHelp();b.focus({preventScroll:true})}});
 $('#helpm .hnav').addEventListener('keydown',e=>{const fw=e.key==='ArrowRight'||e.key==='ArrowDown',bw=e.key==='ArrowLeft'||e.key==='ArrowUp';if(!fw&&!bw)return;e.preventDefault();const bs=$$('#helpm [data-ht]'),i=bs.findIndex(b=>b.dataset.ht===helpTab),n=bs[(i+(fw?1:bs.length-1))%bs.length];helpTab=n.dataset.ht;renderHelp();n.focus()});
 $('#helpm').addEventListener('click',e=>{if(e.target.id==='helpm'){closeHelp();return}const b=e.target.closest('[data-h]');if(!b)return;const a=b.dataset.h;
-  if(a==='close')closeHelp();else if(a==='goVersion'){helpTab='version';renderHelp()}else if(a==='check'){b.disabled=true;b.textContent='Перевіряю…';checkUpdate(true)}});
+  if(a==='close')closeHelp();else if(a==='goVersion'){helpTab='version';renderHelp()}else if(a==='check'){b.disabled=true;b.textContent='Перевіряю…';checkUpdate(true)}else if(a==='install'&&TAURI)installUpdate(b)});
 $('#helpm').addEventListener('change',e=>{if(e.target.id==='updAuto'){prefs.updAuto=e.target.checked;savePrefs()}});
 if(upd.latest&&verCmp(upd.latest.version,APP_VERSION)>0)$$('#bHelp .udot,#helpm .udot').forEach(d=>d.hidden=false);
 if(prefs.updAuto!==false&&!(upd.last>Date.now()-864e5))setTimeout(()=>checkUpdate(false),4000);

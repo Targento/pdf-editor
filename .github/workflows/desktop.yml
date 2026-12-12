@@ -47,9 +47,27 @@ jobs:
         with:
           workspaces: desktop/src-tauri -> target
 
+      # Updates: with the public key in tauri.conf.json (plugins.updater.pubkey) and the secret key in
+      # GitHub Secrets, the installer is signed and latest.json is made. A release cannot go out without it.
       - name: Build installers
         working-directory: desktop
-        run: npx tauri build
+        shell: pwsh
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          IS_RELEASE: ${{ startsWith(inputs.ref || github.ref, 'refs/tags/v') }}
+        run: |
+          $pub = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).plugins.updater.pubkey
+          $signed = [bool]$pub -and [bool]$env:TAURI_SIGNING_PRIVATE_KEY
+          if ($env:IS_RELEASE -eq 'true' -and -not $signed) {
+            Write-Error "Release without update signing: put the public key into desktop/src-tauri/tauri.conf.json (plugins.updater.pubkey) and the secret key into the TAURI_SIGNING_PRIVATE_KEY secret (see desktop/README.md)"; exit 1
+          }
+          if ($signed) {
+            $cfg = Join-Path $PWD 'src-tauri/tauri.signed.conf.json'
+            Set-Content $cfg '{ "bundle": { "createUpdaterArtifacts": true } }' -Encoding utf8NoBOM
+            npx tauri build --config $cfg }
+          else { Write-Host "::notice::Installer is not signed for updates: public key in tauri.conf.json = $([bool]$pub), secret TAURI_SIGNING_PRIVATE_KEY = $([bool]$env:TAURI_SIGNING_PRIVATE_KEY), password secret = $([bool]$env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD) (event $env:GITHUB_EVENT_NAME)"; npx tauri build }
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
       - name: Smoke test — the program starts and keeps running
         shell: pwsh
@@ -68,6 +86,21 @@ jobs:
           $b = 'desktop/src-tauri/target/release/bundle'
           Copy-Item (Get-ChildItem "$b/nsis/*.exe")[0].FullName "out/pdf-editor-$v-windows-x64-setup.exe"
           Copy-Item (Get-ChildItem "$b/msi/*.msi")[0].FullName "out/pdf-editor-$v-windows-x64.msi"
+          # latest.json: what the installed programs read to update themselves (always the newest release)
+          $sig = Get-ChildItem "$b/nsis/*.exe.sig" -ErrorAction SilentlyContinue | Select-Object -First 1
+          if ($sig) {
+            $vj = Get-Content version.json -Raw | ConvertFrom-Json
+            $setup = "pdf-editor-$v-windows-x64-setup.exe"
+            [ordered]@{
+              version  = $v
+              notes    = ($vj.notes | ForEach-Object { "- $_" }) -join "`n"
+              pub_date = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
+              platforms = @{ 'windows-x86_64' = [ordered]@{
+                signature = (Get-Content $sig.FullName -Raw).Trim()
+                url       = "https://github.com/Targento/pdf-editor/releases/download/v$v/$setup" } }
+            } | ConvertTo-Json -Depth 5 | Set-Content out/latest.json -Encoding utf8
+            Get-Content out/latest.json
+          }
           Get-ChildItem out -File | ForEach-Object { "{0}  {1}" -f (Get-FileHash $_.FullName SHA256).Hash.ToLower(), $_.Name } | Set-Content out/SHA256SUMS-windows.txt -Encoding ascii
           Get-Content out/SHA256SUMS-windows.txt
           Get-ChildItem out | Format-Table Name, Length
