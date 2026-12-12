@@ -2,6 +2,8 @@
 
 Нові записи — зверху. Формат: `дата — автор — що зроблено (PR/коміт)`.
 
+- 2026-12-13 — claude — Бокова панель «Закладки» на прохання власника (зразок — панель закладок Adobe/Edge). `state.marks` — дерево {title, p: id сторінки, t: верх цілі в пунктах PDF, open, kids}; читається з `pdf.getOutline()` під час відкриття, записується `writeOutline` у `buildPdf` (/Outlines + /PageMode /UseOutlines). Закладки сторінок, яких немає, сірі й не зберігаються; батьківська закладка без сторінки веде до першої вкладеної. Тестовий PDF зі змістом — `tests/outline-pdf.mjs`, e2e `bookmarks.spec.mjs`.
+
 - 2026-12-13 — claude — Відкриття PDF з провідника у програмі для Windows: власник обрав програму для PDF за замовчуванням, а вона відкривалася порожньою. `main.rs` бере шляхи з аргументів запуску, `tauri-plugin-single-instance` передає файл у вже відкрите вікно (подія `open-files`), команди `open_args`/`read_file`/`write_file` працюють лише з файлами, які передала система; запис через тимчасовий файл. `bundle.fileAssociations` для `.pdf`. E2E: `desktop-open-with.spec.mjs`.
 
 - 2026-12-12 — claude — Реліз 1.5.0. Кнопка «Завантажити для Windows» (стартовий екран лише на Windows, Допомога → «Версії програми», README) веде на `releases/latest/download/pdf-editor-windows-x64-setup.exe`: `desktop.yml` кладе в реліз копію інсталятора без номера версії. У самій програмі кнопки немає. E2E: `win-download.spec.mjs`.
