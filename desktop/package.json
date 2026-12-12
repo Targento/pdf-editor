@@ -6,7 +6,7 @@
     "prepare-page": "node ../scripts/build-desktop.mjs --out dist",
     "dev": "tauri dev",
     "build": "tauri build",
-    "icon": "node ../scripts/make-icon.mjs app-icon.png && tauri icon app-icon.png -o src-tauri/icons"
+    "icon": "tauri icon app-icon.svg -o src-tauri/icons"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.9.0"

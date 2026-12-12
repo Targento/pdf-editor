@@ -10,7 +10,6 @@ on:
       - tessdata/**
       - desktop/**
       - scripts/build-desktop.mjs
-      - scripts/make-icon.mjs
       - .github/workflows/desktop.yml
   workflow_dispatch:
   workflow_call:

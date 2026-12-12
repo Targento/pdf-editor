@@ -15,5 +15,4 @@ blob-report/
 desktop/dist/
 desktop/src-tauri/target/
 desktop/src-tauri/gen/
-desktop/app-icon.png
 desktop/src-tauri/icons/
