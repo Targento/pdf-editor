@@ -50,9 +50,9 @@ button{cursor:pointer}
 .ib:disabled,.btn:disabled{opacity:.4;cursor:default}
 .zl{min-width:62px;height:40px;border:0;background:none;font-variant-numeric:tabular-nums}
 svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.main{display:grid;grid-template-columns:78px minmax(0,1fr) 296px;min-height:0}
-#tools{display:flex;flex-direction:column;gap:4px;padding:8px 6px;background:var(--panel);border-right:1px solid var(--line);overflow:auto}
-#tools button{display:grid;justify-items:center;gap:3px;padding:7px 2px;min-height:56px;border:0;border-radius:8px;background:none;font-size:11.5px;line-height:1.1}
+.main{display:grid;grid-template-columns:86px minmax(0,1fr) 296px;min-height:0}
+#tools{display:flex;flex-direction:column;gap:4px;padding:8px 5px;background:var(--panel);border-right:1px solid var(--line);overflow:auto;scrollbar-width:none}#tools::-webkit-scrollbar{display:none}
+#tools button{display:grid;justify-items:center;gap:3px;padding:7px 2px;min-height:56px;border:0;border-radius:8px;background:none;font-size:11.5px;line-height:1.1;text-align:center;overflow-wrap:anywhere;hyphens:auto}
 #tools button:hover{background:var(--soft)}
 #tools button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
 #tools button.sig{color:var(--acc)}
@@ -100,17 +100,19 @@ svg.live{position:absolute;inset:0;width:100%;height:100%;overflow:visible;point
 .f input[type=number],.f select,.f textarea{width:100%;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-size:16px}
 .f textarea{resize:vertical;line-height:1.35}
 input[type=color]{width:48px;height:40px;padding:2px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
-input[type=range]{width:100%;accent-color:var(--acc);height:28px}
+input[type=range]{width:100%;margin:0;box-sizing:border-box;accent-color:var(--acc);height:28px}
 .row{display:flex;gap:8px;align-items:end;margin-bottom:12px}
 .row>.f{flex:1;margin:0}
 .row.wrap{flex-wrap:wrap}
-.row .btn{flex:1}
+.where .hint{margin:0 0 8px}.where .row{margin-bottom:0}.where .seg{margin-bottom:6px}.wdir{display:flex;align-items:center;gap:8px;margin:0 0 8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--soft);overflow-wrap:anywhere}.wdir .i{flex:none;color:var(--acc)}.where a{color:var(--acc)}
+.row .btn{flex:1 1 0;min-width:0;white-space:normal;line-height:1.2;padding:6px 10px;text-wrap:balance;overflow-wrap:anywhere;hyphens:auto}
+.row:has(>.btn:nth-child(3)){flex-wrap:wrap}.row:has(>.btn:nth-child(3))>.btn{flex-basis:calc(50% - 4px)}
 .chk{display:flex;align-items:center;gap:8px;min-height:36px;font-size:14px;cursor:pointer}
 .chk input{width:18px;height:18px;accent-color:var(--acc)}
 .seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:12px}
 .seg label{flex:1;position:relative}
 .seg input{position:absolute;opacity:0;inset:0}
-.seg span{display:grid;place-items:center;min-height:38px;font-size:13px;padding:0 4px;text-align:center;cursor:pointer}
+.seg span{display:grid;place-items:center;min-height:38px;font-size:13px;line-height:1.15;padding:2px 3px;text-align:center;cursor:pointer;overflow-wrap:anywhere;hyphens:auto}
 .seg input:checked+span{background:var(--ink);color:var(--panel)}
 .seg input:focus-visible+span{outline:2px solid var(--acc);outline-offset:-2px}
 .grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:8px}
@@ -126,7 +128,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:28px}
 .sg .x{position:absolute;top:-8px;right:-8px;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--panel);font-size:16px;line-height:1}
 #pad{width:100%;aspect-ratio:5/2;border:1px dashed var(--line);border-radius:8px;background:#fff;touch-action:none;cursor:crosshair;display:block;margin-bottom:8px}
 .modal{position:fixed;inset:0;background:rgba(10,12,14,.6);display:grid;place-items:center;z-index:20;padding:12px}
-.mcard{background:var(--panel);border-radius:14px;width:min(1180px,100%);max-height:calc(100dvh - 24px);display:grid;grid-template-columns:minmax(0,1fr) 300px;overflow:hidden}
+.mcard{background:var(--panel);border-radius:14px;width:min(1180px,100%);max-height:calc(100dvh - 24px);display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,30vw,360px);overflow:hidden}
 .mview{display:grid;place-items:center;padding:16px;background:var(--soft);min-height:280px;overflow:auto}
 .mview canvas{max-width:100%;touch-action:none;image-rendering:auto;cursor:crosshair;box-shadow:0 0 0 1px var(--line)}
 .mview[data-v=ch] canvas{background:conic-gradient(#cfd4d9 25%,#fff 0 50%,#cfd4d9 0 75%,#fff 0) 0 0/20px 20px}
@@ -140,6 +142,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:28px}
 .tabs{display:flex;background:var(--soft);border-radius:10px;padding:3px;gap:2px}
 .tabs button{min-height:36px;padding:0 14px;border:0;border-radius:8px;background:none;font-weight:500;color:var(--mute)}
 .tabs button[aria-selected=true]{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+@media(max-width:600px){.tabs{display:grid;grid-template-columns:.8fr 1.1fr 1.1fr 1.1fr;min-width:0;width:100%}.tabs button{min-width:0;padding:2px 4px;font-size:13px;line-height:1.15;text-align:center;overflow-wrap:anywhere;hyphens:auto}}
 .grp{display:flex;flex-direction:inherit;gap:4px}
 #ribbon{display:flex;gap:2px;padding:5px 10px;background:var(--panel);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:thin}
 .ri{position:relative;flex:none}
@@ -196,7 +199,7 @@ body.reading #toast{bottom:84px}
 @media(pointer:coarse){.star{opacity:.7}}
 .qh{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);text-align:center;padding:2px 0 4px;line-height:1.15}
 .qe{font-size:11.5px;color:var(--mute);text-align:center;margin:6px 2px}
-#tools .qset{margin-top:auto;color:var(--mute)}
+#tools .qset{margin-top:auto;color:var(--mute);font-size:10.5px;letter-spacing:-.01em}
 #tools{background:color-mix(in srgb,var(--soft) 60%,var(--panel))}
 .ecard.wide{width:min(760px,100%)}
 .ecard h3{font:600 15px/1.2 Inter,sans-serif;margin:18px 0 6px}
@@ -271,6 +274,24 @@ body.reading #toast{bottom:84px}
 .ustate.new{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,var(--panel))}
 .ustate.ok{border-color:#2e8b57;background:color-mix(in srgb,#2e8b57 9%,var(--panel))}
 #bHelp{position:relative}.udot{position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--acc)}
+.qsec{font:600 14px/1.3 Inter,sans-serif;margin:14px 0 8px;display:flex;gap:8px;align-items:baseline}
+.qorder{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.qitem{display:flex;align-items:center;gap:8px;padding:4px 6px 4px 4px;border:1px solid color-mix(in srgb,var(--acc) 35%,var(--line));border-radius:10px;background:var(--panel)}
+.qitem .i{flex:none}.qitem .ib{width:34px;height:34px;flex:none}
+.qitem .ib:disabled{opacity:.3}
+.qname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.qname small{color:var(--mute);margin-left:8px;font-size:12px}
+.qnum{flex:none;width:22px;height:22px;border-radius:50%;background:var(--soft);color:var(--mute);font:600 12px/22px Inter,sans-serif;text-align:center}
+.qhandle{flex:none;width:30px;height:36px;border:0;border-radius:8px;background:none;color:var(--mute);font-size:18px;cursor:grab;touch-action:none}
+.qhandle:hover{background:var(--soft);color:var(--ink)}
+.qitem.dragging{position:fixed;z-index:40;box-shadow:0 10px 30px rgba(0,0,0,.3);pointer-events:none;opacity:.95}
+.qitem.dragging .qhandle{cursor:grabbing}
+.qph{border:2px dashed color-mix(in srgb,var(--acc) 50%,var(--line));border-radius:10px;background:color-mix(in srgb,var(--acc) 6%,transparent)}
+.qempty{padding:12px;border:1px dashed var(--line);border-radius:10px;color:var(--mute)}
+.qadd{display:flex;flex-wrap:wrap;gap:6px}
+.qaddb{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);cursor:pointer}
+.qaddb .i{width:17px;height:17px}.qaddb b{color:var(--acc);font-size:16px}
+.qaddb:hover{border-color:var(--acc)}
+@media(max-width:560px){.qname small{display:none}.qitem [data-d="-999"]{display:none}}
 .qrow{display:flex;align-items:center;gap:6px;padding:3px 6px;border:1px solid var(--line);border-radius:8px}
 .qrow .chk{flex:1}.qrow small{color:var(--mute);margin-left:8px;font-size:12px}
 .qrow .ib{width:34px;height:34px}
@@ -441,7 +462,7 @@ body.reading #toast{bottom:84px}
     </div>
     <label class="f" id="exDpiF"><span>Якість зображень</span><select id="exDpi"><option value="150">150 dpi — менший файл</option><option value="200" selected>200 dpi — для екрана</option><option value="300">300 dpi — для друку</option></select></label>
     <label class="f"><span>Назва файлу</span><span class="fname"><input type="text" id="exName" spellcheck="false" autocomplete="off"><b id="exExt">.pdf</b></span></label>
-    <div class="f"><span>Куди</span><p class="hint" id="exWhere" style="margin:0"></p></div>
+    <div class="f"><span>Куди</span><div id="exWhere" class="where"></div></div>
     <p class="hint" id="exHint"></p>
     <div class="row"><button class="btn" data-e="cancel">Скасувати</button><button class="btn pri" data-e="go" id="exGo">Зберегти</button></div>
   </div>
@@ -545,10 +566,10 @@ body.reading #toast{bottom:84px}
 <input type="file" id="fImg" accept="image/*" multiple hidden>
 <input type="file" id="fSig" accept="image/*" hidden>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js" integrity="sha384-weMABwrltA6jWR8DDe9Jp5blk+tZQh7ugpCsF3JwSA53WZM9/14PjS5LAJNHNjAI" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" integrity="sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js" integrity="sha384-SnzOobpRMLXZ52iJvZm/C0fYw0OQemTXzTjIsdsfMcrCtCEe9qgzxTd3RSklO5x2" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" integrity="sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG" crossorigin="anonymous"></script>
 <script>
 (()=>{
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -1123,7 +1144,7 @@ function getOcr(){
   ocrP??=(async()=>{if(!window.Tesseract)await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
     /* language data ships with the page as tessdata/<lang>.js (base64 of <lang>.traineddata.gz); the worker serves it to Tesseract in place of a download */
     const base=new URL('tessdata/',document.baseURI).href;
-    const src=`const F=self.fetch.bind(self);self.fetch=(u,o)=>{u=String(u);const m=u.match(/\\/(ukr|eng)\\.traineddata\\.gz$/);if(m){importScripts(${JSON.stringify(base)}+m[1]+'.js');const s=atob(self.TD[m[1]]);delete self.TD[m[1]];const b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return Promise.resolve(new Response(b))}return F(u,o)};importScripts('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js');`;
+    const src=`const F=self.fetch.bind(self);self.fetch=(u,o)=>{u=String(u);const m=u.match(/\\/(ukr|eng)\\.traineddata\\.gz$/);if(m){importScripts(${JSON.stringify(base).replace(/[<>\u2028\u2029]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'))}+m[1]+'.js');const s=atob(self.TD[m[1]]);delete self.TD[m[1]];const b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return Promise.resolve(new Response(b))}return F(u,o)};importScripts('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js');`;
     const workerPath=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
     return Tesseract.createWorker(['ukr','eng'],1,{workerPath,workerBlobURL:false,langPath:base.replace(/\/$/,''),cacheMethod:'none',
       logger:m=>{if(m.status==='recognizing text')busy(true,`${ocrLabel}: ${Math.round(m.progress*100)}%`);else if(OST[m.status])busy(true,OST[m.status])}})})();
@@ -1262,6 +1283,34 @@ async function saveBlobRaw(blob,name,handle){
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);toast('Збережено: '+name);return true;
 }
 const save=()=>quickSave();
+/* ---------- default save folder: a directory handle kept in IndexedDB (Chrome/Edge on a normal page) ---------- */
+let saveDir=null;
+const idb=(mode,fn)=>new Promise((res,rej)=>{const r=indexedDB.open('pdfed',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onerror=()=>rej(r.error);
+  r.onsuccess=()=>{try{const tx=r.result.transaction('kv',mode),q=fn(tx.objectStore('kv'));tx.oncomplete=()=>{res(q?.result);r.result.close()};tx.onerror=()=>{rej(tx.error);r.result.close()}}catch(err){r.result.close();rej(err)}}});
+const canDir=()=>canPick()&&typeof showDirectoryPicker==='function';
+async function loadSaveDir(){if(!canDir())return;try{saveDir=(await idb('readonly',s=>s.get('saveDir')))||null}catch{saveDir=null}}
+async function pickSaveDir(){if(!canDir())return;try{const d=await showDirectoryPicker({id:'pdfed-save',mode:'readwrite',startIn:saveDir||'documents'});saveDir=d;try{await idb('readwrite',s=>s.put(d,'saveDir'))}catch(e2){console.warn('folder not remembered',e2)}toast('Папка за замовчуванням: '+d.name)}catch(err){if(err?.name!=='AbortError')toast('Не вдалося вибрати папку: '+(err.message||err),6000)}refreshWhere()}
+async function forgetSaveDir(){saveDir=null;prefs.saveDirect=false;savePrefs();try{await idb('readwrite',s=>s.delete('saveDir'))}catch{}toast('Папку за замовчуванням забуто');refreshWhere()}
+const LINK_FULL=()=>`<a href="${HOME_URL}" target="_blank" rel="noopener">повну версію</a>`;
+function whereHtml(){
+  if(canDir()){
+    if(!saveDir)return`<p class="hint">Щоразу відкривається вікно, де можна вибрати папку й назву.</p><div class="row"><button class="btn" data-dir="pick">Вибрати папку за замовчуванням…</button></div>`;
+    return`<p class="wdir"><svg class="i" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><b>${esc(saveDir.name)}</b></p>
+      <div class="seg" role="radiogroup" aria-label="Як зберігати"><label><input type="radio" name="sdm" value="ask" ${prefs.saveDirect?'':'checked'}><span>Питати щоразу</span></label><label><input type="radio" name="sdm" value="direct" ${prefs.saveDirect?'checked':''}><span>Одразу в цю папку</span></label></div>
+      <p class="hint">${prefs.saveDirect?'Файл одразу ляже в цю папку без вікна. Якщо така назва вже є, додасться номер: «назва (2)».':'Вікно збереження відкриється одразу в цій папці.'}</p>
+      <div class="row"><button class="btn" data-dir="pick">Змінити папку…</button><button class="btn" data-dir="forget">Забути</button></div>`}
+  if(canPick())return`<p class="hint">Після натискання «Зберегти» відкриється вікно, де можна вибрати папку й назву.</p>`;
+  if(window.claude?.use)return`<p class="hint">Тут, у Claude, файл зберігає браузер — у папку завантажень або куди вкажете у вікні збереження. Вибрати папку за замовчуванням можна у ${LINK_FULL()} в Chrome чи Edge.</p>`;
+  return`<p class="hint">У папку завантажень браузера. Змінити її або ввімкнути запитання «куди зберегти» можна в налаштуваннях браузера (розділ «Завантаження»). Вибрати папку прямо тут можна в Chrome чи Edge.</p>`}
+function refreshWhere(){$$('.where').forEach(w=>w.innerHTML=whereHtml())}
+document.addEventListener('click',e=>{const d=e.target.closest('[data-dir]')?.dataset.dir;if(d==='pick')pickSaveDir();else if(d==='forget')forgetSaveDir()});
+document.addEventListener('change',e=>{if(e.target.name==='sdm'){prefs.saveDirect=e.target.value==='direct';savePrefs();refreshWhere()}});
+/* a free name in the folder: "name.pdf", then "name (2).pdf", ... */
+async function freeHandle(dir,base,ext){for(let i=1;i<1000;i++){const n=base+(i>1?` (${i})`:'')+'.'+ext;try{await dir.getFileHandle(n);continue}catch(err){if(err?.name==='NotFoundError')return dir.getFileHandle(n,{create:true});throw err}}throw new Error('Забагато файлів з такою назвою')}
+async function targetHandle(base,ext){
+  if(!canPick())return null;
+  if(saveDir&&prefs.saveDirect){try{let p=await saveDir.queryPermission({mode:'readwrite'});if(p!=='granted')p=await saveDir.requestPermission({mode:'readwrite'});if(p==='granted')return await freeHandle(saveDir,base,ext)}catch(err){console.warn(err)}}
+  return showSaveFilePicker({suggestedName:base+'.'+ext,id:'pdfed-save',...(saveDir?{startIn:saveDir}:{}),types:[{description:FMT_DESC[ext],accept:{[FMT_MIME[ext]]:['.'+ext]}}]})}
 /* ---------- File tab: open, new, save, save as ---------- */
 const FMT_SUF={pdf:'-редаговано',pdfflat:'-без-прихованого',docx:'',docxi:'-сторінки',png:'',jpg:'',txt:''};
 const FMT_MIME={pdf:'application/pdf',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',png:'image/png',jpg:'image/jpeg',txt:'text/plain',zip:'application/zip'};
@@ -1277,7 +1326,7 @@ function updTitle(){const t=$('#docTitle');if(!t)return;const n=state.pages.leng
 addEventListener('beforeunload',e=>{if(isDirty()){e.preventDefault();e.returnValue=''}});
 async function openFile(){
   if(canPick()&&typeof showOpenFilePicker==='function'){
-    let h;try{[h]=await showOpenFilePicker({types:[{description:'PDF або зображення',accept:{'application/pdf':['.pdf'],'image/*':['.png','.jpg','.jpeg','.webp','.gif','.bmp']}}]})}catch(err){if(err?.name==='AbortError')return;$('#fOpen').click();return}
+    let h;try{[h]=await showOpenFilePicker({id:'pdfed-open',...(saveDir?{startIn:saveDir}:{}),types:[{description:'PDF або зображення',accept:{'application/pdf':['.pdf'],'image/*':['.png','.jpg','.jpeg','.webp','.gif','.bmp']}}]})}catch(err){if(err?.name==='AbortError')return;$('#fOpen').click();return}
     const f=await h.getFile();if(isPdf(f)){pendingH=h;await loadPdf(f,false)}else await addImageFile(f);return}
   $('#fOpen').click()}
 async function quickSave(){
@@ -1305,13 +1354,13 @@ $('#newm').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==
 function parseRange(s,n){const out=new Set();for(const part of s.split(/[,;\s]+/)){if(!part)continue;const m=part.match(/^(\d+)(?:[-–](\d+))?$/);if(!m)return null;let a=+m[1],b=m[2]?+m[2]:a;if(a>b)[a,b]=[b,a];for(let i=a;i<=b;i++)if(i>=1&&i<=n)out.add(i-1)}return[...out].sort((a,b)=>a-b)}
 let exNameEdited=false;
 function openExport(fmt){endEdit();if(!state.pages.length){toast('Немає сторінок для збереження');return}const fr=$(`#exm input[name=fmt][value="${typeof fmt==='string'?fmt:prefs.exFmt}"]`);if(fr)fr.checked=true;$('#exDpi').value=String(prefs.exDpi);
-  exNameEdited=false;$('#exName').value='';$('#exm').hidden=false;exUpd();$('#exName').focus();$('#exName').select()}
+  exNameEdited=false;$('#exName').value='';refreshWhere();$('#exm').hidden=false;exUpd();$('#exName').focus();$('#exName').select()}
 $('#exName').addEventListener('input',()=>{exNameEdited=true});
 function exUpd(){
   const f=$('#exm input[name=fmt]:checked').value,pg=$('#exm input[name=pgs]:checked').value;$('#exRange').hidden=pg!=='range';$('#exDpiF').hidden=!['png','jpg','docxi','pdfflat'].includes(f);
   const n=pg==='all'?state.pages.length:pg==='cur'?1:(parseRange($('#exRange').value,state.pages.length)||[]).length;
   if(!exNameEdited)$('#exName').value=defBase(f,n);$('#exExt').textContent='.'+outExt(f,n);
-  $('#exWhere').textContent=canPick()?'Після натискання «Зберегти» відкриється вікно, де можна вибрати папку й змінити назву.':window.claude?.use?'Файл збереже браузер через Claude — у папку завантажень або куди ви вкажете у вікні збереження.':'У папку завантажень браузера. Щоб щоразу вибирати папку, увімкніть у налаштуваннях браузера «Запитувати, де зберігати файли».';
+  if(!$('#exWhere').innerHTML)refreshWhere();
   $('#exHint').textContent=(f==='png'||f==='jpg')&&n>1?'Кілька сторінок буде збережено одним ZIP-архівом.':(f==='docx'||f==='txt')?'Сторінки без розпізнаного тексту буде розпізнано автоматично (до хвилини на сторінку). Текст іде абзацами; точне розташування, картинки й підписи не переносяться — для точного вигляду оберіть «Word, як сторінки».':f==='docxi'?'Точний вигляд сторінок, але текст у Word не редагується.':f==='pdf'?'Увага: замазка й «Стерти» лише накривають старий вміст — у звичайному PDF його можна витягнути. Щоб прибрати назавжди, оберіть «PDF без прихованого вмісту».':f==='pdfflat'?'Текст у такому PDF не виділяється й не шукається, але нічого прихованого в ньому не лишається.':'';
 }
 $('#exm').addEventListener('change',exUpd);$('#exRange').addEventListener('input',exUpd);
@@ -1321,7 +1370,7 @@ $('#exm').addEventListener('click',async e=>{
   if(pg==='all')list=state.pages;else if(pg==='cur')list=[pageById(curPage())];
   else{const r=parseRange($('#exRange').value,state.pages.length);if(!r||!r.length){toast('Вкажіть сторінки, наприклад: 1-3, 5');return}list=r.map(i=>state.pages[i])}
   const base=$('#exName').value.trim().replace(/[\\/:*?"<>|]+/g,'-').replace(/\.(pdf|docx|png|jpe?g|txt|zip)$/i,'')||defBase(f,list.length),ext=outExt(f,list.length);let handle=null;
-  if(canPick()){try{handle=await showSaveFilePicker({suggestedName:base+'.'+ext,types:[{description:FMT_DESC[ext],accept:{[FMT_MIME[ext]]:['.'+ext]}}]})}catch(err){if(err?.name==='AbortError')return;handle=null}}
+  try{handle=await targetHandle(base,ext)}catch(err){if(err?.name==='AbortError')return;handle=null}
   $('#exm').hidden=true;const ok=await exportAs(f,list,+$('#exDpi').value,{base,handle});
   if(ok&&f==='pdf'&&list.length===state.pages.length){savedN=editN;if(handle){fileH=handle;overOk=true;docName=handle.name.replace(/\.pdf$/i,'')}updTitle()}
 });
@@ -1508,7 +1557,7 @@ const TABS={file:['open','new','save','saveas','print','lock','append','blank'],
 const TABN={file:'Файл',add:'Додати й підписати',edit:'Редагувати',draw:'Малювання'};
 const QK='pdfed.quick.v1',QDEF=['select','sign','text','pen','white','ocr','print'];
 let quick=null;try{quick=JSON.parse(localStorage.getItem(QK)||'null')}catch{}
-if(!Array.isArray(quick))quick=QDEF.slice();quick=quick.filter(id=>FN[id]);
+if(!Array.isArray(quick))quick=QDEF.slice();quick=quick.map(x=>Object.keys(FN).find(k=>k===x)).filter(Boolean);
 const svgI=id=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[id]}</svg>`;
 const fnAttr=id=>FN[id].tool?`data-tool="${id}"`:`data-run="${id}"`;
 function applyQuickShow(){const on=prefs.quickShow!==false;$('#tools').hidden=!on;$('.main').classList.toggle('noquick',!on);const b=$('#qToggle');if(b){b.setAttribute('aria-pressed',on);b.title=on?'Сховати панель швидкого доступу (Q)':'Показати панель швидкого доступу (Q)'}}
@@ -1524,17 +1573,26 @@ function renderQuick(){
   syncPressed()}
 function syncPressed(){$$('#tools [data-tool],#ribbon [data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===tool))}
 function saveQuick(){try{localStorage.setItem(QK,JSON.stringify(quick))}catch{toast('Не вдалося зберегти: сховище браузера недоступне')}renderQuick();renderRibbon();if(!$('#setm').hidden&&setTab==='quick')renderSettings()}
-function toggleQuick(id,quiet){quick=quick.includes(id)?quick.filter(x=>x!==id):[...quick,id];saveQuick();if(!quiet)toast(quick.includes(id)?`«${FN[id].l}» додано до швидкого доступу`:`«${FN[id].l}» прибрано зі швидкого доступу`)}
+const fnId=x=>Object.keys(FN).find(k=>k===x);
+function toggleQuick(raw,quiet){const id=fnId(raw);if(!id)return;quick=quick.includes(id)?quick.filter(x=>x!==id):[...quick,id];saveQuick();if(!quiet)toast(quick.includes(id)?`«${FN[id].l}» додано до швидкого доступу`:`«${FN[id].l}» прибрано зі швидкого доступу`)}
 function runFn(id){({quickShow:toggleQuickShow,read:enterReading,eye:toggleEye,help:()=>openHelp(),ocr:()=>edAct('ocrCur'),open:openFile,new:openNew,append:()=>$('#fAppend').click(),blank:()=>addBlank(),print:doPrint,save:quickSave,saveas:()=>openExport(),lock:openLock,settings:()=>openSettings('quick')})[id]?.()}
 
 /* ---------- preferences ---------- */
-const PK='pdfed.prefs.v1',PREF0={theme:'auto',sigW:44,forceOcr:false,exFmt:'pdf',exDpi:200,printDpi:200,zoomFit:true,quickShow:true,eye:'off',eyeStyle:'warm',eyeK:.6,eyeFrom:'20:00',eyeTo:'07:00',rdK:1};
+const PK='pdfed.prefs.v1',PREF0={theme:'auto',sigW:44,forceOcr:false,exFmt:'pdf',exDpi:200,printDpi:200,zoomFit:true,quickShow:true,eye:'off',eyeStyle:'warm',eyeK:.6,eyeFrom:'20:00',eyeTo:'07:00',rdK:1,saveDirect:false};
+/* every setting accepts only a value of its own type or from its list: nothing typed in a field reaches the page markup as-is */
+const PREF_ENUM={theme:['auto','light','dark'],exFmt:['pdf','pdfflat','docx','docxi','png','jpg','txt'],eye:['off','on','auto'],eyeStyle:['warm','dark']};
+function cleanPref(p,v){const d=PREF0[p];
+  if(PREF_ENUM[p])return PREF_ENUM[p].find(x=>x===v);
+  if(p==='eyeFrom'||p==='eyeTo'){const m=/^([01]\d|2[0-3]):([0-5]\d)$/.exec(String(v));return m?m[1]+':'+m[2]:undefined}
+  if(typeof d==='number'){const n=Number(v);return Number.isFinite(n)?n:undefined}
+  if(typeof d==='boolean')return v===true||v===false?v===true:undefined;
+  return undefined}
 let prefs={...PREF0};
-try{const s=JSON.parse(localStorage.getItem(PK)||'null');if(s){Object.assign(prefs,s);for(const t in s.defs||{})if(defs[t])Object.assign(defs[t],s.defs[t])}}catch{}
-delete prefs.defs;forceOcr=!!prefs.forceOcr;
+try{const s=JSON.parse(localStorage.getItem(PK)||'null');if(s){Object.assign(prefs,s);for(const t in s.defs||{})if(defs[t])for(const k in s.defs[t]){const v=s.defs[t][k];if(k in defs[t]&&typeof v===typeof defs[t][k])defs[t][k]=typeof v==='string'?v.replace(/[<>"'&`]/g,''):v}}}catch{}
+delete prefs.defs;for(const k in PREF0){const c=cleanPref(k,prefs[k]);prefs[k]=c===undefined?PREF0[k]:c}forceOcr=!!prefs.forceOcr;
 function savePrefs(){try{localStorage.setItem(PK,JSON.stringify({...prefs,defs}))}catch{toast('Не вдалося зберегти налаштування: сховище браузера недоступне')}}
 function applyTheme(){if(prefs.theme==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.dataset.theme=prefs.theme}
-applyTheme();
+applyTheme();loadSaveDir();
 const sigBox=()=>{const w=prefs.sigW*72/25.4;return[w,w*.48]};
 let setTab='quick';
 function openSettings(tab){endEdit();if(tab)setTab=tab;$('#setm').hidden=false;renderSettings();$('#setm [data-st="'+setTab+'"]').focus()}
@@ -1542,10 +1600,13 @@ const where=id=>{const t=Object.keys(TABS).filter(k=>TABS[k].includes(id)).map(k
 const opt=(v,cur,l)=>`<option value="${v}" ${String(v)===String(cur)?'selected':''}>${l}</option>`;
 function renderSettings(){
   $$('#setm [data-st]').forEach(b=>b.setAttribute('aria-selected',b.dataset.st===setTab));let h='';
-  if(setTab==='quick'){const ids=[...quick,...Object.keys(FN).filter(id=>!quick.includes(id))];
-    h=`<p class="hint" style="margin-top:0">Позначте функції для панелі ліворуч і розставте їх стрілками. Те саме робить зірочка ☆ біля кнопки на будь-якій вкладці.</p><div class="qlist">`+ids.map(id=>{const on=quick.includes(id),i=quick.indexOf(id);
-      return`<div class="qrow${on?' on':''}"><label class="chk"><input type="checkbox" data-q="${id}" ${on?'checked':''}>${svgI(id)}<span>${FN[id].l}<small>${where(id)}</small></span></label><button class="ib" data-mv="${id}" data-d="-1" aria-label="${FN[id].l}: вище" ${!on||i===0?'disabled':''}><svg class="i" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg></button><button class="ib" data-mv="${id}" data-d="1" aria-label="${FN[id].l}: нижче" ${!on||i===quick.length-1?'disabled':''}><svg class="i" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button></div>`}).join('')
-      +`</div><div class="row" style="margin-top:10px"><button class="btn" data-s="qnone">Очистити панель</button><button class="btn" data-s="qreset">Як було спочатку</button></div>`}
+  if(setTab==='quick'){const rest=Object.keys(FN).filter(id=>!quick.includes(id));
+    h=`<p class="hint" style="margin-top:0">Перетягніть значок за ручку <b>⠿</b>, щоб змінити порядок (або стрілками). Порядок тут — такий самий, як на панелі ліворуч.</p>
+    <h3 class="qsec">На панелі <span class="hint">${quick.length}</span></h3>
+    <ol class="qorder" id="qorder" aria-label="Порядок значків на панелі">${quick.map((id,i)=>`<li class="qitem" data-id="${id}"><button class="qhandle" data-drag="${id}" aria-label="${FN[id].l}: перетягнути" title="Перетягніть, щоб змінити порядок">⠿</button><span class="qnum">${i+1}</span>${svgI(id)}<span class="qname">${FN[id].l}<small>${where(id)}</small></span>
+      <button class="ib" data-mv="${id}" data-d="-999" aria-label="${FN[id].l}: на початок" title="На початок" ${i===0?'disabled':''}><svg class="i" viewBox="0 0 24 24"><path d="M6 5h12M6 17l6-6 6 6"/></svg></button><button class="ib" data-mv="${id}" data-d="-1" aria-label="${FN[id].l}: вище" title="Вище" ${i===0?'disabled':''}><svg class="i" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg></button><button class="ib" data-mv="${id}" data-d="1" aria-label="${FN[id].l}: нижче" title="Нижче" ${i===quick.length-1?'disabled':''}><svg class="i" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button><button class="ib" data-qdel="${id}" aria-label="${FN[id].l}: прибрати з панелі" title="Прибрати з панелі"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></li>`).join('')||'<li class="qempty">Панель порожня — додайте функції нижче.</li>'}</ol>
+    <h3 class="qsec">Додати на панель</h3><div class="qadd">${rest.map(id=>`<button class="qaddb" data-qadd="${id}" title="${esc(FN[id].t)}">${svgI(id)}<span>${FN[id].l}</span><b aria-hidden="true">+</b></button>`).join('')||'<p class="hint">Усі функції вже на панелі.</p>'}</div>`
+      +`<div class="row" style="margin-top:12px"><button class="btn" data-s="qnone">Очистити панель</button><button class="btn" data-s="qreset">Як було спочатку</button></div>`}
   else if(setTab==='tools'){
     const sec=(t,title)=>`<section data-def="${t}"><h4>${title}</h4>${fields(t,defs[t]).replace(/<p class="hint">.*?<\/p>/g,'').replace(/name="al"/g,'name="sal"')}</section>`;
     h=`<p class="hint" style="margin-top:0">Типові значення для нових об'єктів. Уже поставлені об'єкти не змінюються.</p><div class="sgrid">`
@@ -1554,7 +1615,7 @@ function renderSettings(){
   else if(setTab==='doc'){
     h=`<div class="sgrid"><section><h4>Розпізнавання тексту</h4>${`<label class="chk"><input type="checkbox" data-p="forceOcr" ${prefs.forceOcr?'checked':''}><span>Завжди розпізнавати як скан (OCR)</span></label>`}<p class="hint">Вимкнено: якщо в PDF уже є текст, він береться напряму, так швидше й точніше.</p></section>
       <section><h4>Збереження</h4><label class="f"><span>Формат за замовчуванням</span><select data-p="exFmt">${[['pdf','PDF'],['pdfflat','PDF без прихованого вмісту'],['docx','Word, текст'],['docxi','Word, як сторінки'],['png','PNG'],['jpg','JPG'],['txt','TXT']].map(([v,l])=>opt(v,prefs.exFmt,l)).join('')}</select></label>
-      <label class="f"><span>Якість зображень</span><select data-p="exDpi">${[150,200,300].map(v=>opt(v,prefs.exDpi,v+' dpi')).join('')}</select></label></section>
+      <label class="f"><span>Якість зображень</span><select data-p="exDpi">${[150,200,300].map(v=>opt(v,prefs.exDpi,v+' dpi')).join('')}</select></label><div class="f"><span>Папка для збереження</span><div class="where">${whereHtml()}</div></div></section>
       <section><h4>Друк</h4><label class="f"><span>Якість друку</span><select data-p="printDpi">${[[150,'150 dpi — швидше'],[200,'200 dpi — звичайна'],[300,'300 dpi — найкраща']].map(([v,l])=>opt(v,prefs.printDpi,l)).join('')}</select></label></section></div>`}
   else{
     h=`<div class="sgrid"><section><h4>Тема</h4><div class="seg" role="radiogroup" aria-label="Тема">${[['auto','Як у системі'],['light','Світла'],['dark','Темна']].map(([v,l])=>`<label><input type="radio" name="theme" data-p="theme" value="${v}" ${prefs.theme===v?'checked':''}><span>${l}</span></label>`).join('')}</div></section>
@@ -1570,15 +1631,36 @@ function renderSettings(){
 }
 $('#setm .stabs').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(b){setTab=b.dataset.st;renderSettings()}});
 $('#setm').addEventListener('input',e=>{const t=e.target,sec=t.closest('[data-def]');
-  if(sec&&t.dataset.k){const o=defs[sec.dataset.def],ty=t.type;let v=ty==='checkbox'?t.checked:(ty==='range'||ty==='number')?parseFloat(t.value):t.value;if(typeof v==='number'&&!isFinite(v))return;if(t.dataset.k==='size')v=clamp(v,2,400);if(t.dataset.k==='sw')v=clamp(v,0,60);o[t.dataset.k]=v;savePrefs();if(!sel&&defs[tool])renderProps();return}
-  const p=t.dataset.p;if(!p)return;let v=t.type==='checkbox'?t.checked:t.type==='number'||t.type==='range'||/Dpi$/.test(p)?parseFloat(t.value):t.value;
+  if(sec&&t.dataset.k){const o=defs[sec.dataset.def],ty=t.type;let v=ty==='checkbox'?t.checked===true:(ty==='range'||ty==='number')?Number(t.value):String(t.value).replace(/[<>"'&`]/g,'');if(typeof v==='number'&&!isFinite(v))return;if(t.dataset.k==='size')v=clamp(v,2,400);if(t.dataset.k==='sw')v=clamp(v,0,60);o[t.dataset.k]=v;savePrefs();if(!sel&&defs[tool])renderProps();return}
+  const p=Object.keys(PREF0).find(k=>k===t.dataset.p);if(!p)return;let v=cleanPref(p,t.type==='checkbox'?t.checked:t.type==='number'||t.type==='range'||/Dpi$/.test(p)?parseFloat(t.value):t.value);if(v===undefined)return;
   if(p==='eyeFrom'||p==='eyeTo'){if(!/^\d\d:\d\d$/.test(v))return}
   if(p.startsWith('eye')){prefs[p]=v;if(p==='eye')delete prefs.eyeOv;savePrefs();applyEye();if(p==='eyeK'){const o=$('#eyeKv');if(o)o.textContent=Math.round(v*100)+'%'}if(p==='eye')renderSettings();return}
   if(p==='sigW'){if(!isFinite(v))return;v=clamp(v,15,150)}
   prefs[p]=v;savePrefs();if(p==='theme')applyTheme();if(p==='quickShow')applyQuickShow();if(p==='forceOcr'){forceOcr=v;const f=$('#forceOcr');if(f)f.checked=v}});
 $('#setm').addEventListener('change',e=>{const q=e.target.dataset.q;if(q)toggleQuick(q,true)});
+/* drag a quick-access row by its handle (mouse, pen or finger); the panel on the left follows the new order */
+$('#setm').addEventListener('pointerdown',e=>{const hd=e.target.closest('[data-drag]');if(!hd)return;e.preventDefault();
+  const list=$('#qorder'),row=hd.closest('.qitem'),id=hd.dataset.drag,r0=row.getBoundingClientRect(),y0=e.clientY;
+  const ph=document.createElement('li');ph.className='qph';ph.style.height=r0.height+'px';row.after(ph);
+  row.classList.add('dragging');row.style.width=r0.width+'px';row.style.top=r0.top+'px';row.style.left=r0.left+'px';
+  hd.setPointerCapture(e.pointerId);
+  const mv=ev=>{row.style.top=(r0.top+ev.clientY-y0)+'px';const mid=ev.clientY;
+    const others=[...list.querySelectorAll('.qitem:not(.dragging)')];let before=null;for(const o of others){const b=o.getBoundingClientRect();if(mid<b.top+b.height/2){before=o;break}}
+    if(before)list.insertBefore(ph,before);else list.append(ph);
+    const sc=list.closest('.ecard');if(sc){const sr=sc.getBoundingClientRect();if(ev.clientY<sr.top+40)sc.scrollTop-=8;else if(ev.clientY>sr.bottom-40)sc.scrollTop+=8}};
+  const up=()=>{hd.removeEventListener('pointermove',mv);hd.removeEventListener('pointerup',up);hd.removeEventListener('pointercancel',up);
+    const order=[...list.children].map(li=>fnId(li===ph?id:li.classList.contains('dragging')?null:li.dataset.id)).filter(Boolean);
+    row.classList.remove('dragging');row.removeAttribute('style');ph.remove();
+    if(order.join()!==quick.join()){quick=order;saveQuick()}$(`#setBody [data-drag="${id}"]`)?.focus()};
+  hd.addEventListener('pointermove',mv);hd.addEventListener('pointerup',up);hd.addEventListener('pointercancel',up)});
+/* keyboard: Alt+↑/↓ on a handle moves the item */
+$('#setm').addEventListener('keydown',e=>{const hd=e.target.closest('[data-drag]');if(!hd||!e.altKey||(e.key!=='ArrowUp'&&e.key!=='ArrowDown'))return;e.preventDefault();
+  $(`#setBody [data-mv="${hd.dataset.drag}"][data-d="${e.key==='ArrowUp'?-1:1}"]`)?.click();$(`#setBody [data-drag="${hd.dataset.drag}"]`)?.focus()});
 $('#setm').addEventListener('click',e=>{
-  const m=e.target.closest('[data-mv]');if(m){const id=m.dataset.mv,i=quick.indexOf(id),j=i+ +m.dataset.d;if(i<0||j<0||j>=quick.length)return;[quick[i],quick[j]]=[quick[j],quick[i]];saveQuick();const nb=$(`#qlist [data-mv="${id}"][data-d="${m.dataset.d}"]`)||$(`#setBody [data-mv="${id}"][data-d="${m.dataset.d}"]`);(nb&&!nb.disabled?nb:$(`#setBody [data-q="${id}"]`))?.focus();return}
+  const m=e.target.closest('[data-mv]');if(m){const id=fnId(m.dataset.mv);if(!id)return;const i=quick.indexOf(id),j=clamp(i+ +m.dataset.d,0,quick.length-1);if(i<0||j===i)return;quick.splice(i,1);quick.splice(j,0,id);saveQuick();
+    const nb=$(`#setBody [data-mv="${id}"][data-d="${m.dataset.d}"]`);(nb&&!nb.disabled?nb:$(`#setBody [data-drag="${id}"]`))?.focus();return}
+  const qd=e.target.closest('[data-qdel]');if(qd){toggleQuick(qd.dataset.qdel,false);$('#setBody .qhandle')?.focus();return}
+  const qa=e.target.closest('[data-qadd]');if(qa){toggleQuick(qa.dataset.qadd,true);$(`#setBody [data-drag="${qa.dataset.qadd}"]`)?.focus();return}
   const s=e.target.closest('[data-s]')?.dataset.s;
   if(s==='close'||e.target===$('#setm'))$('#setm').hidden=true;
   else if(s==='qreset'){quick=QDEF.slice();saveQuick()}
@@ -1697,7 +1779,7 @@ function helpHtml(t){
     pb('Прибрати чи приховати фрагмент',['Інструмент «Замазка» (<kbd>W</kbd>) — накрити білим прямокутником.','Або вкладка «Редагувати» → «Область» (<kbd>A</kbd>): виділіть фрагмент і виберіть «Стерти», «Вирізати в окремий об’єкт», «Копіювати в окремий об’єкт» чи «Розпізнати текст тут».','Щоб прихований текст точно не залишився у файлі, зберігайте у форматі «PDF без прихованого вмісту».'])+
     pb('Вставити картинку чи печатку з прозорим фоном',['«Зображення» (<kbd>I</kbd>), перетягування файлу або <kbd>Ctrl</kbd>+<kbd>V</kbd>.','Виберіть картинку і натисніть «Прибрати фон…» на панелі праворуч.','«Прибрати фон від країв» — для однотонного тла, «Підпис / печатка на папері» — для сканів, «AI для фото» — для складних фото (повільно, потрібен інтернет).','Паличкою, гумкою чи «Відновити» доправте вручну й натисніть «Застосувати».'])+
     pb('Позначити, підкреслити, намалювати',['Вкладка «Малювання».','Перо (<kbd>P</kbd>), маркер (<kbd>H</kbd>), лінія (<kbd>L</kbd>), стрілка (<kbd>G</kbd>), рамка (<kbd>R</kbd>), еліпс (<kbd>E</kbd>).','Shift під час малювання лінії чи стрілки тримає кут кроком 15°.','Гумка (<kbd>X</kbd>) стирає малюнки й фігури; підписи й текст не чіпає.'])+
-    pb('Відкрити, створити, зберегти',['Вкладка «Файл» → «Відкрити» (Ctrl+O) або перетягніть файл у вікно.','«Створити» — новий порожній документ: формат аркуша, орієнтація, кількість сторінок і назва.','«Зберегти» (Ctrl+S): у Chrome та Edge відкритий з диска PDF перезаписується тим самим файлом (перший раз програма перепитає). В інших браузерах і в Claude відкриється «Зберегти як».','«Зберегти як…» (Ctrl+Shift+S): тип файлу, сторінки, назва; у Chrome та Edge — ще й вибір папки.'],'Крапка ● біля назви документа вгорі означає, що є незбережені зміни.')+
+    pb('Відкрити, створити, зберегти',['Вкладка «Файл» → «Відкрити» (Ctrl+O) або перетягніть файл у вікно.','«Створити» — новий порожній документ: формат аркуша, орієнтація, кількість сторінок і назва.','«Зберегти» (Ctrl+S): у Chrome та Edge відкритий з диска PDF перезаписується тим самим файлом (перший раз програма перепитає). В інших браузерах і в Claude відкриється «Зберегти як».','«Зберегти як…» (Ctrl+Shift+S): тип файлу, сторінки, назва; у Chrome та Edge — ще й вибір папки.','Папка за замовчуванням (Chrome, Edge): у вікні «Зберегти як» чи в Налаштування → Документ і файли натисніть «Вибрати папку за замовчуванням…». Далі оберіть: «Питати щоразу» — вікно збереження відкривається одразу в цій папці; «Одразу в цю папку» — файл зберігається без вікна, а якщо назва зайнята, додається номер. Браузер може один раз попросити дозвіл на запис у папку.','У Claude, Firefox і Safari сторінка не має доступу до папок: файл іде в папку завантажень браузера. Її змінюють у налаштуваннях браузера (розділ «Завантаження»).'],'Крапка ● біля назви документа вгорі означає, що є незбережені зміни.')+
     pb('Зберегти в іншому форматі',['«Файл» → «Зберегти як…».','Оберіть формат: PDF, PDF без прихованого вмісту, PNG, JPG (кожна сторінка — окреме зображення в ZIP), Word (текст або сторінки як зображення), TXT.','Для зображень оберіть якість (DPI).'],'Формат і якість за замовчуванням — у Налаштування → Документ і файли.')+
     pb('Захистити документ паролем',['Натисніть замок угорі.','Оберіть «Пароль» (від 6 символів) або «PIN-код» (6–12 цифр), введіть двічі.','За бажання заборонити друк, копіювання тексту чи зміни. Для цього можна задати окремий пароль власника.','Натисніть «Зберегти захищений PDF».'],'Пароль ніде не зберігається. Якщо його забути, відкрити файл буде неможливо.')+
     pb('Надрукувати',['«Друк» або <kbd>Ctrl</kbd>+<kbd>P</kbd>.','Відкриється системне вікно друку з вашими принтерами.','Якщо браузер не показав вікно друку, програма запропонує зберегти PDF, щоб надрукувати його з іншої програми.'])+
@@ -1709,7 +1791,7 @@ function helpHtml(t){
     <p class="hint">Назва відкритого документа видно у верхньому рядку; крапка ● означає незбережені зміни. При закритті сторінки з незбереженими змінами браузер попередить.</p>
     <h3>Верхня панель</h3><table class="htab"><thead><tr><th>Кнопка</th><th>Що робить</th><th>Клавіші</th></tr></thead><tbody>${HELP_HEAD.map(([id,l,d,k])=>`<tr><td>${IC[id]?svgI(id):''}${esc(l)}</td><td>${d}</td><td>${k?k.split(' / ').map(kb).join(' / '):''}</td></tr>`).join('')}</tbody></table>
     <h3>Інструменти вкладок</h3><table class="htab"><thead><tr><th>Кнопка</th><th>Що робить</th><th>Вкладка</th></tr></thead><tbody>${Object.keys(FN).filter(id=>(tabsOf(id)||id==='ocr')&&!TABS.file.includes(id)).map(id=>`<tr><td>${svgI(id)}${esc(FN[id].l)}</td><td>${esc(FN[id].t)}</td><td>${tabsOf(id)}</td></tr>`).join('')}</tbody></table>
-    <h3>Панель швидкого доступу</h3><p>Ліворуч — ваші улюблені кнопки з усіх вкладок. Зірочка ☆ поряд з кнопкою на вкладці додає її сюди, ★ — прибирає. Кнопка ★ на початку рядка інструментів (або клавіша <kbd>Q</kbd>) ховає й показує панель. Порядок змінюється в Налаштування → Швидкий доступ.</p>
+    <h3>Панель швидкого доступу</h3><p>Ліворуч — ваші улюблені кнопки з усіх вкладок. Зірочка ☆ поряд з кнопкою на вкладці додає її сюди, ★ — прибирає. Кнопка ★ на початку рядка інструментів (або клавіша <kbd>Q</kbd>) ховає й показує панель. Порядок значків — у Налаштування → Швидкий доступ: перетягніть рядок за ручку ⠿ або скористайтеся стрілками.</p>
     <h3>Над кожною сторінкою</h3><p>Номер сторінки та кнопки: вище, нижче, повернути на 90°, дублювати, видалити.</p>
     <h3>Навігація</h3><p>Праворуч у рядку інструментів: попередня й наступна сторінка, номер сторінки (введіть число й Enter) та кнопка «Читати».</p>
     <h3>Панель праворуч</h3><p>Властивості вибраного об'єкта: розмір, колір, шрифт, прозорість, поворот, шар, видалення. Якщо нічого не вибрано — налаштування поточного інструмента або ця коротка підказка.</p>`}
@@ -1721,7 +1803,7 @@ function helpHtml(t){
     <tr><th colspan="2">Режим читання</th></tr>${R('→ / Пробіл / PgDn','Наступна сторінка')}${R('← / Shift+Пробіл / PgUp','Попередня сторінка')}${R('Home / End','Перша / остання')}${R('1 / 2','Одна сторінка / розворот')}${R('F','Повний екран')}${R('N',"М'який режим")}${R('Esc','Вийти')}
     </tbody></table>`}
   if(t==='settings')return `<p>Кнопка-шестерня вгорі відкриває налаштування. Вони зберігаються в цьому браузері й діють для всіх документів.</p>
-    <h3>Швидкий доступ</h3><p>Список усіх функцій: галочка додає кнопку на панель, стрілки змінюють порядок. «Як було» повертає початковий набір.</p>
+    <h3>Швидкий доступ</h3><p>Угорі — значки, що вже на панелі, у тому самому порядку. Перетягніть рядок за ручку ⠿ (мишею чи пальцем), або натисніть стрілки: вище, нижче, на початок; на клавіатурі — Alt+↑/↓ на ручці. ✕ прибирає значок. Нижче — решта функцій: натисніть, щоб додати в кінець панелі. «Як було спочатку» повертає типовий набір.</p>
     <h3>Інструменти</h3><p>Типові властивості для нових об'єктів: шрифт, розмір і колір тексту; товщина й колір пера, маркера, ліній, стрілок, рамок і еліпсів; ширина підпису в міліметрах.</p>
     <h3>Документ і файли</h3><ul><li><b>Формат і якість збереження</b> за замовчуванням.</li><li><b>Якість друку</b> (DPI).</li><li><b>Завжди розпізнавати заново</b> — ігнорувати вбудований текст PDF і розпізнавати сторінки самостійно.</li><li><b>Підганяти масштаб</b> під ширину вікна при відкритті.</li></ul>
     <h3>Вигляд</h3><ul><li><b>Тема</b>: як у системі, світла або темна.</li><li><b>Панель швидкого доступу</b>: показувати чи ні.</li><li><b>М'який режим для очей</b>: вимкнено, увімкнено або за розкладом; теплі чи темні сторінки; сила ефекту.</li><li><b>Перевіряти оновлення автоматично</b> (раз на добу) — у розділі «Версія й оновлення» цієї допомоги.</li></ul>

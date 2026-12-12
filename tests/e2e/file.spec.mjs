@@ -57,3 +57,40 @@ test('File → Open and Save write back to the same file (File System Access)', 
   await expect.poll(() => page.evaluate(() => window.__writes.length)).toBe(2);
   await expect(page.locator('#svm')).toBeHidden();
 });
+
+test('Default save folder: dialog opens there, or saves straight in with a free name', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__keepPickers = true;
+    window.__files = { 'Лист.pdf': 1 }; window.__writes = {}; window.__picks = [];
+    const file = n => ({ kind: 'file', name: n, createWritable: async () => ({ write: async b => { window.__writes[n] = b.size; }, close: async () => {} }) });
+    const dir = { kind: 'directory', name: 'Підписані', queryPermission: async () => 'granted', requestPermission: async () => 'granted',
+      getFileHandle: async (n, o) => { if (window.__files[n] || o?.create) { window.__files[n] = 1; return file(n); } throw new DOMException('no', 'NotFoundError'); } };
+    window.showDirectoryPicker = async () => dir;
+    window.showSaveFilePicker = async o => { window.__picks.push(o.startIn?.name || ''); return file(o.suggestedName); };
+  });
+  await page.route(/version\.json/, r => r.fulfill({ status: 404, body: '' }));
+  await page.goto('./');
+  await page.locator('#eBlank').click();
+  await page.locator('#nName').fill('Лист');
+  await page.locator('#newm [data-n=go]').click();
+
+  await page.keyboard.press('Control+Shift+S');
+  await page.locator('#exWhere [data-dir=pick]').click();
+  await expect(page.locator('#exWhere')).toContainText('Підписані');
+  await page.locator('#exName').fill('Лист');
+  await page.locator('#exm [data-e=go]').click();
+  await expect.poll(() => page.evaluate(() => window.__picks)).toEqual(['Підписані']); // dialog opened in the folder
+
+  await page.keyboard.press('Control+Shift+S');
+  await page.locator('#exWhere input[value=direct]').check({ force: true });
+  await page.locator('#exName').fill('Лист');
+  await page.locator('#exm [data-e=go]').click();
+  await expect.poll(() => page.evaluate(() => Object.keys(window.__writes))).toContain('Лист (2).pdf'); // no dialog, free name
+  expect(await page.evaluate(() => window.__picks.length)).toBe(1);
+
+  // the choice is kept in settings
+  await page.locator('#bSet').click();
+  await page.locator('#setm [data-st=doc]').click();
+  await expect(page.locator('#setBody .where')).toContainText('Підписані');
+  await expect(page.locator('#setBody .where input[value=direct]')).toBeChecked();
+});

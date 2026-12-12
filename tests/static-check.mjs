@@ -15,6 +15,9 @@ inline.forEach((code, i) => { try { new vm.Script(code, { filename: `index.html#
 // 2. external scripts: only CDNs the Claude artifact CSP allows, with a pinned version
 const ALLOWED = ['cdnjs.cloudflare.com', 'cdn.jsdelivr.net', 'unpkg.com'];
 const srcs = [...html.matchAll(/<script[^>]*\bsrc="([^"]+)"/g)].map(m => m[1]);
+// ... and with Subresource Integrity, so a changed file on the CDN is refused by the browser
+for (const m of html.matchAll(/<script[^>]*\bsrc="([^"]+)"[^>]*>/g))
+  if (!/\bintegrity="sha(256|384|512)-[A-Za-z0-9+/=]+"/.test(m[0]) || !/\bcrossorigin="anonymous"/.test(m[0])) fail(`script without integrity/crossorigin: ${m[1]}`);
 const urls = [...srcs, ...[...html.matchAll(/['"`](https:\/\/(?:cdnjs|cdn\.jsdelivr|unpkg)[^'"`\s]+)['"`]/g)].map(m => m[1])];
 for (const u of srcs) {
   if (!/^https:\/\//.test(u)) continue;
