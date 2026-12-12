@@ -566,10 +566,10 @@ body.reading #toast{bottom:84px}
 <input type="file" id="fImg" accept="image/*" multiple hidden>
 <input type="file" id="fSig" accept="image/*" hidden>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js" integrity="sha384-weMABwrltA6jWR8DDe9Jp5blk+tZQh7ugpCsF3JwSA53WZM9/14PjS5LAJNHNjAI" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" integrity="sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js" integrity="sha384-SnzOobpRMLXZ52iJvZm/C0fYw0OQemTXzTjIsdsfMcrCtCEe9qgzxTd3RSklO5x2" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" integrity="sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG" crossorigin="anonymous"></script>
 <script>
 (()=>{
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -1144,7 +1144,7 @@ function getOcr(){
   ocrP??=(async()=>{if(!window.Tesseract)await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
     /* language data ships with the page as tessdata/<lang>.js (base64 of <lang>.traineddata.gz); the worker serves it to Tesseract in place of a download */
     const base=new URL('tessdata/',document.baseURI).href;
-    const src=`const F=self.fetch.bind(self);self.fetch=(u,o)=>{u=String(u);const m=u.match(/\\/(ukr|eng)\\.traineddata\\.gz$/);if(m){importScripts(${JSON.stringify(base)}+m[1]+'.js');const s=atob(self.TD[m[1]]);delete self.TD[m[1]];const b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return Promise.resolve(new Response(b))}return F(u,o)};importScripts('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js');`;
+    const src=`const F=self.fetch.bind(self);self.fetch=(u,o)=>{u=String(u);const m=u.match(/\\/(ukr|eng)\\.traineddata\\.gz$/);if(m){importScripts(${JSON.stringify(base).replace(/[<>\u2028\u2029]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'))}+m[1]+'.js');const s=atob(self.TD[m[1]]);delete self.TD[m[1]];const b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return Promise.resolve(new Response(b))}return F(u,o)};importScripts('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js');`;
     const workerPath=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
     return Tesseract.createWorker(['ukr','eng'],1,{workerPath,workerBlobURL:false,langPath:base.replace(/\/$/,''),cacheMethod:'none',
       logger:m=>{if(m.status==='recognizing text')busy(true,`${ocrLabel}: ${Math.round(m.progress*100)}%`);else if(OST[m.status])busy(true,OST[m.status])}})})();
@@ -1557,7 +1557,7 @@ const TABS={file:['open','new','save','saveas','print','lock','append','blank'],
 const TABN={file:'Файл',add:'Додати й підписати',edit:'Редагувати',draw:'Малювання'};
 const QK='pdfed.quick.v1',QDEF=['select','sign','text','pen','white','ocr','print'];
 let quick=null;try{quick=JSON.parse(localStorage.getItem(QK)||'null')}catch{}
-if(!Array.isArray(quick))quick=QDEF.slice();quick=quick.filter(id=>FN[id]);
+if(!Array.isArray(quick))quick=QDEF.slice();quick=quick.map(x=>Object.keys(FN).find(k=>k===x)).filter(Boolean);
 const svgI=id=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[id]}</svg>`;
 const fnAttr=id=>FN[id].tool?`data-tool="${id}"`:`data-run="${id}"`;
 function applyQuickShow(){const on=prefs.quickShow!==false;$('#tools').hidden=!on;$('.main').classList.toggle('noquick',!on);const b=$('#qToggle');if(b){b.setAttribute('aria-pressed',on);b.title=on?'Сховати панель швидкого доступу (Q)':'Показати панель швидкого доступу (Q)'}}
@@ -1573,7 +1573,8 @@ function renderQuick(){
   syncPressed()}
 function syncPressed(){$$('#tools [data-tool],#ribbon [data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===tool))}
 function saveQuick(){try{localStorage.setItem(QK,JSON.stringify(quick))}catch{toast('Не вдалося зберегти: сховище браузера недоступне')}renderQuick();renderRibbon();if(!$('#setm').hidden&&setTab==='quick')renderSettings()}
-function toggleQuick(id,quiet){quick=quick.includes(id)?quick.filter(x=>x!==id):[...quick,id];saveQuick();if(!quiet)toast(quick.includes(id)?`«${FN[id].l}» додано до швидкого доступу`:`«${FN[id].l}» прибрано зі швидкого доступу`)}
+const fnId=x=>Object.keys(FN).find(k=>k===x);
+function toggleQuick(raw,quiet){const id=fnId(raw);if(!id)return;quick=quick.includes(id)?quick.filter(x=>x!==id):[...quick,id];saveQuick();if(!quiet)toast(quick.includes(id)?`«${FN[id].l}» додано до швидкого доступу`:`«${FN[id].l}» прибрано зі швидкого доступу`)}
 function runFn(id){({quickShow:toggleQuickShow,read:enterReading,eye:toggleEye,help:()=>openHelp(),ocr:()=>edAct('ocrCur'),open:openFile,new:openNew,append:()=>$('#fAppend').click(),blank:()=>addBlank(),print:doPrint,save:quickSave,saveas:()=>openExport(),lock:openLock,settings:()=>openSettings('quick')})[id]?.()}
 
 /* ---------- preferences ---------- */
@@ -1640,7 +1641,7 @@ $('#setm').addEventListener('pointerdown',e=>{const hd=e.target.closest('[data-d
     if(before)list.insertBefore(ph,before);else list.append(ph);
     const sc=list.closest('.ecard');if(sc){const sr=sc.getBoundingClientRect();if(ev.clientY<sr.top+40)sc.scrollTop-=8;else if(ev.clientY>sr.bottom-40)sc.scrollTop+=8}};
   const up=()=>{hd.removeEventListener('pointermove',mv);hd.removeEventListener('pointerup',up);hd.removeEventListener('pointercancel',up);
-    const order=[...list.children].map(li=>li===ph?id:li.classList.contains('dragging')?null:li.dataset.id).filter(Boolean);
+    const order=[...list.children].map(li=>fnId(li===ph?id:li.classList.contains('dragging')?null:li.dataset.id)).filter(Boolean);
     row.classList.remove('dragging');row.removeAttribute('style');ph.remove();
     if(order.join()!==quick.join()){quick=order;saveQuick()}$(`#setBody [data-drag="${id}"]`)?.focus()};
   hd.addEventListener('pointermove',mv);hd.addEventListener('pointerup',up);hd.addEventListener('pointercancel',up)});
@@ -1648,7 +1649,7 @@ $('#setm').addEventListener('pointerdown',e=>{const hd=e.target.closest('[data-d
 $('#setm').addEventListener('keydown',e=>{const hd=e.target.closest('[data-drag]');if(!hd||!e.altKey||(e.key!=='ArrowUp'&&e.key!=='ArrowDown'))return;e.preventDefault();
   $(`#setBody [data-mv="${hd.dataset.drag}"][data-d="${e.key==='ArrowUp'?-1:1}"]`)?.click();$(`#setBody [data-drag="${hd.dataset.drag}"]`)?.focus()});
 $('#setm').addEventListener('click',e=>{
-  const m=e.target.closest('[data-mv]');if(m){const id=m.dataset.mv,i=quick.indexOf(id),j=clamp(i+ +m.dataset.d,0,quick.length-1);if(i<0||j===i)return;quick.splice(i,1);quick.splice(j,0,id);saveQuick();
+  const m=e.target.closest('[data-mv]');if(m){const id=fnId(m.dataset.mv);if(!id)return;const i=quick.indexOf(id),j=clamp(i+ +m.dataset.d,0,quick.length-1);if(i<0||j===i)return;quick.splice(i,1);quick.splice(j,0,id);saveQuick();
     const nb=$(`#setBody [data-mv="${id}"][data-d="${m.dataset.d}"]`);(nb&&!nb.disabled?nb:$(`#setBody [data-drag="${id}"]`))?.focus();return}
   const qd=e.target.closest('[data-qdel]');if(qd){toggleQuick(qd.dataset.qdel,false);$('#setBody .qhandle')?.focus();return}
   const qa=e.target.closest('[data-qadd]');if(qa){toggleQuick(qa.dataset.qadd,true);$(`#setBody [data-drag="${qa.dataset.qadd}"]`)?.focus();return}
