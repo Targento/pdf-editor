@@ -33,6 +33,7 @@ jobs:
   desktop:
     needs: guard
     uses: ./.github/workflows/desktop.yml
+    secrets: inherit # the update signing key
     with:
       ref: ${{ github.ref }}
 

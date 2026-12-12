@@ -11,6 +11,7 @@
 - Мова інтерфейсу: українська, англійська або російська (Налаштування → «Мова й правопис»); перемикається без перезавантаження.
 - Шрифти: Times New Roman, Arial, Calibri, Cambria, Courier New, Georgia, Verdana, Tahoma, Segoe UI, Trebuchet MS, Palatino Linotype (якщо шрифту на пристрої немає — його заміняє вільний шрифт тієї самої ширини) і 17 нових вбудованих шрифтів з кирилицею: Carlito, Cousine, PT Sans, Noto Sans/Serif, Ubuntu, Fira Sans, Lora, EB Garamond, Rubik, Raleway, IBM Plex Sans/Serif, Source Serif 4, Oswald, Pacifico, Bad Script. Новий текст — Times New Roman.
 - Допомога → «Версії програми» і `docs/FEATURES.md`: що вміє веб-версія, програма для Windows і артефакт Claude (основне й додаткове).
+- Програма для Windows оновлюється сама до останньої версії: під час запуску й раз на добу перевіряє GitHub Releases, кнопка «Оновити й перезапустити» завантажує інсталятор, перевіряє його підпис і перезапускає програму. Якщо є незбережені зміни, спершу просить зберегти.
 ### Змінено
 - Налаштування: вкладка «Вигляд» тепер «Інтерфейс».
 

@@ -861,5 +861,13 @@ self.PDFED_I18N.en = {
 "Шестерня вгорі → «Мова й правопис».": "The gear at the top → “Language & spelling”.",
 "Шрифт потрапляє в PDF як є, тож файл виглядає однаково всюди.": "The font goes into the PDF as is, so the file looks the same everywhere.",
 "Шрифти: Times New Roman, Arial, Calibri та ще 30 з кирилицею": "Fonts: Times New Roman, Arial, Calibri and 30 more with Cyrillic",
-"AI для фото (прибирання складного фону)": "AI for photos (removing a complex background)"
+"AI для фото (прибирання складного фону)": "AI for photos (removing a complex background)",
+"Завантажую оновлення…": "Downloading the update…",
+"Не вдалося оновити:": "Could not update:",
+"Не вдалося оновити: {0}": "Could not update: {0}",
+"Оновити й перезапустити": "Update and restart",
+"саме: «Оновити й перезапустити»": "by itself: “Update and restart”",
+"Спершу збережіть документ: після оновлення програма перезапуститься.": "Save the document first: the program restarts after the update.",
+"нової версії немає": "there is no newer version",
+"Програма для Windows оновлюється сама до останньої версії: кнопка «Оновити й перезапустити» завантажує її, перевіряє підпис і перезапускає програму. Незбережені документи спершу треба зберегти.": "The Windows program updates itself to the latest version: “Update and restart” downloads it, checks its signature and restarts the program. Save unsaved documents first."
 };

@@ -16,3 +16,7 @@ desktop/dist/
 desktop/src-tauri/target/
 desktop/src-tauri/gen/
 desktop/src-tauri/icons/
+desktop/src-tauri/tauri.signed.conf.json
+# update signing keys live outside the repository (secret part only in GitHub Secrets)
+*.key
+*.key.pub

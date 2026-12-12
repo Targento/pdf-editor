@@ -110,7 +110,7 @@ walk(ast);
 // pieces the page cuts out of a string at run time: R('→ / Пробіл / PgDn') puts every key into its own <kbd>
 ['Пробіл'].forEach(add);
 // texts that only the Windows program shows (scripts/build-desktop.mjs puts them in)
-['Завантажити інсталятор'].forEach(add);
+['Завантажити інсталятор', 'нової версії немає' /* desktop/src-tauri/src/main.rs */].forEach(add);
 
 // strings that are not interface text: code comments never get here; these are data, not words on screen
 const NOT_UI = [/^\{0\}$/];
