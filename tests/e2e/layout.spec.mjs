@@ -39,3 +39,16 @@ test('no text overflows its box (desktop and narrow window) @mobile', async ({ a
   }
   expect(await app.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
 });
+
+// English and Russian words are longer than Ukrainian ones: the same audit in both
+for (const lang of ['en', 'ru']) test(`no text overflows in the ${lang} interface @mobile`, async ({ app }) => {
+  await app.evaluate(L => { const p = JSON.parse(localStorage.getItem('pdfed.prefs.v1') || '{}'); p.lang = L; localStorage.setItem('pdfed.prefs.v1', JSON.stringify(p)); }, lang);
+  await app.reload();
+  await expect(app.locator('html')).toHaveAttribute('lang', lang);
+  expect(await audit(app)).toEqual([]);
+  if ((app.viewportSize()?.width ?? 0) > 800) {
+    await app.setViewportSize({ width: 900, height: 700 });
+    expect(await audit(app)).toEqual([]);
+  }
+  expect(await app.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
+});

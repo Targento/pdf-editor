@@ -2,6 +2,7 @@
 import { readFile, readdir, stat } from 'node:fs/promises';
 import { join, extname } from 'node:path';
 import vm from 'node:vm';
+import { execFileSync } from 'node:child_process';
 
 const problems = [];
 const fail = m => problems.push(m);
@@ -28,6 +29,18 @@ for (const u of urls) {
   if (u.includes('${')) continue; // built at runtime (update check)
   if (/@(latest|main|master)\b/.test(u) || (/cdnjs/.test(u) && !/\/\d+\.\d+(\.\d+)?\//.test(u)) || (/jsdelivr|unpkg/.test(u) && !/@\d+\.\d+/.test(u))) fail(`library version is not pinned: ${u}`);
 }
+
+// 2b. spelling dictionaries are built into URLs at run time, so check the catalog itself: every package pinned
+const dictCat = html.match(/const DICTS=\{([\s\S]*?)\};/)?.[1];
+if (!dictCat) fail('index.html: DICTS (spelling dictionaries) not found');
+const dictPkgs = [...dictCat.matchAll(/'(dictionary-[a-z-]+@[^']*)'/g)].map(m => m[1]);
+if (dictPkgs.length < 3) fail('DICTS: expected at least uk, en, ru');
+for (const p of dictPkgs) if (!/^dictionary-[a-z-]+@\d+\.\d+\.\d+$/.test(p)) fail(`dictionary version is not pinned: ${p}`);
+for (const id of ['uk', 'en', 'ru']) if (!new RegExp(`\\b${id}:\\['[^']+','dictionary-${id}@`).test(dictCat)) fail(`DICTS: default dictionary ${id} missing`);
+
+// 2c. every interface text has an English and a Russian translation
+try { execFileSync(process.execPath, ['scripts/i18n-keys.mjs', '--check'], { stdio: 'pipe' }); }
+catch (e) { fail('translations: ' + (e.stderr || e.stdout || e.message).toString().trim()); }
 
 // 3. versions agree everywhere
 const vj = JSON.parse(await readFile('version.json', 'utf8'));

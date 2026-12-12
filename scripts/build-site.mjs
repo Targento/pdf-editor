@@ -11,7 +11,7 @@ const ref = arg('ref', '');
 if (!['prod', 'staging'].includes(channel)) throw new Error('channel must be prod or staging');
 
 const FILES = ['index.html', 'version.json'];
-const DIRS = ['tessdata'];
+const DIRS = ['tessdata', 'i18n'];
 
 await rm(out, { recursive: true, force: true });
 await mkdir(out, { recursive: true });

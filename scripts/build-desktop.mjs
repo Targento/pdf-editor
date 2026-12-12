@@ -17,9 +17,10 @@ const CORE = 'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1/';
 const CORE_FILES = ['tesseract-core-simd-lstm.wasm.js', 'tesseract-core-lstm.wasm.js', 'tesseract-core-simd.wasm.js', 'tesseract-core.wasm.js'];
 
 async function get(url) {
-  for (let i = 0; i < 3; i++) {
+  // CI runners sometimes lose DNS for a while (getaddrinfo ENOTFOUND): retry for about a minute
+  for (let i = 0; i < 6; i++) {
     try { const r = await fetch(url); if (!r.ok) throw new Error(r.status + ' ' + url); return Buffer.from(await r.arrayBuffer()); }
-    catch (e) { if (i === 2) throw e; await new Promise(r => setTimeout(r, 1500)); }
+    catch (e) { if (i === 5) throw e; console.log(`  retry ${i + 1} ${url}: ${e.cause?.code || e.message}`); await new Promise(r => setTimeout(r, 2000 * 2 ** i)); }
   }
 }
 async function vendor(url, rel, integrity) {
@@ -54,6 +55,21 @@ rep(`loadScript('${TESS}tesseract.min.js')`, `loadScript('vendor/tesseract/tesse
 rep(`importScripts('${TESS}worker.min.js');`, "importScripts(${JSON.stringify(new URL('vendor/tesseract/worker.min.js',document.baseURI).href)});");
 rep(`cacheMethod:'none',`, `cacheMethod:'none',corePath:new URL('vendor/tesseract-core',document.baseURI).href,`);
 
+// 2b. spelling: the Hunspell engine and the three default dictionaries (with their licenses) go inside;
+//     the other dictionaries of the catalog stay downloadable on demand, as on the web
+const HUN = html.match(/const HUN_JS='(https:\/\/cdn\.jsdelivr\.net\/npm\/hunspell-asm@[^']+)'/)?.[1] || fail('HUN_JS not found');
+rep(`const HUN_JS='${HUN}'`, `const HUN_JS='${await vendor(HUN, 'hunspell/hunspell.js')}'`);
+await vendor(HUN.replace(/dist\/.*$/, 'LICENSE'), 'hunspell/LICENSE');
+const SHIP = ['uk', 'en', 'ru'];
+for (const id of SHIP) {
+  const pkg = html.match(new RegExp(`\\b${id}:\\['[^']+','(dictionary-${id}@[\\d.]+)'\\]`))?.[1] || fail('dictionary not in DICTS: ' + id);
+  for (const f of ['index.aff', 'index.dic', 'license']) await vendor(`https://cdn.jsdelivr.net/npm/${pkg}/${f}`, `dict/${id}/${f}`);
+}
+rep('const DICT_LOCAL={};', `const DICT_LOCAL={${SHIP.map(id => id + ':1').join(',')}};`);
+
+// 2c. interface translations
+cpSync(join(ROOT, 'i18n'), join(OUT, 'i18n'), { recursive: true });
+
 // 3. Google Fonts → local woff2 (only the Cyrillic and Latin subsets: everything the documents need)
 const UA = { 'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36' };
 const KEEP = new Set(['cyrillic', 'cyrillic-ext', 'latin', 'latin-ext']);
@@ -87,7 +103,8 @@ rep('rel="noopener">Відкрити нову версію</a>', 'rel="noopener"
 
 // 5. nothing else may still come from a CDN
 const left = [...html.matchAll(/https:\/\/(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|unpkg\.com|fonts\.googleapis\.com|fonts\.gstatic\.com)[^'"`\s)]*/g)].map(m => m[0])
-  .filter(u => !/version\.json|@imgly\/background-removal/.test(u));
+  .filter(u => !/version\.json|@imgly\/background-removal/.test(u))
+  .filter(u => !u.startsWith('https://cdn.jsdelivr.net/npm/${DICTS[id][1]}/')); /* dictUrl(): extra dictionaries the user adds from the catalog */
 if (left.length) fail('still loaded from a CDN: ' + left.join(', '));
 
 writeFileSync(join(OUT, 'index.html'), html);
