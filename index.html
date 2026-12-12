@@ -271,6 +271,24 @@ body.reading #toast{bottom:84px}
 .ustate.new{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,var(--panel))}
 .ustate.ok{border-color:#2e8b57;background:color-mix(in srgb,#2e8b57 9%,var(--panel))}
 #bHelp{position:relative}.udot{position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--acc)}
+.qsec{font:600 14px/1.3 Inter,sans-serif;margin:14px 0 8px;display:flex;gap:8px;align-items:baseline}
+.qorder{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.qitem{display:flex;align-items:center;gap:8px;padding:4px 6px 4px 4px;border:1px solid color-mix(in srgb,var(--acc) 35%,var(--line));border-radius:10px;background:var(--panel)}
+.qitem .i{flex:none}.qitem .ib{width:34px;height:34px;flex:none}
+.qitem .ib:disabled{opacity:.3}
+.qname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.qname small{color:var(--mute);margin-left:8px;font-size:12px}
+.qnum{flex:none;width:22px;height:22px;border-radius:50%;background:var(--soft);color:var(--mute);font:600 12px/22px Inter,sans-serif;text-align:center}
+.qhandle{flex:none;width:30px;height:36px;border:0;border-radius:8px;background:none;color:var(--mute);font-size:18px;cursor:grab;touch-action:none}
+.qhandle:hover{background:var(--soft);color:var(--ink)}
+.qitem.dragging{position:fixed;z-index:40;box-shadow:0 10px 30px rgba(0,0,0,.3);pointer-events:none;opacity:.95}
+.qitem.dragging .qhandle{cursor:grabbing}
+.qph{border:2px dashed color-mix(in srgb,var(--acc) 50%,var(--line));border-radius:10px;background:color-mix(in srgb,var(--acc) 6%,transparent)}
+.qempty{padding:12px;border:1px dashed var(--line);border-radius:10px;color:var(--mute)}
+.qadd{display:flex;flex-wrap:wrap;gap:6px}
+.qaddb{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);cursor:pointer}
+.qaddb .i{width:17px;height:17px}.qaddb b{color:var(--acc);font-size:16px}
+.qaddb:hover{border-color:var(--acc)}
+@media(max-width:560px){.qname small{display:none}.qitem [data-d="-999"]{display:none}}
 .qrow{display:flex;align-items:center;gap:6px;padding:3px 6px;border:1px solid var(--line);border-radius:8px}
 .qrow .chk{flex:1}.qrow small{color:var(--mute);margin-left:8px;font-size:12px}
 .qrow .ib{width:34px;height:34px}
@@ -1542,10 +1560,13 @@ const where=id=>{const t=Object.keys(TABS).filter(k=>TABS[k].includes(id)).map(k
 const opt=(v,cur,l)=>`<option value="${v}" ${String(v)===String(cur)?'selected':''}>${l}</option>`;
 function renderSettings(){
   $$('#setm [data-st]').forEach(b=>b.setAttribute('aria-selected',b.dataset.st===setTab));let h='';
-  if(setTab==='quick'){const ids=[...quick,...Object.keys(FN).filter(id=>!quick.includes(id))];
-    h=`<p class="hint" style="margin-top:0">Позначте функції для панелі ліворуч і розставте їх стрілками. Те саме робить зірочка ☆ біля кнопки на будь-якій вкладці.</p><div class="qlist">`+ids.map(id=>{const on=quick.includes(id),i=quick.indexOf(id);
-      return`<div class="qrow${on?' on':''}"><label class="chk"><input type="checkbox" data-q="${id}" ${on?'checked':''}>${svgI(id)}<span>${FN[id].l}<small>${where(id)}</small></span></label><button class="ib" data-mv="${id}" data-d="-1" aria-label="${FN[id].l}: вище" ${!on||i===0?'disabled':''}><svg class="i" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg></button><button class="ib" data-mv="${id}" data-d="1" aria-label="${FN[id].l}: нижче" ${!on||i===quick.length-1?'disabled':''}><svg class="i" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button></div>`}).join('')
-      +`</div><div class="row" style="margin-top:10px"><button class="btn" data-s="qnone">Очистити панель</button><button class="btn" data-s="qreset">Як було спочатку</button></div>`}
+  if(setTab==='quick'){const rest=Object.keys(FN).filter(id=>!quick.includes(id));
+    h=`<p class="hint" style="margin-top:0">Перетягніть значок за ручку <b>⠿</b>, щоб змінити порядок (або стрілками). Порядок тут — такий самий, як на панелі ліворуч.</p>
+    <h3 class="qsec">На панелі <span class="hint">${quick.length}</span></h3>
+    <ol class="qorder" id="qorder" aria-label="Порядок значків на панелі">${quick.map((id,i)=>`<li class="qitem" data-id="${id}"><button class="qhandle" data-drag="${id}" aria-label="${FN[id].l}: перетягнути" title="Перетягніть, щоб змінити порядок">⠿</button><span class="qnum">${i+1}</span>${svgI(id)}<span class="qname">${FN[id].l}<small>${where(id)}</small></span>
+      <button class="ib" data-mv="${id}" data-d="-999" aria-label="${FN[id].l}: на початок" title="На початок" ${i===0?'disabled':''}><svg class="i" viewBox="0 0 24 24"><path d="M6 5h12M6 17l6-6 6 6"/></svg></button><button class="ib" data-mv="${id}" data-d="-1" aria-label="${FN[id].l}: вище" title="Вище" ${i===0?'disabled':''}><svg class="i" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg></button><button class="ib" data-mv="${id}" data-d="1" aria-label="${FN[id].l}: нижче" title="Нижче" ${i===quick.length-1?'disabled':''}><svg class="i" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button><button class="ib" data-qdel="${id}" aria-label="${FN[id].l}: прибрати з панелі" title="Прибрати з панелі"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></li>`).join('')||'<li class="qempty">Панель порожня — додайте функції нижче.</li>'}</ol>
+    <h3 class="qsec">Додати на панель</h3><div class="qadd">${rest.map(id=>`<button class="qaddb" data-qadd="${id}" title="${esc(FN[id].t)}">${svgI(id)}<span>${FN[id].l}</span><b aria-hidden="true">+</b></button>`).join('')||'<p class="hint">Усі функції вже на панелі.</p>'}</div>`
+      +`<div class="row" style="margin-top:12px"><button class="btn" data-s="qnone">Очистити панель</button><button class="btn" data-s="qreset">Як було спочатку</button></div>`}
   else if(setTab==='tools'){
     const sec=(t,title)=>`<section data-def="${t}"><h4>${title}</h4>${fields(t,defs[t]).replace(/<p class="hint">.*?<\/p>/g,'').replace(/name="al"/g,'name="sal"')}</section>`;
     h=`<p class="hint" style="margin-top:0">Типові значення для нових об'єктів. Уже поставлені об'єкти не змінюються.</p><div class="sgrid">`
@@ -1577,8 +1598,29 @@ $('#setm').addEventListener('input',e=>{const t=e.target,sec=t.closest('[data-de
   if(p==='sigW'){if(!isFinite(v))return;v=clamp(v,15,150)}
   prefs[p]=v;savePrefs();if(p==='theme')applyTheme();if(p==='quickShow')applyQuickShow();if(p==='forceOcr'){forceOcr=v;const f=$('#forceOcr');if(f)f.checked=v}});
 $('#setm').addEventListener('change',e=>{const q=e.target.dataset.q;if(q)toggleQuick(q,true)});
+/* drag a quick-access row by its handle (mouse, pen or finger); the panel on the left follows the new order */
+$('#setm').addEventListener('pointerdown',e=>{const hd=e.target.closest('[data-drag]');if(!hd)return;e.preventDefault();
+  const list=$('#qorder'),row=hd.closest('.qitem'),id=hd.dataset.drag,r0=row.getBoundingClientRect(),y0=e.clientY;
+  const ph=document.createElement('li');ph.className='qph';ph.style.height=r0.height+'px';row.after(ph);
+  row.classList.add('dragging');row.style.width=r0.width+'px';row.style.top=r0.top+'px';row.style.left=r0.left+'px';
+  hd.setPointerCapture(e.pointerId);
+  const mv=ev=>{row.style.top=(r0.top+ev.clientY-y0)+'px';const mid=ev.clientY;
+    const others=[...list.querySelectorAll('.qitem:not(.dragging)')];let before=null;for(const o of others){const b=o.getBoundingClientRect();if(mid<b.top+b.height/2){before=o;break}}
+    if(before)list.insertBefore(ph,before);else list.append(ph);
+    const sc=list.closest('.ecard');if(sc){const sr=sc.getBoundingClientRect();if(ev.clientY<sr.top+40)sc.scrollTop-=8;else if(ev.clientY>sr.bottom-40)sc.scrollTop+=8}};
+  const up=()=>{hd.removeEventListener('pointermove',mv);hd.removeEventListener('pointerup',up);hd.removeEventListener('pointercancel',up);
+    const order=[...list.children].map(li=>li===ph?id:li.classList.contains('dragging')?null:li.dataset.id).filter(Boolean);
+    row.classList.remove('dragging');row.removeAttribute('style');ph.remove();
+    if(order.join()!==quick.join()){quick=order;saveQuick()}$(`#setBody [data-drag="${id}"]`)?.focus()};
+  hd.addEventListener('pointermove',mv);hd.addEventListener('pointerup',up);hd.addEventListener('pointercancel',up)});
+/* keyboard: Alt+↑/↓ on a handle moves the item */
+$('#setm').addEventListener('keydown',e=>{const hd=e.target.closest('[data-drag]');if(!hd||!e.altKey||(e.key!=='ArrowUp'&&e.key!=='ArrowDown'))return;e.preventDefault();
+  $(`#setBody [data-mv="${hd.dataset.drag}"][data-d="${e.key==='ArrowUp'?-1:1}"]`)?.click();$(`#setBody [data-drag="${hd.dataset.drag}"]`)?.focus()});
 $('#setm').addEventListener('click',e=>{
-  const m=e.target.closest('[data-mv]');if(m){const id=m.dataset.mv,i=quick.indexOf(id),j=i+ +m.dataset.d;if(i<0||j<0||j>=quick.length)return;[quick[i],quick[j]]=[quick[j],quick[i]];saveQuick();const nb=$(`#qlist [data-mv="${id}"][data-d="${m.dataset.d}"]`)||$(`#setBody [data-mv="${id}"][data-d="${m.dataset.d}"]`);(nb&&!nb.disabled?nb:$(`#setBody [data-q="${id}"]`))?.focus();return}
+  const m=e.target.closest('[data-mv]');if(m){const id=m.dataset.mv,i=quick.indexOf(id),j=clamp(i+ +m.dataset.d,0,quick.length-1);if(i<0||j===i)return;quick.splice(i,1);quick.splice(j,0,id);saveQuick();
+    const nb=$(`#setBody [data-mv="${id}"][data-d="${m.dataset.d}"]`);(nb&&!nb.disabled?nb:$(`#setBody [data-drag="${id}"]`))?.focus();return}
+  const qd=e.target.closest('[data-qdel]');if(qd){toggleQuick(qd.dataset.qdel,false);$('#setBody .qhandle')?.focus();return}
+  const qa=e.target.closest('[data-qadd]');if(qa){toggleQuick(qa.dataset.qadd,true);$(`#setBody [data-drag="${qa.dataset.qadd}"]`)?.focus();return}
   const s=e.target.closest('[data-s]')?.dataset.s;
   if(s==='close'||e.target===$('#setm'))$('#setm').hidden=true;
   else if(s==='qreset'){quick=QDEF.slice();saveQuick()}
@@ -1709,7 +1751,7 @@ function helpHtml(t){
     <p class="hint">Назва відкритого документа видно у верхньому рядку; крапка ● означає незбережені зміни. При закритті сторінки з незбереженими змінами браузер попередить.</p>
     <h3>Верхня панель</h3><table class="htab"><thead><tr><th>Кнопка</th><th>Що робить</th><th>Клавіші</th></tr></thead><tbody>${HELP_HEAD.map(([id,l,d,k])=>`<tr><td>${IC[id]?svgI(id):''}${esc(l)}</td><td>${d}</td><td>${k?k.split(' / ').map(kb).join(' / '):''}</td></tr>`).join('')}</tbody></table>
     <h3>Інструменти вкладок</h3><table class="htab"><thead><tr><th>Кнопка</th><th>Що робить</th><th>Вкладка</th></tr></thead><tbody>${Object.keys(FN).filter(id=>(tabsOf(id)||id==='ocr')&&!TABS.file.includes(id)).map(id=>`<tr><td>${svgI(id)}${esc(FN[id].l)}</td><td>${esc(FN[id].t)}</td><td>${tabsOf(id)}</td></tr>`).join('')}</tbody></table>
-    <h3>Панель швидкого доступу</h3><p>Ліворуч — ваші улюблені кнопки з усіх вкладок. Зірочка ☆ поряд з кнопкою на вкладці додає її сюди, ★ — прибирає. Кнопка ★ на початку рядка інструментів (або клавіша <kbd>Q</kbd>) ховає й показує панель. Порядок змінюється в Налаштування → Швидкий доступ.</p>
+    <h3>Панель швидкого доступу</h3><p>Ліворуч — ваші улюблені кнопки з усіх вкладок. Зірочка ☆ поряд з кнопкою на вкладці додає її сюди, ★ — прибирає. Кнопка ★ на початку рядка інструментів (або клавіша <kbd>Q</kbd>) ховає й показує панель. Порядок значків — у Налаштування → Швидкий доступ: перетягніть рядок за ручку ⠿ або скористайтеся стрілками.</p>
     <h3>Над кожною сторінкою</h3><p>Номер сторінки та кнопки: вище, нижче, повернути на 90°, дублювати, видалити.</p>
     <h3>Навігація</h3><p>Праворуч у рядку інструментів: попередня й наступна сторінка, номер сторінки (введіть число й Enter) та кнопка «Читати».</p>
     <h3>Панель праворуч</h3><p>Властивості вибраного об'єкта: розмір, колір, шрифт, прозорість, поворот, шар, видалення. Якщо нічого не вибрано — налаштування поточного інструмента або ця коротка підказка.</p>`}
@@ -1721,7 +1763,7 @@ function helpHtml(t){
     <tr><th colspan="2">Режим читання</th></tr>${R('→ / Пробіл / PgDn','Наступна сторінка')}${R('← / Shift+Пробіл / PgUp','Попередня сторінка')}${R('Home / End','Перша / остання')}${R('1 / 2','Одна сторінка / розворот')}${R('F','Повний екран')}${R('N',"М'який режим")}${R('Esc','Вийти')}
     </tbody></table>`}
   if(t==='settings')return `<p>Кнопка-шестерня вгорі відкриває налаштування. Вони зберігаються в цьому браузері й діють для всіх документів.</p>
-    <h3>Швидкий доступ</h3><p>Список усіх функцій: галочка додає кнопку на панель, стрілки змінюють порядок. «Як було» повертає початковий набір.</p>
+    <h3>Швидкий доступ</h3><p>Угорі — значки, що вже на панелі, у тому самому порядку. Перетягніть рядок за ручку ⠿ (мишею чи пальцем), або натисніть стрілки: вище, нижче, на початок; на клавіатурі — Alt+↑/↓ на ручці. ✕ прибирає значок. Нижче — решта функцій: натисніть, щоб додати в кінець панелі. «Як було спочатку» повертає типовий набір.</p>
     <h3>Інструменти</h3><p>Типові властивості для нових об'єктів: шрифт, розмір і колір тексту; товщина й колір пера, маркера, ліній, стрілок, рамок і еліпсів; ширина підпису в міліметрах.</p>
     <h3>Документ і файли</h3><ul><li><b>Формат і якість збереження</b> за замовчуванням.</li><li><b>Якість друку</b> (DPI).</li><li><b>Завжди розпізнавати заново</b> — ігнорувати вбудований текст PDF і розпізнавати сторінки самостійно.</li><li><b>Підганяти масштаб</b> під ширину вікна при відкритті.</li></ul>
     <h3>Вигляд</h3><ul><li><b>Тема</b>: як у системі, світла або темна.</li><li><b>Панель швидкого доступу</b>: показувати чи ні.</li><li><b>М'який режим для очей</b>: вимкнено, увімкнено або за розкладом; теплі чи темні сторінки; сила ефекту.</li><li><b>Перевіряти оновлення автоматично</b> (раз на добу) — у розділі «Версія й оновлення» цієї допомоги.</li></ul>
