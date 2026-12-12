@@ -337,6 +337,11 @@ body.reading #toast{bottom:84px}
 .obj.hf,.obj.wm{pointer-events:none}
 .wmpv{display:grid;place-items:center;height:150px;border:1px solid var(--line);border-radius:10px;background:#fff;overflow:hidden;margin-bottom:12px}
 .wmpv span{white-space:nowrap;line-height:1}
+.wmxg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:start;margin-bottom:10px}
+.wmxl label.chk{display:flex;align-items:flex-start;gap:8px;margin:0 0 10px}.wmxl .hint{display:block;margin:2px 0 0}
+.wmxp{display:flex;gap:8px}.wmxp figure{margin:0;text-align:center;font-size:12px;color:var(--mute)}
+.wmxp canvas{display:block;width:130px;height:auto;border:1px solid var(--line);border-radius:6px;background:#fff;margin-bottom:4px}
+@media(max-width:600px){.wmxg{grid-template-columns:1fr}}
 .wmrm{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}.wmrm h3{font-size:15px;margin:0 0 4px}
 @media(max-width:560px){.hfg{grid-template-columns:minmax(0,1fr)}.hfg>b{display:none}.hfg>span{margin-top:6px}}
 .ln{position:absolute;outline:1px dashed rgba(29,111,242,.6);background:rgba(29,111,242,.05);cursor:text;border-radius:2px}
@@ -588,8 +593,18 @@ html.i18n-wait body{visibility:hidden}
         <label><input type="radio" name="wmr" value="-45"><span>По діагоналі</span></label><label><input type="radio" name="wmr" value="0"><span>Горизонтально</span></label></div></div></div>
     <label class="chk" style="margin-bottom:14px"><input type="checkbox" data-wk="bold"> Жирний</label>
     <div class="row" style="justify-content:flex-end;flex-wrap:wrap"><button class="btn" data-wm="off" style="margin-right:auto">Прибрати мій знак</button><button class="btn" data-wm="cancel">Скасувати</button><button class="btn pri" data-wm="apply">Застосувати</button></div>
-    <div class="wmrm"><h3>Прибрати водяні знаки з PDF</h3><p class="hint">Знаки, які інші програми (Adobe Acrobat, Word, генератори PDF) поставили як водяний знак, прибираються з усіх сторінок. Знак, що є частиною скану чи фото, так не прибрати: накрийте його «Замазкою».</p>
+    <div class="wmrm"><h3>Прибрати водяні знаки з PDF</h3><p class="hint">Програма знайде написи на кшталт «ЗРАЗОК» чи «КОПІЯ» та водяні знаки, які поставили Acrobat, Word та інші програми, і покаже, що можна прибрати. Після цього з документом працюєте як зі звичайним.</p>
       <button class="btn" data-wm="strip">Знайти й прибрати</button></div>
+  </div>
+</div>
+<div id="wmx" class="modal" hidden>
+  <div class="ecard" role="dialog" aria-modal="true" aria-labelledby="wmxT" style="width:min(640px,100%)">
+    <div class="shead"><h2 id="wmxT">Прибрати водяні знаки</h2><button class="ib" data-wx="cancel" aria-label="Закрити"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <p class="hint">Позначте, що прибрати. Праворуч видно, якою стане сторінка.</p>
+    <div class="wmxg"><div class="wmxl" id="wmxL"></div>
+      <div class="wmxp" aria-hidden="true"><figure><canvas id="wmxA"></canvas>Зараз</figure><figure><canvas id="wmxB"></canvas>Після</figure></div></div>
+    <p class="hint">Знак, що є частиною скану чи фото, так не прибрати: накрийте його «Замазкою».</p>
+    <div class="row" style="justify-content:flex-end"><button class="btn" data-wx="cancel">Скасувати</button><button class="btn pri" data-wx="go">Прибрати</button></div>
   </div>
 </div>
 <div id="svm" class="modal" hidden>
@@ -2133,7 +2148,7 @@ function helpHtml(t){
     pb('Прибрати чи приховати фрагмент',['Інструмент «Замазка» (<kbd>W</kbd>) — накрити білим прямокутником.','Або вкладка «Редагувати» → «Область» (<kbd>A</kbd>): виділіть фрагмент і виберіть «Стерти», «Вирізати в окремий об’єкт», «Копіювати в окремий об’єкт» чи «Розпізнати текст тут».','Щоб прихований текст точно не залишився у файлі, зберігайте у форматі «PDF без прихованого вмісту».'])+
     pb('Вставити картинку чи печатку з прозорим фоном',['«Зображення» (<kbd>I</kbd>), перетягування файлу або <kbd>Ctrl</kbd>+<kbd>V</kbd>.','Виберіть картинку і натисніть «Прибрати фон…» на панелі праворуч.','«Прибрати фон від країв» — для однотонного тла, «Підпис / печатка на папері» — для сканів, «AI для фото» — для складних фото (повільно, потрібен інтернет).','Паличкою, гумкою чи «Відновити» доправте вручну й натисніть «Застосувати».'])+
     pb('Позначити, підкреслити, намалювати',['Вкладка «Малювання».','Перо (<kbd>P</kbd>), маркер (<kbd>H</kbd>), лінія (<kbd>L</kbd>), стрілка (<kbd>G</kbd>), рамка (<kbd>R</kbd>), еліпс (<kbd>E</kbd>).','Shift під час малювання лінії чи стрілки тримає кут кроком 15°.','Гумка (<kbd>X</kbd>) стирає малюнки й фігури; підписи й текст не чіпає.'])+
-    pb('Додати або прибрати водяний знак',['Вкладка «Редагувати» → «Водяний знак».','Щоб додати: напишіть текст («КОПІЯ», «ЗРАЗОК», «ЧЕРНЕТКА»), виберіть шрифт, розмір, колір, прозорість і напрям, «Застосувати». Знак з’явиться на всіх сторінках.','Щоб змінити чи прибрати свій знак, відкрийте «Водяний знак» ще раз.','Щоб прибрати водяні знаки, які вже є у PDF, натисніть «Знайти й прибрати».'],'Прибираються знаки, які програми поставили саме як водяний знак. Якщо знак — частина скану чи фото, накрийте його «Замазкою».')+
+    pb('Додати або прибрати водяний знак',['Вкладка «Редагувати» → «Водяний знак».','Щоб додати: напишіть текст («КОПІЯ», «ЗРАЗОК», «ЧЕРНЕТКА»), виберіть шрифт, розмір, колір, прозорість і напрям, «Застосувати». Знак з’явиться на всіх сторінках.','Щоб змінити чи прибрати свій знак, відкрийте «Водяний знак» ще раз.','Щоб прибрати водяний знак, який уже є в документі (наприклад, «ЗРАЗОК»), натисніть «Знайти й прибрати», позначте знайдене — видно, якою стане сторінка, — і «Прибрати». Далі з документом працюєте як зі звичайним: редагуєте, підписуєте, зберігаєте.'],'Прибираються написи й знаки, які лежать у PDF окремо від тексту. Якщо знак — частина скану чи фото, накрийте його «Замазкою».')+
     pb('Пронумерувати сторінки, додати колонтитули',['Вкладка «Редагувати» → «Колонтитули».','У полях «Верхній» і «Нижній» (ліворуч, по центру, праворуч) напишіть текст. Кнопки «Вставити» додають номер сторінки, кількість сторінок, дату чи назву файлу.','Виберіть шрифт, розмір, колір і відступи від краю. «Перший номер» — з якого числа почати; «Не ставити на першій сторінці» — для титульної.','«Застосувати». Щоб змінити чи прибрати колонтитули, відкрийте «Колонтитули» ще раз.'],'Номери самі перераховуються, коли ви видаляєте, переставляєте чи додаєте сторінки. Наприклад, «Сторінка {стор} з {усього}» дасть «Сторінка 3 з 12».')+
     pb('Закладки: зміст документа',['Натисніть значок закладки вгорі або <kbd>K</kbd>: ліворуч відкриється зміст документа. Ще одне натискання закриває його.','Клацніть назву розділу, щоб перейти до нього. Стрілка ліворуч від назви згортає й розгортає вкладені розділи.','Кнопка «+» над списком додає закладку на сторінку, яку видно зараз. Олівець або подвійне клацання — перейменувати, кошик — видалити.','Закладки зберігаються разом із PDF: Adobe Reader, браузери й інші програми покажуть їх у своїй панелі.'],'Якщо в документі вже є зміст, панель відкривається сама. Закладки сторінок, які ви видалили, стають сірими й у збережений файл не потрапляють.')+
     pb('Відкрити, створити, зберегти',['Вкладка «Файл» → «Відкрити» (Ctrl+O) або перетягніть файл у вікно.','«Створити» — новий порожній документ: формат аркуша, орієнтація, кількість сторінок і назва.','«Зберегти» (Ctrl+S): у Chrome та Edge відкритий з диска PDF перезаписується тим самим файлом (перший раз програма перепитає). В інших браузерах і в Claude відкриється «Зберегти як».','«Зберегти як…» (Ctrl+Shift+S): тип файлу, сторінки, назва; у Chrome та Edge — ще й вибір папки.','Папка за замовчуванням (Chrome, Edge): у вікні «Зберегти як» чи в Налаштування → Документ і файли натисніть «Вибрати папку за замовчуванням…». Далі оберіть: «Питати щоразу» — вікно збереження відкривається одразу в цій папці; «Одразу в цю папку» — файл зберігається без вікна, а якщо назва зайнята, додається номер. Браузер може один раз попросити дозвіл на запис у папку.','У Claude, Firefox і Safari сторінка не має доступу до папок: файл іде в папку завантажень браузера. Її змінюють у налаштуваннях браузера (розділ «Завантаження»).'],'Крапка ● біля назви документа вгорі означає, що є незбережені зміни.')+
@@ -2280,36 +2295,145 @@ $('#wmm').addEventListener('input',wmPreview);
 $('#wmm').addEventListener('click',async e=>{const a=e.target.closest('[data-wm]')?.dataset.wm;if(!a&&e.target.id!=='wmm')return;
   if(a==='apply'){const W=wmRead();$('#wmm').hidden=true;snap();if(W.text){state.wm=W;rebuild();toast(`Водяний знак «${W.text}» на сторінках: ${state.pages.length}`)}else{delete state.wm;rebuild();toast('Водяний знак прибрано')}}
   else if(a==='off'){$('#wmm').hidden=true;snap();delete state.wm;rebuild();toast('Водяний знак прибрано. Ctrl+Z — повернути')}
-  else if(a==='strip'){$('#wmm').hidden=true;await stripWatermarks()}
+  else if(a==='strip'){$('#wmm').hidden=true;await wmOpenFind()}
   else $('#wmm').hidden=true});
 $('#wmm').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&&e.target.type!=='checkbox'&&e.target.type!=='radio'){e.preventDefault();$('#wmm [data-wm=apply]').click()}});
 
-/* Watermarks other programs put into the PDF are marked: content inside «/Artifact <</Subtype /Watermark>> BDC … EMC»
-   (Acrobat, Word, most generators) and annotations of subtype /Watermark. Each source document used by the pages is
-   rewritten without them into a new entry of docs, and the pages point to it: Ctrl+Z brings the old one back. */
-function cutWatermarkOps(src){
-  let out='',i=0,n=0;const re=/\/Artifact\s*<<(?:[^<>]|<<[^<>]*>>)*?\/Subtype\s*\/Watermark(?:[^<>]|<<[^<>]*>>)*>>\s*BDC/g;let m;
-  while((m=re.exec(src))){let d=1,j=re.lastIndex;const tok=/\b(BDC|BMC|EMC)\b/g;tok.lastIndex=j;let t;
-    while(d&&(t=tok.exec(src)))d+=t[1]==='EMC'?-1:1;if(d)break;out+=src.slice(i,m.index);i=tok.lastIndex;re.lastIndex=i;n++}
-  return{text:out+src.slice(i),n}}
-async function stripWatermarks(){
-  const {PDFDocument,PDFName,PDFArray,PDFRawStream,decodePDFRawStream}=PL,used=[...new Set(state.pages.filter(p=>p.d>=0).map(p=>p.d))];
-  if(!used.length){toast('У документі немає сторінок з PDF, з яких можна прибрати водяні знаки');return}
-  busy(true,'Шукаю водяні знаки…');let total=0;const remap=new Map();
-  try{for(const d of used){const doc=await PDFDocument.load(docs[d].bytes,{ignoreEncryption:true}),ctx=doc.context;let n=0;
-      for(const page of doc.getPages()){const node=page.node;
-        const an=node.lookup(PDFName.of('Annots'));if(an instanceof PDFArray){for(let k=an.size()-1;k>=0;k--){const a=an.lookup(k);if(a?.get?.(PDFName.of('Subtype'))?.toString()==='/Watermark'){an.remove(k);n++}}}
-        const c=node.get(PDFName.of('Contents'));if(!c)continue;const refs=c instanceof PDFArray?c.asArray():[c];
-        /* the page's streams are one program: join, cut, write back as one stream */
-        let src='';for(const r of refs){const s=ctx.lookup(r);if(!(s instanceof PDFRawStream))continue;const b=decodePDFRawStream(s).decode();for(let k=0;k<b.length;k+=8192)src+=String.fromCharCode.apply(null,b.subarray(k,k+8192));src+='\n'}
-        const r=cutWatermarkOps(src);if(!r.n)continue;n+=r.n;
-        const bytes=Uint8Array.from(r.text,ch=>ch.charCodeAt(0)&255);node.set(PDFName.of('Contents'),ctx.register(ctx.flateStream(bytes)))}
-      if(!n)continue;total+=n;busy(true,'Прибираю водяні знаки…');const bytes=await doc.save(),pdf=await PJ.getDocument({data:bytes.slice()}).promise;remap.set(d,docs.push({bytes,pdf})-1)}
-  }catch(err){console.error(err);busy(false);toast('Не вдалося обробити PDF: '+(err.message||err),6000);return}
+/* ---------- removing watermarks that are already in the PDF ----------
+   The content of each page is read operator by operator (wmScan) with its transform, font size, fill opacity and
+   marked content. What looks like a watermark becomes a candidate the user ticks in the «Прибрати водяні знаки» dialog:
+   - content marked «/Artifact <</Subtype /Watermark>>», Acrobat watermark forms (/PieceInfo … Watermark),
+     /Watermark annotations: certain;
+   - text at an angle, half-transparent or very large («ЗРАЗОК», «КОПІЯ»), grouped by its look across pages;
+   - half-transparent pictures; stamp annotations (not ticked: they may be real stamps).
+   Invisible text (the OCR layer of a scan) is never touched. Removal cuts exactly those operators out of the page or
+   form streams (wmApply); the result is a new entry of docs, so Ctrl+Z brings the original back. */
+const MI=[1,0,0,1,0,0],mmul=(a,b)=>[a[0]*b[0]+a[1]*b[2],a[0]*b[1]+a[1]*b[3],a[2]*b[0]+a[3]*b[2],a[2]*b[1]+a[3]*b[3],a[4]*b[0]+a[5]*b[2]+b[4],a[4]*b[1]+a[5]*b[3]+b[5]];
+const lat=b=>{let s='';for(let k=0;k<b.length;k+=8192)s+=String.fromCharCode.apply(null,b.subarray(k,k+8192));return s},bin=s=>Uint8Array.from(s,ch=>ch.charCodeAt(0)&255);
+function psParse(s){/* a PDF content stream → [{op,args,s,e}]: s..e covers the operands and the operator */
+  const n=s.length,ops=[];let i=0,args=[],st=-1;
+  const ws=c=>c===32||c===10||c===13||c===9||c===12||c===0,dl=c=>c===40||c===41||c===60||c===62||c===91||c===93||c===123||c===125||c===47||c===37;
+  const skip=()=>{for(;;){while(i<n&&ws(s.charCodeAt(i)))i++;if(s[i]!=='%')return;while(i<n&&s[i]!=='\n'&&s[i]!=='\r')i++}};
+  function obj(){skip();const c=s[i];
+    if(c==='('){i++;let d=1,o='';while(i<n){const ch=s[i++];
+        if(ch==='\\'){const e=s[i++],m={n:'\n',r:'\r',t:'\t',b:'\b',f:'\f'}[e];
+          if(m)o+=m;else if(e>='0'&&e<='7'){let v=e;while(v.length<3&&s[i]>='0'&&s[i]<='7')v+=s[i++];o+=String.fromCharCode(parseInt(v,8)&255)}
+          else if(e==='\r'){if(s[i]==='\n')i++}else if(e!=='\n')o+=e}
+        else if(ch==='('){d++;o+=ch}else if(ch===')'){if(!--d)break;o+=ch}else o+=ch}
+      return{str:o}}
+    if(c==='<'&&s[i+1]==='<'){i+=2;const d={};for(;;){skip();if(i>=n)break;if(s[i]==='>'&&s[i+1]==='>'){i+=2;break}const k=obj(),v=obj();if(k&&k.name!==undefined)d[k.name]=v}return{dict:d}}
+    if(c==='<'){const j=s.indexOf('>',i),e=j<0?n:j;let x=s.slice(i+1,e).replace(/[^0-9a-fA-F]/g,'');i=e+1;if(x.length%2)x+='0';let o='';for(let k=0;k<x.length;k+=2)o+=String.fromCharCode(parseInt(x.substr(k,2),16));return{str:o}}
+    if(c==='['){i++;const r=[];for(;;){skip();if(i>=n)break;if(s[i]===']'){i++;break}r.push(obj())}return{arr:r}}
+    let j=c==='/'?i+1:i;while(j<n&&!ws(s.charCodeAt(j))&&!dl(s.charCodeAt(j)))j++;
+    if(c==='/'){const v=s.slice(i+1,j);i=j;return{name:v}}
+    if(j===i){i++;return null}/* a stray delimiter */
+    const w=s.slice(i,j);i=j;return/^[+\-.\d][\d.]*$/.test(w)&&isFinite(+w)?{num:+w}:{kw:w}}
+  for(;;){skip();if(i>=n)break;const at=i,t=obj();if(!t)continue;
+    if(t.kw===undefined||t.kw==='true'||t.kw==='false'||t.kw==='null'){if(st<0)st=at;args.push(t);continue}
+    const o={op:t.kw,args,s:st<0?at:st,e:i};
+    if(t.kw==='BI'){/* inline image: its data runs from ID to EI */const k=s.indexOf('ID',i),r=/[\0\t\n\f\r ]EI(?=[\0\t\n\f\r ]|$)/g;r.lastIndex=k<0?n:k+3;const m=r.exec(s);i=m?m.index+3:n;o.e=i}
+    ops.push(o);args=[];st=-1}
+  return ops}
+function pageSrc(ctx,node){const {PDFName,PDFArray,PDFRawStream,decodePDFRawStream}=PL,c=node.get(PDFName.of('Contents'));if(!c)return'';
+  let s='';for(const r of c instanceof PDFArray?c.asArray():[c]){const x=ctx.lookup(r);if(x instanceof PDFRawStream)s+=lat(decodePDFRawStream(x).decode())+'\n'}return s}
+function wmScan(src,res,ctm0,where,out,depth){
+  const {PDFName,PDFDict,PDFNumber,PDFRawStream,PDFRef,PDFArray,decodePDFRawStream}=PL,N=PDFName.of;
+  const look=(cat,name)=>{const d=res&&res.lookup(N(cat));return d instanceof PDFDict&&name?[d.lookup(N(name)),d.get(N(name))]:[]};
+  const num=a=>a&&a.num!==undefined?a.num:0;
+  let g={ctm:ctm0,ca:1,font:'',size:0,tz:1,rise:0,tl:0,tr:0},tm=MI,tlm=MI,wm=0;const stack=[],mc=[];
+  for(const o of psParse(src)){const A=o.args;
+    switch(o.op){
+      case 'q':stack.push({...g});break;
+      case 'Q':if(stack.length)g=stack.pop();break;
+      case 'cm':if(A.length===6)g.ctm=mmul(A.map(num),g.ctm);break;
+      case 'gs':{const [e]=look('ExtGState',A[0]?.name),ca=e instanceof PDFDict&&e.lookup(N('ca'));if(ca instanceof PDFNumber)g.ca=ca.asNumber();break}
+      case 'BT':tm=tlm=MI;break;
+      case 'Tf':g.font=A[0]?.name||'';g.size=num(A[1]);break;
+      case 'Tz':g.tz=num(A[0])/100;break;
+      case 'Ts':g.rise=num(A[0]);break;
+      case 'TL':g.tl=num(A[0]);break;
+      case 'Tr':g.tr=num(A[0]);break;
+      case 'Tm':if(A.length===6)tm=tlm=A.map(num);break;
+      case 'TD':g.tl=-num(A[1]);tm=tlm=mmul([1,0,0,1,num(A[0]),num(A[1])],tlm);break;
+      case 'Td':tm=tlm=mmul([1,0,0,1,num(A[0]),num(A[1])],tlm);break;
+      case 'T*':tm=tlm=mmul([1,0,0,1,0,-g.tl],tlm);break;
+      case 'BDC':case 'BMC':{const w=o.op==='BDC'&&A[0]?.name==='Artifact'&&A[1]?.dict?.Subtype?.name==='Watermark';mc.push({s:o.s,w});if(w)wm++;break}
+      case 'EMC':{const m=mc.pop();if(m&&m.w&&!--wm)out.push({...where,s:m.s,e:o.e,g:'mark'});break}
+      case "'":case '"':case 'Tj':case 'TJ':{if(o.op==="'"||o.op==='"')tm=tlm=mmul([1,0,0,1,0,-g.tl],tlm);
+        if(wm||g.tr===3||g.tr===7)break;/* invisible text is the OCR layer of a scan */
+        const t=mmul([g.size*g.tz,0,0,g.size,0,g.rise],mmul(tm,g.ctm)),size=Math.hypot(t[2],t[3]),rot=Math.atan2(t[1],t[0])*180/Math.PI,off=((rot%90)+90)%90;
+        const tilted=off>5&&off<85,faint=g.ca<.75,big=size>=40;
+        if(tilted||faint||big)out.push({...where,s:o.s,e:o.e,g:`t|${Math.round(size/2)}|${Math.round(rot/3)}|${Math.round(g.ca*10)}`,tilted,faint,x:t[4],y:t[5]});break}
+      case 'Do':{if(wm)break;const [x,ref]=look('XObject',A[0]?.name);if(!(x instanceof PDFRawStream))break;const d=x.dict,sub=String(d.lookup(N('Subtype'))||'');
+        if(sub==='/Form'){const pi=d.lookup(N('PieceInfo'));if(pi&&/Watermark/.test(String(pi))){out.push({...where,s:o.s,e:o.e,g:'mark'});break}
+          if(depth<4&&ref instanceof PDFRef){const m=d.lookup(N('Matrix')),fm=m instanceof PDFArray&&m.size()===6?m.asArray().map(v=>v instanceof PDFNumber?v.asNumber():0):MI;let fs;try{fs=lat(decodePDFRawStream(x).decode())}catch{break}
+            const r=d.lookup(N('Resources'));wmScan(fs,r instanceof PDFDict?r:res,mmul(fm,g.ctm),{d:where.d,page:where.page,key:'r'+ref.toString(),ref},out,depth+1)}}
+        else if(sub==='/Image'&&g.ca<.75)out.push({...where,s:o.s,e:o.e,g:'i|'+(ref?ref.toString():A[0].name),faint:true});break}
+    }}}
+const wmPdf=new Map();/* pdf.js documents of previews, by docs index */
+async function wmFind(){
+  const {PDFDocument,PDFName,PDFArray}=PL,N=PDFName.of,used=[...new Set(state.pages.filter(p=>p.d>=0).map(p=>p.d))],items=[];
+  for(const d of used){const doc=await PDFDocument.load(docs[d].bytes,{ignoreEncryption:true}),pages=doc.getPages();
+    pages.forEach((pg,i)=>{const node=pg.node,an=node.lookup(N('Annots'));
+      if(an instanceof PDFArray)for(let k=0;k<an.size();k++){const st=String(an.lookup(k)?.get?.(N('Subtype'))||'');if(st==='/Watermark'||st==='/Stamp')items.push({d,page:i,annot:k,g:st==='/Watermark'?'mark':'stamp'})}
+      try{wmScan(pageSrc(doc.context,node),node.Resources(),MI,{d,page:i,key:'p'+i},items,0)}catch(err){console.warn('watermark scan, page',i+1,err)}})}
+  const groups=new Map();for(const it of items){let G=groups.get(it.g);if(!G)groups.set(it.g,G={g:it.g,items:[],pages:new Set()});G.items.push(it);G.pages.add(it.d+':'+it.page)}
+  const cands=[];
+  for(const G of groups.values()){const k=G.g[0],first=G.items[0];
+    const c={items:G.items,n:G.pages.size,d:first.d,page:first.page};
+    if(G.g==='mark'){c.label=T('Позначені в PDF як водяний знак');c.on=true}
+    else if(G.g==='stamp'){c.label=T('Штампи (анотації)');c.on=false}
+    else if(k==='i'){c.label=T('Напівпрозоре зображення');c.on=true}
+    else{const tilted=G.items.some(t=>t.tilted),faint=G.items.some(t=>t.faint);
+      c.kind=tilted?T('напис під кутом'):faint?T('напівпрозорий напис'):T('великий напис');c.on=tilted||faint;/* a big upright heading is only offered: it is often real content */c.text=await wmLabel(G.items)}
+    cands.push(c)}
+  return cands.sort((a,b)=>b.on-a.on||b.n-a.n)}
+async function wmLabel(items){/* the words of a text candidate, read by pdf.js where the candidate's operators draw */
+  const f=items[0],on=items.filter(t=>t.d===f.d&&t.page===f.page);
+  try{const tc=await (await docs[f.d].pdf.getPage(f.page+1)).getTextContent(),out=[];
+    for(const t of on){const m=tc.items.find(x=>x.str&&x.str.trim()&&x.transform&&Math.abs(x.transform[4]-t.x)<1.5&&Math.abs(x.transform[5]-t.y)<1.5);if(m&&!out.includes(m))out.push(m)}
+    const s=out.map(x=>x.str).join('').replace(/\s+/g,' ').trim();return s.length>40?s.slice(0,39)+'…':s}catch{return''}}
+function wmCut(src,cuts){cuts.sort((a,b)=>a[0]-b[0]||b[1]-a[1]);let o='',i=0;for(const [s,e] of cuts){if(e<=i)continue;o+=src.slice(i,Math.max(s,i));i=e}return o+src.slice(i)}
+async function wmApply(cands,only){/* → Map(docs index → new bytes); only: one docs index, for the preview */
+  const {PDFDocument,PDFName,decodePDFRawStream}=PL,N=PDFName.of,byD=new Map();
+  for(const c of cands)for(const it of c.items){if(only!==undefined&&it.d!==only)continue;if(!byD.has(it.d))byD.set(it.d,[]);byD.get(it.d).push(it)}
+  const res=new Map();
+  for(const [d,its] of byD){const doc=await PDFDocument.load(docs[d].bytes,{ignoreEncryption:true}),ctx=doc.context,pages=doc.getPages(),streams=new Map(),anns=new Map();
+    for(const it of its){if(it.annot!==undefined){if(!anns.has(it.page))anns.set(it.page,new Set());anns.get(it.page).add(it.annot);continue}
+      if(!streams.has(it.key))streams.set(it.key,{it,cuts:[]});streams.get(it.key).cuts.push([it.s,it.e])}
+    for(const [pg,ks] of anns){const an=pages[pg].node.lookup(N('Annots'));[...ks].sort((a,b)=>b-a).forEach(k=>an.remove(k))}
+    for(const {it,cuts} of streams.values()){
+      if(it.ref){const old=ctx.lookup(it.ref),ns=ctx.flateStream(bin(wmCut(lat(decodePDFRawStream(old).decode()),cuts)));
+        for(const [k,v] of old.dict.entries())if(!['/Filter','/DecodeParms','/Length'].includes(k.toString()))ns.dict.set(k,v);ctx.assign(it.ref,ns)}
+      else{const node=pages[it.page].node;node.set(N('Contents'),ctx.register(ctx.flateStream(bin(wmCut(pageSrc(ctx,node),cuts)))))}}
+    res.set(d,await doc.save())}
+  return res}
+let wmC=[],wmTok=0;
+async function wmOpenFind(){
+  if(!state.pages.some(p=>p.d>=0)){toast('У документі немає сторінок з PDF, з яких можна прибрати водяні знаки');return}
+  busy(true,'Шукаю водяні знаки…');
+  try{wmC=await wmFind()}catch(err){console.error(err);busy(false);toast('Не вдалося обробити PDF: '+(err.message||err),6000);return}
   busy(false);
-  if(!total){toast('Водяних знаків, позначених у PDF, не знайдено. Знак, що є частиною скану, накрийте «Замазкою».',7000);return}
-  snap();for(const p of state.pages)if(remap.has(p.d)){p.d=remap.get(p.d);p.lines=null}cache.clear();hiCache.clear();rebuild();
-  toast(`Прибрано водяних знаків: ${total}. Ctrl+Z — повернути`,5000)}
+  if(!wmC.length){toast('Водяних знаків не знайдено. Знак, що є частиною скану, накрийте «Замазкою».',7000);return}
+  const L=$('#wmxL');L.textContent='';
+  wmC.forEach((c,k)=>{const l=document.createElement('label'),i=document.createElement('input'),sp=document.createElement('span'),sub=document.createElement('span');
+    l.className='chk';i.type='checkbox';i.dataset.c=k;i.checked=c.on;sp.textContent=c.text!==undefined?(c.text?`«${c.text}» — ${c.kind}`:c.kind[0].toUpperCase()+c.kind.slice(1)):c.label;
+    sub.className='hint';sub.textContent=T('Сторінок:')+' '+c.n;sp.append(sub);l.append(i,sp);L.append(l)});
+  $('#wmx').hidden=false;$('#wmx [data-wx=go]').focus();wmPreview2()}
+function wmSel(){return wmC.filter((c,k)=>$(`#wmxL [data-c="${k}"]`)?.checked)}
+async function wmDraw(cv,pdf,i){const pg=await pdf.getPage(i+1),v=pg.getViewport({scale:1}),vp=pg.getViewport({scale:260/v.width});cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise}
+async function wmPreview2(){const tok=++wmTok,sel=wmSel(),c=sel[0]||wmC[0];$('#wmx [data-wx=go]').disabled=!sel.length;
+  try{await wmDraw($('#wmxA'),docs[c.d].pdf,c.page);if(tok!==wmTok)return;
+    const b=(await wmApply(sel,c.d)).get(c.d);if(tok!==wmTok)return;
+    const pdf=b?await PJ.getDocument({data:b}).promise:docs[c.d].pdf;await wmDraw($('#wmxB'),pdf,c.page);if(b)pdf.destroy()}catch(err){console.warn('watermark preview',err)}}
+$('#wmx').addEventListener('change',wmPreview2);
+$('#wmx').addEventListener('click',async e=>{const a=e.target.closest('[data-wx]')?.dataset.wx;if(!a&&e.target.id!=='wmx')return;
+  if(a!=='go'){$('#wmx').hidden=true;return}
+  const sel=wmSel();if(!sel.length)return;$('#wmx').hidden=true;busy(true,'Прибираю водяні знаки…');let out;
+  try{out=await wmApply(sel)}catch(err){console.error(err);busy(false);toast('Не вдалося обробити PDF: '+(err.message||err),6000);return}
+  const remap=new Map();for(const [d,bytes] of out){const pdf=await PJ.getDocument({data:bytes.slice()}).promise;remap.set(d,docs.push({bytes,pdf})-1)}
+  busy(false);snap();let n=0;for(const p of state.pages)if(remap.has(p.d)){p.d=remap.get(p.d);p.lines=null;n++}cache.clear();hiCache.clear();rebuild();
+  toast(`Водяні знаки прибрано на сторінках: ${n}. Ctrl+Z — повернути`,5000)});
 
 /* ---------- «Закладки»: the PDF outline ----------
    state.marks = [{id, title, p: page id or null, t: top of the target in PDF points or null, open, kids:[…]}].
@@ -2428,7 +2552,7 @@ addEventListener('keydown',e=>{
   if(!$('#helpm').hidden){if(e.key==='Escape'||e.key==='F1'){e.preventDefault();closeHelp()}return}
   if(e.key==='F1'){e.preventDefault();if(!anyModal()){if(reading)exitReading();openHelp()}return}
   if(e.key==='F7'){e.preventDefault();if(!anyModal())toggleSpell();return}
-  for(const id of ['#setm','#lockm','#pwm','#newm','#svm','#hfm','#wmm'])if(!$(id).hidden){if(e.key==='Escape'){if(id==='#pwm')pwDone(null);else $(id).hidden=true}return}
+  for(const id of ['#setm','#lockm','#pwm','#newm','#svm','#hfm','#wmm','#wmx'])if(!$(id).hidden){if(e.key==='Escape'){if(id==='#pwm')pwDone(null);else $(id).hidden=true}return}
   if(!$('#prm').hidden){if(e.key==='Escape')$('#prm').hidden=true;return}
   if(!$('#exm').hidden){if(e.key==='Escape')$('#exm').hidden=true;return}
   if(!$('#crm').hidden){if(e.key==='Escape')closeCrop();else if(e.key==='Enter'&&C){e.preventDefault();applyCrop()}return}

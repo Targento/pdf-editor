@@ -1,5 +1,5 @@
 import { test, expect, openPdf, makePdf, download } from '../fixtures.mjs';
-import { makeWatermarkedPdf, pageText, hexOf } from '../watermark-pdf.mjs';
+import { makeWatermarkedPdf, makeSamplePdf, pageText, hexOf } from '../watermark-pdf.mjs';
 import { PDFDocument } from 'pdf-lib';
 
 const wm = app => app.locator('.obj.wm');
@@ -48,7 +48,11 @@ test('watermark: «Знайти й прибрати» removes watermarks marked 
   await openPdf(app, await makeWatermarkedPdf(2, 'DRAFT'));
   await openDialog(app);
   await app.locator('#wmm [data-wm=strip]').click();
-  await expect(app.locator('#toast')).toContainText('Прибрано водяних знаків: 2');
+  await expect(app.locator('#wmx')).toBeVisible();
+  await expect(app.locator('#wmxL label')).toHaveCount(1);
+  await expect(app.locator('#wmxL')).toContainText('Позначені в PDF як водяний знак');
+  await app.locator('#wmx [data-wx=go]').click();
+  await expect(app.locator('#toast')).toContainText('прибрано на сторінках: 2');
   let text = await pageText(await saveAs(app));
   expect(text.every(t => !t.includes(hexOf('DRAFT')) && !t.includes('/Watermark'))).toBe(true);
   expect(text[1]).toContain(hexOf('Page 2')); // the page itself stays
@@ -56,6 +60,28 @@ test('watermark: «Знайти й прибрати» removes watermarks marked 
   await app.keyboard.press('Control+z');
   text = await pageText(await saveAs(app));
   expect(text[0]).toContain(hexOf('DRAFT'));
+});
+
+test('watermark: a «ЗРАЗОК» sample — plain text at an angle is found, ticked and removed; the rest stays', async ({ app }) => {
+  await openPdf(app, await makeSamplePdf(2, 'ZRAZOK'));
+  await openDialog(app);
+  await app.locator('#wmm [data-wm=strip]').click();
+  await expect(app.locator('#wmx')).toBeVisible();
+  const row = app.locator('#wmxL label', { hasText: 'ZRAZOK' });
+  await expect(row).toContainText('під кутом');
+  await expect(row).toContainText('Сторінок: 2');
+  await expect(row.locator('input')).toBeChecked();
+  const big = app.locator('#wmxL label', { hasText: 'Big Heading' });
+  await expect(big.locator('input')).not.toBeChecked(); // a big heading is offered, never ticked by itself
+  await expect.poll(() => app.locator('#wmxB').evaluate(c => c.width)).toBeGreaterThan(100); // preview drawn
+  await app.locator('#wmx [data-wx=go]').click();
+  await expect(app.locator('#toast')).toContainText('прибрано на сторінках: 2');
+  const text = await pageText(await saveAs(app));
+  for (const t of text) {
+    expect(t).not.toContain(hexOf('ZRAZOK'));
+    expect(t).toContain(hexOf('Big Heading'));
+  }
+  expect(text[1]).toContain(hexOf('Page 2'));
 });
 
 test('watermark: nothing to remove in a plain PDF', async ({ app }) => {
