@@ -886,5 +886,6 @@ self.PDFED_I18N.en = {
 "Не вдалося відкрити файл:": "Could not open the file:",
 "Не вдалося відкрити файл: {0}": "Could not open the file: {0}",
 "Попередній документ мав незбережені зміни: Ctrl+Z поверне його.": "The previous document had unsaved changes: Ctrl+Z brings it back.",
-"PDF-файли можна відкривати подвійним клацанням у провіднику: клацніть правою кнопкою по PDF → «Відкрити за допомогою» → «Редактор PDF» і позначте «Завжди». «Зберегти» (Ctrl+S) запише зміни в той самий файл.": "PDF files can be opened by double-clicking them in Explorer: right-click a PDF → “Open with” → “Редактор PDF” and tick “Always”. “Save” (Ctrl+S) writes the changes to the same file."
+"PDF-файли можна відкривати подвійним клацанням у провіднику: клацніть правою кнопкою по PDF → «Відкрити за допомогою» → «Редактор PDF» і позначте «Завжди». «Зберегти» (Ctrl+S) запише зміни в той самий файл.": "PDF files can be opened by double-clicking them in Explorer: right-click a PDF → “Open with” → “Редактор PDF” and tick “Always”. “Save” (Ctrl+S) writes the changes to the same file.",
+"Програма для Windows: подвійне клацання по PDF у провіднику тепер відкриває цей файл (раніше програма запускалася порожньою). Якщо програма вже відкрита, файл відкривається в тому самому вікні; «Зберегти» (Ctrl+S) записує зміни в той самий файл.": "Windows program: double-clicking a PDF in Explorer now opens that file (before, the program started empty). If the program is already open, the file opens in the same window; “Save” (Ctrl+S) writes the changes to the same file."
 };
