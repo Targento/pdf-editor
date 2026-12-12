@@ -1579,9 +1579,17 @@ function runFn(id){({quickShow:toggleQuickShow,read:enterReading,eye:toggleEye,h
 
 /* ---------- preferences ---------- */
 const PK='pdfed.prefs.v1',PREF0={theme:'auto',sigW:44,forceOcr:false,exFmt:'pdf',exDpi:200,printDpi:200,zoomFit:true,quickShow:true,eye:'off',eyeStyle:'warm',eyeK:.6,eyeFrom:'20:00',eyeTo:'07:00',rdK:1,saveDirect:false};
+/* every setting accepts only a value of its own type or from its list: nothing typed in a field reaches the page markup as-is */
+const PREF_ENUM={theme:['auto','light','dark'],exFmt:['pdf','pdfflat','docx','docxi','png','jpg','txt'],eye:['off','on','auto'],eyeStyle:['warm','dark']};
+function cleanPref(p,v){const d=PREF0[p];
+  if(PREF_ENUM[p])return PREF_ENUM[p].find(x=>x===v);
+  if(p==='eyeFrom'||p==='eyeTo'){const m=/^([01]\d|2[0-3]):([0-5]\d)$/.exec(String(v));return m?m[1]+':'+m[2]:undefined}
+  if(typeof d==='number'){const n=Number(v);return Number.isFinite(n)?n:undefined}
+  if(typeof d==='boolean')return v===true||v===false?v===true:undefined;
+  return undefined}
 let prefs={...PREF0};
 try{const s=JSON.parse(localStorage.getItem(PK)||'null');if(s){Object.assign(prefs,s);for(const t in s.defs||{})if(defs[t])Object.assign(defs[t],s.defs[t])}}catch{}
-delete prefs.defs;forceOcr=!!prefs.forceOcr;
+delete prefs.defs;for(const k in PREF0){const c=cleanPref(k,prefs[k]);prefs[k]=c===undefined?PREF0[k]:c}forceOcr=!!prefs.forceOcr;
 function savePrefs(){try{localStorage.setItem(PK,JSON.stringify({...prefs,defs}))}catch{toast('Не вдалося зберегти налаштування: сховище браузера недоступне')}}
 function applyTheme(){if(prefs.theme==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.dataset.theme=prefs.theme}
 applyTheme();loadSaveDir();
@@ -1624,7 +1632,7 @@ function renderSettings(){
 $('#setm .stabs').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(b){setTab=b.dataset.st;renderSettings()}});
 $('#setm').addEventListener('input',e=>{const t=e.target,sec=t.closest('[data-def]');
   if(sec&&t.dataset.k){const o=defs[sec.dataset.def],ty=t.type;let v=ty==='checkbox'?t.checked:(ty==='range'||ty==='number')?parseFloat(t.value):t.value;if(typeof v==='number'&&!isFinite(v))return;if(t.dataset.k==='size')v=clamp(v,2,400);if(t.dataset.k==='sw')v=clamp(v,0,60);o[t.dataset.k]=v;savePrefs();if(!sel&&defs[tool])renderProps();return}
-  const p=t.dataset.p;if(!p)return;let v=t.type==='checkbox'?t.checked:t.type==='number'||t.type==='range'||/Dpi$/.test(p)?parseFloat(t.value):t.value;
+  const p=Object.keys(PREF0).find(k=>k===t.dataset.p);if(!p)return;let v=cleanPref(p,t.type==='checkbox'?t.checked:t.type==='number'||t.type==='range'||/Dpi$/.test(p)?parseFloat(t.value):t.value);if(v===undefined)return;
   if(p==='eyeFrom'||p==='eyeTo'){if(!/^\d\d:\d\d$/.test(v))return}
   if(p.startsWith('eye')){prefs[p]=v;if(p==='eye')delete prefs.eyeOv;savePrefs();applyEye();if(p==='eyeK'){const o=$('#eyeKv');if(o)o.textContent=Math.round(v*100)+'%'}if(p==='eye')renderSettings();return}
   if(p==='sigW'){if(!isFinite(v))return;v=clamp(v,15,150)}
