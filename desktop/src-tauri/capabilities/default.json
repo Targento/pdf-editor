@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Головне вікно: лише відкриття https-посилань у системному браузері",
+  "windows": ["main"],
+  "permissions": ["core:default", "opener:default"]
+}
