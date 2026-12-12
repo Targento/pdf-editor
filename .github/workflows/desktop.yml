@@ -1,0 +1,84 @@
+name: Desktop (Windows)
+
+# Builds the Windows program «Редактор PDF» (Tauri 2) from the same index.html:
+# libraries, OCR engine and fonts are bundled, so it works offline.
+# PR → installer as a workflow artifact to try out; release tag → attached to the GitHub Release (release.yml).
+on:
+  pull_request:
+    paths:
+      - index.html
+      - tessdata/**
+      - desktop/**
+      - scripts/build-desktop.mjs
+      - .github/workflows/desktop.yml
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+
+      - name: Page with bundled libraries (offline)
+        run: node scripts/build-desktop.mjs
+
+      - name: Tauri CLI and icons
+        working-directory: desktop
+        run: |
+          npm ci --no-fund --no-audit
+          npm run icon
+
+      - name: Rust
+        run: rustup toolchain install stable --profile minimal && rustup default stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri -> target
+
+      - name: Build installers
+        working-directory: desktop
+        run: npx tauri build
+
+      - name: Smoke test — the program starts and keeps running
+        shell: pwsh
+        run: |
+          $p = Start-Process desktop/src-tauri/target/release/pdf-editor.exe -PassThru
+          Start-Sleep -Seconds 15
+          if ($p.HasExited) { Write-Error "pdf-editor.exe exited with code $($p.ExitCode)"; exit 1 }
+          Stop-Process -Id $p.Id -Force
+          Write-Host "pdf-editor.exe is running: OK"
+
+      - name: Collect installers
+        shell: pwsh
+        run: |
+          $v = (Get-Content package.json | ConvertFrom-Json).version
+          New-Item -ItemType Directory out | Out-Null
+          $b = 'desktop/src-tauri/target/release/bundle'
+          Copy-Item (Get-ChildItem "$b/nsis/*.exe")[0].FullName "out/pdf-editor-$v-windows-x64-setup.exe"
+          Copy-Item (Get-ChildItem "$b/msi/*.msi")[0].FullName "out/pdf-editor-$v-windows-x64.msi"
+          Get-ChildItem out -File | ForEach-Object { "{0}  {1}" -f (Get-FileHash $_.FullName SHA256).Hash.ToLower(), $_.Name } | Set-Content out/SHA256SUMS-windows.txt -Encoding ascii
+          Get-Content out/SHA256SUMS-windows.txt
+          Get-ChildItem out | Format-Table Name, Length
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-installer
+          path: out/
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cargo-lock
+          path: desktop/src-tauri/Cargo.lock
+          retention-days: 14

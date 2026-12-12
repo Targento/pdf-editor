@@ -1,0 +1,14 @@
+{
+  "name": "pdf-editor-desktop",
+  "private": true,
+  "description": "Програма «Редактор PDF» для Windows (Tauri 2): та сама сторінка index.html, але з бібліотеками всередині й без браузера",
+  "scripts": {
+    "prepare-page": "node ../scripts/build-desktop.mjs --out dist",
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "icon": "tauri icon app-icon.svg -o src-tauri/icons"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.9.0"
+  }
+}

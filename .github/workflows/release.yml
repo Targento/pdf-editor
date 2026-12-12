@@ -30,13 +30,23 @@ jobs:
     with:
       ref: ${{ github.ref }}
 
+  desktop:
+    needs: guard
+    uses: ./.github/workflows/desktop.yml
+    with:
+      ref: ${{ github.ref }}
+
   publish:
-    needs: test
+    needs: [test, desktop]
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-installer
+          path: windows
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - name: Package
@@ -49,7 +59,7 @@ jobs:
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" "pdf-editor-${GITHUB_REF_NAME}.zip" --title "Редактор PDF ${GITHUB_REF_NAME}" --notes-file notes.md --verify-tag
+        run: gh release create "$GITHUB_REF_NAME" "pdf-editor-${GITHUB_REF_NAME}.zip" windows/* --title "Редактор PDF ${GITHUB_REF_NAME}" --notes-file notes.md --verify-tag
 
   deploy:
     needs: publish

@@ -29,4 +29,8 @@ await writeFile('index.html', html);
 const pj = JSON.parse(await readFile('package.json', 'utf8'));
 pj.version = ver;
 await writeFile('package.json', JSON.stringify(pj, null, 2) + '\n');
+
+// desktop app (tauri.conf.json reads its version from package.json; Cargo.toml has its own)
+const cargo = 'desktop/src-tauri/Cargo.toml';
+await writeFile(cargo, (await readFile(cargo, 'utf8')).replace(/^version = "[^"]+"/m, `version = "${ver}"`));
 console.log(`Bumped to ${ver} (${date}): ${notes.length} notes`);

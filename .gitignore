@@ -11,3 +11,8 @@ blob-report/
 *.pdf
 *.docx
 *.zip
+# desktop app build output
+desktop/dist/
+desktop/src-tauri/target/
+desktop/src-tauri/gen/
+desktop/src-tauri/icons/
