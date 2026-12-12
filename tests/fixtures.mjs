@@ -14,6 +14,12 @@ export async function makePdf(pages = 3, { landscapeEvery = 0 } = {}) {
   return Buffer.from(await doc.save());
 }
 
+const MINI_DICTS = {
+  uk: { try: 'оаніитевлрксудмпзяьбгчйхжцшюєщфїґ', words: ['перевірка', 'документ', 'підписано', 'погоджено', 'текст', 'ще', 'новий'] },
+  en: { try: "esianrtolcdugmphbyfvkwzESIANRTOLCDUGMPHBYFVKWZ'", words: ['hello', 'world', 'document', 'test', 'page'] },
+  ru: { try: 'оеаинтсрвлкмдпуяыьгзбчйхжшюцщэфъё', words: ['проверка', 'документ', 'текст'] },
+};
+
 export const test = base.extend({
   // page with console-error collection; fails the test on uncaught page errors
   app: async ({ page }, use) => {
@@ -24,6 +30,12 @@ export const test = base.extend({
     await page.addInitScript(() => { if (!window.__keepPickers) { delete window.showSaveFilePicker; delete window.showOpenFilePicker; } });
     // never reach the real update server from tests
     await page.route(/cdn\.jsdelivr\.net\/gh\/.*\/version\.json/, r => r.fulfill({ status: 404, body: 'not found' }));
+    // spelling: tiny stand-in dictionaries instead of 12 MB of real ones (the Hunspell engine itself is the real one)
+    await page.route(/cdn\.jsdelivr\.net\/npm\/dictionary-([a-z-]+)@[^/]+\/index\.(aff|dic)$/, r => {
+      const [, id, ext] = r.request().url().match(/dictionary-([a-z-]+)@[^/]+\/index\.(aff|dic)$/);
+      const d = MINI_DICTS[id] || MINI_DICTS.en;
+      r.fulfill({ status: 200, contentType: 'text/plain; charset=utf-8', body: ext === 'aff' ? `SET UTF-8\nTRY ${d.try}\n` : `${d.words.length}\n${d.words.join('\n')}\n` });
+    });
     await page.goto('./');
     await expect(page.locator('#bSave')).toBeVisible();
     await use(page);

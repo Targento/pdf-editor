@@ -21,6 +21,10 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marck+Script&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lobster&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cousine:ital,wght@0,400;0,700;1,400;1,700&family=Carlito:ital,wght@0,400;0,700;1,400;1,700&family=PT+Sans:ital,wght@0,400;0,700;1,400;1,700&family=Noto+Sans:ital,wght@0,400;0,700;1,400;1,700&family=Noto+Serif:ital,wght@0,400;0,700;1,400;1,700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ubuntu:ital,wght@0,400;0,700;1,400;1,700&family=Fira+Sans:ital,wght@0,400;0,700;1,400;1,700&family=Lora:ital,wght@0,400;0,700;1,400;1,700&family=EB+Garamond:ital,wght@0,400;0,700;1,400;1,700&family=Rubik:ital,wght@0,400;0,700;1,400;1,700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Raleway:ital,wght@0,400;0,700;1,400;1,700&family=IBM+Plex+Sans:ital,wght@0,400;0,700;1,400;1,700&family=IBM+Plex+Serif:ital,wght@0,400;0,700;1,400;1,700&family=Source+Serif+4:ital,wght@0,400;0,700;1,400;1,700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Pacifico&family=Bad+Script&display=swap">
 <style>
 /* VOICE: a calm working tool, nothing decorative; the document is the hero.
    IDEA: a light table in a print shop: paper sheets on a steel desk, red marks for edits.
@@ -256,6 +260,8 @@ body.reading #toast{bottom:84px}
 .htab th{font-weight:600;color:var(--mute);font-size:12.5px}
 .htab td:first-child,.htab td:nth-child(3){white-space:nowrap}
 .htab .i{width:18px;height:18px;vertical-align:-4px;margin-right:6px}
+.htab.ed td,.htab.ed th{white-space:normal}.htab.ed td:not(:first-child),.htab.ed thead th:not(:first-child){text-align:center;width:15%}.htab.ed td:first-child{min-width:150px}
+.htab.ed .cur{background:color-mix(in srgb,var(--acc) 9%,transparent)}.htab.ed thead .cur{color:var(--ink)}.ed-y{color:#1f9d55;font-weight:700}.ed-n{color:var(--mute)}
 .pb{border:1px solid var(--line);border-radius:10px;margin:8px 0;background:var(--panel)}
 .pb summary{cursor:pointer;padding:11px 40px 11px 14px;font-weight:600;list-style:none;position:relative;border-radius:10px}
 .pb summary::-webkit-details-marker{display:none}
@@ -351,13 +357,21 @@ body.reading #toast{bottom:84px}
  .mside{border-left:0;border-top:1px solid var(--line)}
  #info{display:none}
 }
+.smenu{position:fixed;z-index:60;min-width:200px;max-width:min(320px,calc(100vw - 12px));background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:6px;display:flex;flex-direction:column}
+.smenu button{all:unset;box-sizing:border-box;padding:8px 10px;border-radius:6px;cursor:pointer;font-size:14px;overflow-wrap:anywhere}.smenu button:hover,.smenu button:focus-visible{background:var(--soft)}.smenu b{font-weight:600}
+.smenu .smw{margin:2px 10px 6px;color:var(--mute);font-size:12px;overflow-wrap:anywhere}.smenu .smh{margin:4px 10px}.smenu hr{border:0;border-top:1px solid var(--line);margin:4px 0;width:100%}
+html.i18n-wait body{visibility:hidden}
+::highlight(spell){text-decoration:underline wavy #e8251a;text-decoration-skip-ink:none;text-underline-offset:3px}
+.dlist{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:2px}.dlist li{display:flex;align-items:center;gap:8px}.dlist .chk{flex:1 0 auto}.dlist small{flex:0 1 14em;min-width:0;color:var(--mute);font-size:12px;text-align:right}.dlist .ib{width:32px;height:32px;flex:none}
+.dadd{flex-wrap:wrap}.dadd select{flex:1 1 160px;min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:0 8px}
+.wlist{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.wchip{display:inline-flex;align-items:center;gap:2px;padding:2px 4px 2px 10px;border:1px solid var(--line);border-radius:999px;font-size:13px}.wchip button{border:0;background:none;width:24px;height:24px;border-radius:50%;font-size:16px;line-height:1}.wchip button:hover{background:var(--soft)}
 </style>
 </head>
 <body>
 <header class="top">
   <div class="brand"><i></i>Редактор PDF</div>
   <div class="tabs" role="tablist" aria-label="Режим"><button role="tab" data-mode="file" aria-selected="false">Файл</button><button role="tab" data-mode="add" aria-selected="true">Додати й підписати</button><button role="tab" data-mode="edit" aria-selected="false">Редагувати</button><button role="tab" data-mode="draw" aria-selected="false">Малювання</button></div>
-  <span id="docTitle" class="doct" title=""></span>
+  <span id="docTitle" class="doct" title="" data-noi18n></span>
   <div class="tb">
     <button class="ib" id="bUndo" title="Скасувати (Ctrl+Z)" aria-label="Скасувати" disabled><svg class="i" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
     <button class="ib" id="bRedo" title="Повторити (Ctrl+Y)" aria-label="Повторити" disabled><svg class="i" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
@@ -517,6 +531,7 @@ body.reading #toast{bottom:84px}
       <button role="tab" data-ht="buttons" aria-selected="false"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Кнопки й функції</span></button>
       <button role="tab" data-ht="keys" aria-selected="false"><svg class="i" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg><span>Клавіші</span></button>
       <button role="tab" data-ht="settings" aria-selected="false"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>Налаштування</span></button>
+      <button role="tab" data-ht="editions" aria-selected="false"><svg class="i" viewBox="0 0 24 24"><rect x="2" y="4" width="13" height="10" rx="1.5"/><path d="M6 18h5"/><rect x="17" y="8" width="5" height="12" rx="1"/></svg><span>Версії програми</span></button>
       <button role="tab" data-ht="version" aria-selected="false"><svg class="i" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span>Версія й оновлення</span><i class="udot" hidden></i></button>
     </nav>
     <div id="helpBody" class="hbody" tabindex="-1"></div>
@@ -527,7 +542,7 @@ body.reading #toast{bottom:84px}
     <div class="shead"><h2 id="setT">Налаштування</h2><button class="ib" data-s="close" aria-label="Закрити"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <p class="hint">Зберігаються в цьому браузері й діють для всіх документів.</p>
     <div class="stabs" role="tablist" aria-label="Розділи налаштувань">
-      <button role="tab" data-st="quick" aria-selected="true">Швидкий доступ</button><button role="tab" data-st="tools" aria-selected="false">Інструменти</button><button role="tab" data-st="doc" aria-selected="false">Документ і файли</button><button role="tab" data-st="look" aria-selected="false">Вигляд</button>
+      <button role="tab" data-st="quick" aria-selected="true">Швидкий доступ</button><button role="tab" data-st="tools" aria-selected="false">Інструменти</button><button role="tab" data-st="doc" aria-selected="false">Документ і файли</button><button role="tab" data-st="look" aria-selected="false">Інтерфейс</button><button role="tab" data-st="lang" aria-selected="false">Мова й правопис</button>
     </div>
     <div id="setBody"></div>
     <div class="row" style="margin:16px 0 0"><button class="btn" data-s="resetAll">Скинути всі налаштування</button><button class="btn pri" data-s="close">Готово</button></div>
@@ -563,7 +578,7 @@ body.reading #toast{bottom:84px}
 <div id="busy" hidden><div><span class="spin"></span><b id="busyT">Зачекайте…</b></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <input type="file" id="fOpen" accept="application/pdf,.pdf,image/*" hidden>
-<input type="file" id="fAppend" accept="application/pdf,.pdf" multiple hidden>
+<input type="file" id="fAppend" accept="application/pdf,.pdf" multiple hidden><input type="file" id="fDict" accept=".dic,.aff,.oxt,.zip" multiple hidden>
 <input type="file" id="fImg" accept="image/*" multiple hidden>
 <input type="file" id="fSig" accept="image/*" hidden>
 
@@ -573,6 +588,8 @@ body.reading #toast{bottom:84px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" integrity="sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG" crossorigin="anonymous"></script>
 <script>
 (()=>{
+/* hide the page for a moment while a translated interface loads, so Ukrainian does not flash first */
+try{const L=JSON.parse(localStorage.getItem('pdfed.prefs.v1')||'{}').lang;if(L==='en'||L==='ru'){document.documentElement.classList.add('i18n-wait');setTimeout(()=>document.documentElement.classList.remove('i18n-wait'),2500)}}catch{}
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const NS='http://www.w3.org/2000/svg';
 const PL=window.PDFLib,PJ=window.pdfjsLib;
@@ -580,14 +597,22 @@ const uid=()=>Math.random().toString(36).slice(2,10);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const norm=a=>((a+180)%360+360)%360-180;
-const FONTS=['Tinos','Arimo','Roboto','Open Sans','Montserrat','PT Serif','Merriweather','Playfair Display','Comfortaa','Caveat','Marck Script','Lobster','Roboto Mono'];
-const FONTN={Tinos:'Tinos (як Times New Roman)',Arimo:'Arimo (як Arial)'};
+/* fonts of the computer (Windows has them all); where one is missing, a free font with the same letter widths stands in */
+const SYS_FONTS={'Times New Roman':'Tinos',Arial:'Arimo',Calibri:'Carlito','Courier New':'Cousine',Cambria:'PT Serif',Georgia:'PT Serif','Palatino Linotype':'EB Garamond',Verdana:'PT Sans',Tahoma:'PT Sans','Segoe UI':'Noto Sans','Trebuchet MS':'Fira Sans'};
+/* fonts that come with the editor: Cyrillic and Latin, regular, bold, italic */
+const WEB_FONTS=['Tinos','Arimo','Carlito','Cousine','PT Serif','PT Sans','Noto Serif','Noto Sans','Roboto','Open Sans','Montserrat','Ubuntu','Fira Sans','Rubik','Raleway','IBM Plex Sans','IBM Plex Serif','Source Serif 4','Lora','EB Garamond','Merriweather','Playfair Display','Oswald','Comfortaa','Caveat','Bad Script','Marck Script','Pacifico','Lobster','Roboto Mono'];
+const FONTS=[...Object.keys(SYS_FONTS),...WEB_FONTS];
+const FONTN={Tinos:'Tinos (як Times New Roman)',Arimo:'Arimo (як Arial)',Carlito:'Carlito (як Calibri)',Cousine:'Cousine (як Courier New)'};
+const famCss=f=>`"${f}"${SYS_FONTS[f]?`, "${SYS_FONTS[f]}"`:''}, serif`;
+/* is a font of the computer really there? Compare letter widths against two generic families */
+const fontHere=(()=>{const c=document.createElement('canvas').getContext('2d'),s='Wwmіїйґ Щ 0123',memo={};
+  return f=>memo[f]??=['monospace','serif'].some(g=>{c.font=`40px ${g}`;const a=c.measureText(s).width;c.font=`40px "${f}", ${g}`;return c.measureText(s).width!==a})})();
 const NAMES={img:'Зображення',text:'Текст',rect:'Рамка',ellipse:'Еліпс',white:'Замазка',hl:'Маркер',pen:'Малюнок пером'};
 const TOOLN={text:'Текст',rect:'Рамка',ellipse:'Еліпс',white:'Замазка',hl:'Маркер',pen:'Перо',line:'Лінія',arrow:'Стрілка'};
 const docs=[],imgs=new Map(),cache=new Map();
 let editN=0,savedN=0,fileH=null,pendingH=null,overOk=false;
 let state={pages:[],objs:[]},undoS=[],redoS=[],z=1,tool='select',sel=null,docName='документ',editing=null,placing=null,B=null,mode='add',areaSel=null,forceOcr=false,lastOcr='',clip=null;
-const defs={text:{font:'Tinos',size:14,color:'#111111',bold:false,italic:false,under:false,align:'left',bgOn:false,bgC:'#ffffff'},rect:{fillOn:false,fill:'#fde2e0',stroke:'#e8251a',sw:2},ellipse:{fillOn:false,fill:'#fde2e0',stroke:'#e8251a',sw:2},white:{fill:'#ffffff'},hl:{fill:'#ffe600'},pen:{color:'#1d2f8c',sw:2},line:{color:'#1d2f8c',sw:2},arrow:{color:'#e8251a',sw:2.5}};
+const defs={text:{font:'Times New Roman',size:14,color:'#111111',bold:false,italic:false,under:false,align:'left',bgOn:false,bgC:'#ffffff'},rect:{fillOn:false,fill:'#fde2e0',stroke:'#e8251a',sw:2},ellipse:{fillOn:false,fill:'#fde2e0',stroke:'#e8251a',sw:2},white:{fill:'#ffffff'},hl:{fill:'#ffe600'},pen:{color:'#1d2f8c',sw:2},line:{color:'#1d2f8c',sw:2},arrow:{color:'#e8251a',sw:2.5}};
 const DEFS0=structuredClone(defs);
 
 let tt;function toast(m,ms=3000){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),ms)}
@@ -611,7 +636,7 @@ function toPt(layer,e){const r=layer.getBoundingClientRect();return{x:(e.clientX
 function curPage(){const st=$('#stage').getBoundingClientRect(),mid=st.top+st.height/2;let best=state.pages[0]?.id,bd=1e9;for(const w of $$('.pw')){const r=w.getBoundingClientRect(),d=Math.abs((r.top+r.bottom)/2-mid);if(d<bd){bd=d;best=w.dataset.id}}return best}
 function drag(e,move,up){e.preventDefault();const mv=ev=>move(ev),u=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',u);removeEventListener('pointercancel',u);up&&up(ev)};addEventListener('pointermove',mv);addEventListener('pointerup',u);addEventListener('pointercancel',u)}
 const mctx=document.createElement('canvas').getContext('2d');
-const fontStr=(o,px)=>`${o.italic?'italic ':''}${o.bold?700:400} ${px}px "${o.font}", serif`;
+const fontStr=(o,px)=>`${o.italic?'italic ':''}${o.bold?700:400} ${px}px ${famCss(o.font)}`;
 function measure(o){mctx.font=fontStr(o,o.size);const ls=(o.text||' ').split('\n');let mw=0;for(const l of ls)mw=Math.max(mw,mctx.measureText(l).width);o.w=Math.max(mw+2,o.size*.4);o.h=ls.length*o.size*1.25}
 
 /* ---------- documents & pages ---------- */
@@ -692,7 +717,7 @@ function fillEl(o,el){
   el.style.cssText=`left:${o.x*z}px;top:${o.y*z}px;width:${o.w*z}px;height:${o.h*z}px;transform:rotate(${o.r||0}deg);opacity:${o.op??1}`;
   el.querySelector('.c')?.remove();let c;
   if(o.t==='img'){c=new Image();c.draggable=false;c.alt='';c.src=imgs.get(o.img).url;if(o.flip)c.style.transform='scaleX(-1)'}
-  else if(o.t==='text'){c=document.createElement('div');c.className='tx';c.textContent=o.text;Object.assign(c.style,{fontFamily:`"${o.font}", serif`,fontSize:o.size*z+'px',color:o.color,fontWeight:o.bold?700:400,fontStyle:o.italic?'italic':'normal',textDecoration:o.under?'underline':'none',textAlign:o.align,background:o.bgOn?o.bgC:'transparent',padding:`0 ${z}px`})}
+  else if(o.t==='text'){c=document.createElement('div');c.className='tx';c.textContent=o.text;Object.assign(c.style,{fontFamily:famCss(o.font),fontSize:o.size*z+'px',color:o.color,fontWeight:o.bold?700:400,fontStyle:o.italic?'italic':'normal',textDecoration:o.under?'underline':'none',textAlign:o.align,background:o.bgOn?o.bgC:'transparent',padding:`0 ${z}px`})}
   else if(o.t==='pen'){c=document.createElementNS(NS,'svg');c.setAttribute('viewBox',`0 0 ${o.w} ${o.h}`);c.setAttribute('preserveAspectRatio','none');c.innerHTML=penMarkup(o)}
   else{c=document.createElement('div');const s=c.style;
     if(o.t==='rect'||o.t==='ellipse'){s.background=o.fillOn?o.fill:'transparent';s.border=o.sw>0?`${o.sw*z}px solid ${o.stroke}`:'0';s.boxSizing='border-box';if(o.t==='ellipse')s.borderRadius='50%'}
@@ -802,7 +827,7 @@ const ERASABLE=new Set(['pen','hl','rect','ellipse']);
 function startErase(e){const pre=JSON.stringify(state);let n=0;
   const hit=ev=>{for(const el of document.elementsFromPoint(ev.clientX,ev.clientY)){const oe=el.closest?.('.obj'),o=oe&&objById(oe.dataset.id);if(o&&ERASABLE.has(o.t)){state.objs=state.objs.filter(x=>x!==o);oe.remove();if(sel===o.id){sel=null;renderProps()}n++;break}}};
   hit(e);drag(e,hit,()=>{if(n)snapPre(pre)})}
-function createText(pid,pt){snap();const o={id:uid(),p:pid,t:'text',r:0,op:1,text:'Текст',...structuredClone(defs.text)};measure(o);o.x=pt.x;o.y=pt.y-o.h/2;newObj(o);setTool('select');select(o.id);startEdit(o.id)}
+function createText(pid,pt){snap();const o={id:uid(),p:pid,t:'text',r:0,op:1,text:T('Текст'),...structuredClone(defs.text)};measure(o);o.x=pt.x;o.y=pt.y-o.h/2;newObj(o);setTool('select');select(o.id);startEdit(o.id)}
 function onEditInput(){if(!editing)return;const {o,tx}=editing;o.text=tx.innerText.replace(/\n$/,'');measure(o);const el=elOf(o.id);if(el){el.style.width=o.w*z+'px';el.style.height=o.h*z+'px'}const ta=$('#props textarea[data-k="text"]');if(ta)ta.value=o.text}
 function startEdit(id){
   const o=objById(id),el=elOf(id);if(!o||o.t!=='text'||!el)return;if(editing&&editing.o===o)return;endEdit();
@@ -862,7 +887,7 @@ const col=(k,v,l)=>`<input type="color" data-k="${k}" value="${esc(v)}" aria-lab
 const num=(k,v,a,b,s=1)=>`<input type="number" data-k="${k}" value="${Math.round(v*10)/10}" min="${a}" max="${b}" step="${s}">`;
 const chk=(k,v,l)=>`<label class="chk"><input type="checkbox" data-k="${k}" ${v?'checked':''}><span>${l}</span></label>`;
 function fields(t,v){
-  if(t==='text')return fld('Шрифт',`<select data-k="font">${FONTS.map(f=>`<option value="${f}" ${f===v.font?'selected':''}>${FONTN[f]||f}</option>`).join('')}</select>`)
+  if(t==='text')return fld('Шрифт',`<select data-k="font"><optgroup label="Шрифти комп’ютера">${Object.keys(SYS_FONTS).map(f=>`<option value="${f}" ${f===v.font?'selected':''}>${f}${fontHere(f)?'':` — немає, замість нього ${SYS_FONTS[f]}`}</option>`).join('')}</optgroup><optgroup label="Вбудовані: однакові на будь-якому пристрої">${WEB_FONTS.map(f=>`<option value="${f}" ${f===v.font?'selected':''}>${FONTN[f]||f}</option>`).join('')}</optgroup></select>`)
     +`<div class="row">${fld('Розмір, pt',num('size',v.size,2,400))}${fld('Колір',col('color',v.color))}</div>`
     +`<div class="row wrap">${chk('bold',v.bold,'<b>Жирний</b>')}${chk('italic',v.italic,'<i>Курсив</i>')}${chk('under',v.under,'<u>Підкреслений</u>')}</div>`
     +`<div class="seg" role="radiogroup" aria-label="Вирівнювання">${[['left','Ліворуч'],['center','Центр'],['right','Праворуч']].map(([a,l])=>`<label><input type="radio" name="al" data-k="align" value="${a}" ${v.align===a?'checked':''}><span>${l}</span></label>`).join('')}</div>`
@@ -1237,7 +1262,7 @@ function editPanel(){
   return `<h2>Редагування</h2><p class="hint">1. Розпізнайте текст. 2. Інструментом «Змінити текст» клацніть рядок: він стане звичайним текстом, який можна правити, переміщати й видаляти, а старий рядок зафарбується кольором паперу.</p>
   <div class="stackb"><button class="btn pri" data-ed="ocrCur">Розпізнати цю сторінку</button><button class="btn" data-ed="ocrAll">Розпізнати всі сторінки</button></div>
   <label class="chk"><input type="checkbox" id="forceOcr" ${forceOcr?'checked':''}><span>Ігнорувати вбудований текст PDF, завжди OCR</span></label>
-  <p class="hint">${n?`Розпізнано сторінок: ${k} з ${n}.`:'Відкрийте документ.'} ${esc(lastOcr)}</p>
+  <p class="hint">${n?`Розпізнано сторінок: ${k} з ${n}.`:'Відкрийте документ.'} <span>${esc(lastOcr)}</span></p>
   <h3>Знайти й замінити</h3>
   <label class="f"><span>Знайти</span><input type="search" id="fFind" value="${esc(findQ)}"></label>
   <label class="f"><span>Замінити на</span><input type="text" id="fRepl" value="${esc(replQ)}"></label>
@@ -1323,7 +1348,7 @@ const defBase=(f,n)=>docName+(f==='pdf'&&fileH?'':FMT_SUF[f])+(multiImg(f,n)?'-'
 /* the native "choose folder and name" dialog: Chrome/Edge on a normal page; not inside the Claude artifact frame */
 const canPick=()=>{try{return typeof showSaveFilePicker==='function'&&!window.claude?.use&&window.top===window}catch{return false}};
 const isDirty=()=>state.pages.length>0&&editN!==savedN;
-function updTitle(){const t=$('#docTitle');if(!t)return;const n=state.pages.length?docName+(fileH?'.pdf':''):'';t.textContent=n?(isDirty()?'● ':'')+n:'';t.title=n?(isDirty()?'Є незбережені зміни — ':'Збережено — ')+n:''}
+function updTitle(){const t=$('#docTitle');if(!t)return;const n=state.pages.length?docName+(fileH?'.pdf':''):'';t.textContent=n?(isDirty()?'● ':'')+n:'';t.title=n?T(isDirty()?'Є незбережені зміни —':'Збережено —')+' '+n:''}/* the name is the user's: #docTitle is data-noi18n */
 addEventListener('beforeunload',e=>{if(isDirty()){e.preventDefault();e.returnValue=''}});
 async function openFile(){
   if(canPick()&&typeof showOpenFilePicker==='function'){
@@ -1343,13 +1368,13 @@ async function writeCurrent(){
 $('#svm').addEventListener('click',async e=>{const a=e.target.closest('[data-sv]')?.dataset.sv;if(!a)return;$('#svm').hidden=true;
   if(a==='over'){overOk=true;await writeCurrent()}else if(a==='as')openExport('pdf')});
 function openNew(){endEdit();$('#newWarn').hidden=!isDirty();$('#newWarn').textContent='У поточному документі є незбережені зміни. Новий документ замінить його — спершу збережіть, якщо зміни потрібні. (Ctrl+Z поверне попередній документ.)';
-  $('#newm').hidden=false;$('#nPages').focus()}
+  const nn=$('#nName');if(!nn.value.trim()||['Новий документ','New document','Новый документ'].includes(nn.value))nn.value=T('Новий документ');$('#newm').hidden=false;$('#nPages').focus()}
 const SIZES={A4:[595.28,841.89],A5:[419.53,595.28],A3:[841.89,1190.55],Letter:[612,792]};
 $('#newm').addEventListener('click',e=>{const a=e.target.closest('[data-n]')?.dataset.n;if(!a)return;if(a==='cancel'){$('#newm').hidden=true;return}
   let [w,h]=SIZES[$('#newm input[name=nsz]:checked').value];if($('#newm input[name=nor]:checked').value==='l')[w,h]=[h,w];
   const n=clamp(parseInt($('#nPages').value,10)||1,1,200);snap();
   state={pages:Array.from({length:n},()=>({id:uid(),d:-1,i:0,rot:0,base:0,x0:0,y0:0,W:w,H:h})),objs:[]};
-  sel=null;areaSel=null;docName=$('#nName').value.trim().replace(/[\\/:*?"<>|]+/g,'-')||'Новий документ';fileH=null;overOk=false;savedN=editN;
+  sel=null;areaSel=null;docName=$('#nName').value.trim().replace(/[\\/:*?"<>|]+/g,'-')||T('Новий документ');fileH=null;overOk=false;savedN=editN;
   $('#newm').hidden=true;fitZoom();rebuild();$('#stage').scrollTop=0;if(mode==='file')setMode('add');toast(`Створено: ${n} ${n===1?'сторінка':n<5?'сторінки':'сторінок'}`)});
 $('#newm').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();$('#newm [data-n=go]').click()}});
 function parseRange(s,n){const out=new Set();for(const part of s.split(/[,;\s]+/)){if(!part)continue;const m=part.match(/^(\d+)(?:[-–](\d+))?$/);if(!m)return null;let a=+m[1],b=m[2]?+m[2]:a;if(a>b)[a,b]=[b,a];for(let i=a;i<=b;i++)if(i>=1&&i<=n)out.add(i-1)}return[...out].sort((a,b)=>a-b)}
@@ -1542,6 +1567,7 @@ const IC={
   read:'<path d="M3 5a2 2 0 0 1 2-2h4a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H3z"/><path d="M21 5a2 2 0 0 0-2-2h-4a3 3 0 0 0-3 3v14a2 2 0 0 1 2-2h7z"/>',
   eye:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
   help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><path d="M12 17.2v.3"/>',
+  spell:'<path d="M4 15 7.5 5h1L12 15M5.3 11.5h5.4"/><path d="m13 15 2.5 3L21 9"/>',
   settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>'};
 const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>';
 const FN={
@@ -1552,9 +1578,9 @@ const FN={
   rect:{l:'Рамка',t:'Прямокутник (R)',tool:1},ellipse:{l:'Еліпс',t:'Еліпс (E)',tool:1},erase:{l:'Гумка',t:'Стерти малюнки й фігури (X)',tool:1},
   open:{l:'Відкрити',t:'Відкрити PDF або зображення (Ctrl+O)'},new:{l:'Створити',t:'Новий документ: формат, орієнтація, кількість сторінок'},append:{l:'Додати PDF',t:'Додати сторінки з іншого PDF у кінець'},blank:{l:'Нова сторінка',t:'Додати чисту сторінку після поточної'},
   print:{l:'Друк',t:'Друк (Ctrl+P)'},save:{l:'Зберегти',t:'Зберегти PDF (Ctrl+S); відкритий з диска файл перезаписується'},saveas:{l:'Зберегти як…',t:'Зберегти як: папка, назва, тип файлу (Ctrl+Shift+S)'},lock:{l:'Захистити',t:'Захистити PDF паролем або PIN-кодом'},
-  read:{l:'Читати',t:'Режим читання: гортання сторінок (B)'},eye:{l:'Для очей',t:"М'який режим для очей (N)"},
+  spell:{l:'Орфографія',t:'Перевірка орфографії: підкреслювати помилки (F7)'},read:{l:'Читати',t:'Режим читання: гортання сторінок (B)'},eye:{l:'Для очей',t:"М'який режим для очей (N)"},
   help:{l:'Допомога',t:'Допомога: інструкція, версія, оновлення (F1)'},settings:{l:'Налаштування',t:'Налаштування'}};
-const TABS={file:['open','new','save','saveas','print','lock','append','blank'],add:['select','sign','text','img','white'],edit:['select','ocr','edit','area','white','text','img'],draw:['select','pen','hl','line','arrow','rect','ellipse','erase']};
+const TABS={file:['open','new','save','saveas','print','lock','append','blank'],add:['select','sign','text','img','white'],edit:['select','ocr','edit','area','white','text','img','spell'],draw:['select','pen','hl','line','arrow','rect','ellipse','erase']};
 const TABN={file:'Файл',add:'Додати й підписати',edit:'Редагувати',draw:'Малювання'};
 const QK='pdfed.quick.v1',QDEF=['select','sign','text','pen','white','ocr','print'];
 let quick=null;try{quick=JSON.parse(localStorage.getItem(QK)||'null')}catch{}
@@ -1576,24 +1602,207 @@ function syncPressed(){$$('#tools [data-tool],#ribbon [data-tool]').forEach(b=>b
 function saveQuick(){try{localStorage.setItem(QK,JSON.stringify(quick))}catch{toast('Не вдалося зберегти: сховище браузера недоступне')}renderQuick();renderRibbon();if(!$('#setm').hidden&&setTab==='quick')renderSettings()}
 const fnId=x=>Object.keys(FN).find(k=>k===x);
 function toggleQuick(raw,quiet){const id=fnId(raw);if(!id)return;quick=quick.includes(id)?quick.filter(x=>x!==id):[...quick,id];saveQuick();if(!quiet)toast(quick.includes(id)?`«${FN[id].l}» додано до швидкого доступу`:`«${FN[id].l}» прибрано зі швидкого доступу`)}
-function runFn(id){({quickShow:toggleQuickShow,read:enterReading,eye:toggleEye,help:()=>openHelp(),ocr:()=>edAct('ocrCur'),open:openFile,new:openNew,append:()=>$('#fAppend').click(),blank:()=>addBlank(),print:doPrint,save:quickSave,saveas:()=>openExport(),lock:openLock,settings:()=>openSettings('quick')})[id]?.()}
+function runFn(id){({quickShow:toggleQuickShow,read:enterReading,eye:toggleEye,help:()=>openHelp(),ocr:()=>edAct('ocrCur'),open:openFile,new:openNew,append:()=>$('#fAppend').click(),blank:()=>addBlank(),print:doPrint,save:quickSave,saveas:()=>openExport(),lock:openLock,settings:()=>openSettings('quick'),spell:toggleSpell})[id]?.()}
+
+/* ---------- interface language ----------
+   The page is written in Ukrainian. For English or Russian, i18n/<lang>.js supplies pairs «Ukrainian text» → translation.
+   Every text node and title / aria-label / placeholder / alt outside the document itself is translated, including what appears
+   later (toasts, dialogs, Help) through a MutationObserver. The Ukrainian original of each node is kept, so the language
+   switches back and forth without a reload. In a key, {0} {1} … stand for parts that change (numbers, names). */
+const I18N_ATTRS=['title','aria-label','placeholder','alt'];
+const I18N_HARD='#pages,script,style,[data-noi18n]',I18N_SKIP=I18N_HARD+',textarea';/* hard: nothing inside is touched; textarea: its text is the user's, its title and placeholder are ours */
+const CYR=/[Ѐ-ӿ]/;
+let I18N=null,i18nObs=null;const I18N_CACHE={},i18nBase=new WeakMap(),i18nMine=new WeakMap(),i18nAttr=new WeakMap();
+window.I18N_MISS=null;/* tests set it to a Set to collect untranslated strings */
+function i18nCompile(dict){const exact=new Map(),pats=[];
+  for(const [k,v] of Object.entries(dict)){if(typeof v!=='string')continue;
+    if(/\{\d\}/.test(k)){const idx=[];const re=new RegExp('^'+k.split(/(\{\d\})/).map(p=>{const m=/^\{(\d)\}$/.exec(p);if(m){idx.push(+m[1]);return '([\\s\\S]+?)'}return escRe(p)}).join('')+'$');pats.push([re,v,idx])}
+    else exact.set(k,v)}
+  pats.sort((a,b)=>b[0].source.length-a[0].source.length);return{exact,pats}}
+function tr(s){if(!I18N||!s||!CYR.test(s))return s;const m=/^(\s*)([\s\S]*?)(\s*)$/.exec(s),core=m[2].replace(/\s+/g,' ');
+  let t=I18N.exact.get(core);
+  if(t==null)for(const [re,v,idx] of I18N.pats){const g=re.exec(core);if(g){t=v.replace(/\{(\d)\}/g,(_,n)=>tr(g[idx.indexOf(+n)+1]??''));break}}
+  if(t==null){window.I18N_MISS?.add(core);return s}
+  return m[1]+t+m[3]}
+const T=s=>tr(s);
+const i18nSkip=el=>!!el?.closest?.(I18N_SKIP);
+function i18nText(n){if(i18nSkip(n.parentElement))return;
+  const base=i18nBase.has(n)&&n.data===i18nMine.get(n)?i18nBase.get(n):n.data;i18nBase.set(n,base);
+  const t=tr(base);i18nMine.set(n,t);if(n.data!==t)n.data=t}
+function i18nAttrs(el){if(el.closest(I18N_HARD))return;let rec=i18nAttr.get(el);
+  for(const a of I18N_ATTRS){const cur=el.getAttribute(a);if(cur==null)continue;rec??=({});const r=rec[a];
+    const base=r&&cur===r.mine?r.base:cur,t=tr(base);rec[a]={base,mine:t};if(cur!==t)el.setAttribute(a,t)}
+  if(rec)i18nAttr.set(el,rec)}
+function i18nWalk(root){
+  if(root.nodeType===3){i18nText(root);return}if(root.nodeType!==1||root.closest(I18N_HARD))return;
+  i18nAttrs(root);const w=document.createTreeWalker(root,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT,{acceptNode:n=>n.nodeType===1&&n.matches(I18N_HARD)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+  let n;while((n=w.nextNode()))if(n.nodeType===3)i18nText(n);else i18nAttrs(n)}
+function i18nObserve(on){
+  if(!on){i18nObs?.disconnect();i18nObs=null;return}
+  if(i18nObs)return;
+  i18nObs=new MutationObserver(ms=>{for(const m of ms){if(m.type==='childList')m.addedNodes.forEach(i18nWalk);else if(m.type==='characterData')i18nText(m.target);else if(m.target.nodeType===1)i18nAttrs(m.target)}});
+  i18nObs.observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:I18N_ATTRS})}
+const loadI18n=L=>I18N_CACHE[L]||(I18N_CACHE[L]=new Promise((res,rej)=>{const s=document.createElement('script');s.src=new URL(`i18n/${L}.js`,document.baseURI).href;
+  s.onload=()=>{const d=window.PDFED_I18N?.[L];d?res(i18nCompile(d)):rej(new Error('empty'))};s.onerror=()=>{delete I18N_CACHE[L];rej(new Error('не завантажився переклад'))};document.head.append(s)}));
+async function applyLang(){const L=prefs.lang;
+  if(L==='uk')I18N=null;
+  else try{I18N=await loadI18n(L)}catch(err){I18N=null;document.documentElement.classList.remove('i18n-wait');toast('Не вдалося завантажити переклад інтерфейсу: '+(err.message||err),5000);return}
+  if(prefs.lang!==L)return;
+  document.documentElement.lang=L;i18nWalk(document.documentElement);updTitle();i18nObserve(L!=='uk');document.documentElement.classList.remove('i18n-wait')}
+
+/* ---------- spelling: real Hunspell (WebAssembly) in a worker; dictionaries come once from jsDelivr and stay in IndexedDB ----------
+   Only the words of text objects are checked; the document itself is never sent anywhere. Underlines are a CSS highlight:
+   they exist on screen only and never reach a saved or printed file. */
+const HUN_JS='https://cdn.jsdelivr.net/npm/hunspell-asm@4.0.2/dist/cjs/lib/browser/hunspell.js';
+const DICT_LOCAL={};/* the Windows program ships some dictionaries inside (scripts/build-desktop.mjs fills this) */
+const DICTS={uk:['Українська','dictionary-uk@4.0.0'],en:['English (US)','dictionary-en@4.0.0'],ru:['Русский','dictionary-ru@3.0.0'],
+  'en-GB':['English (UK)','dictionary-en-gb@3.0.0'],pl:['Polski','dictionary-pl@2.0.0'],de:['Deutsch','dictionary-de@3.0.0'],fr:['Français','dictionary-fr@3.0.0'],
+  es:['Español','dictionary-es@4.0.0'],it:['Italiano','dictionary-it@2.0.0'],pt:['Português','dictionary-pt@4.0.0'],cs:['Čeština','dictionary-cs@4.0.0'],
+  sk:['Slovenčina','dictionary-sk@2.0.0'],bg:['Български','dictionary-bg@2.0.0'],be:['Беларуская','dictionary-be@1.0.0'],ro:['Română','dictionary-ro@3.0.0'],
+  nl:['Nederlands','dictionary-nl@2.0.0'],hu:['Magyar','dictionary-hu@3.0.0'],lt:['Lietuvių','dictionary-lt@2.0.0'],lv:['Latviešu','dictionary-lv@2.0.0'],
+  et:['Eesti','dictionary-et@2.0.0'],tr:['Türkçe','dictionary-tr@2.0.0'],ka:['ქართული','dictionary-ka@2.0.0']};
+const DICT_DEF=['uk','en','ru'];
+const UDK='pdfed.dicts.v1',WK='pdfed.words.v1';
+const cleanDictName=s=>String(s||'').replace(/[<>"'&`\u0000-\u001f]/g,'').trim().slice(0,60)||'Словник';
+let userDicts=(()=>{try{const a=JSON.parse(localStorage.getItem(UDK)||'[]');return Array.isArray(a)?a.filter(d=>d&&/^u-[a-z0-9]{8}$/.test(d.id)).map(d=>({id:d.id,name:cleanDictName(d.name)})):[]}catch{return []}})();
+let userWords=(()=>{try{const a=JSON.parse(localStorage.getItem(WK)||'[]');return new Set(Array.isArray(a)?a.filter(w=>typeof w==='string'&&w.length<64):[])}catch{return new Set()}})();
+const saveUserDicts=()=>{try{localStorage.setItem(UDK,JSON.stringify(userDicts))}catch{}};
+const saveWords=()=>{try{localStorage.setItem(WK,JSON.stringify([...userWords].sort()))}catch{}};
+const dictOk=id=>!!DICTS[id]||userDicts.some(d=>d.id===id);
+const dictName=id=>DICTS[id]?.[0]||userDicts.find(d=>d.id===id)?.name||id;
+const ignoredWords=new Set();let spellCache=new Map(),spellW=null,spellBoot=null,spellSeq=0;const spellCb=new Map(),spellLoaded=new Set(),dictBusy=new Map();
+const SPELL_WORKER=`let M=null,ready;const H={};
+const boot=u=>ready||(ready=new Promise((res,rej)=>{try{importScripts(u);M=Module({onRuntimeInitialized(){try{M.FS.mkdir('/d');res()}catch(e){rej(e)}}})}catch(e){rej(e)}}));
+const str=s=>M.allocateUTF8(s.normalize());
+/* a word is judged only by dictionaries of its alphabet (the TRY letters of the .aff): the Ukrainian one, say, lets any Latin word pass */
+const SCR=['Latin','Cyrillic','Greek','Georgian','Armenian','Hebrew','Arabic'].map(s=>[s,new RegExp('\\\\p{Script='+s+'}','u')]);
+const scr=ch=>(SCR.find(([,r])=>r.test(ch))||['Other'])[0];
+const fit=w=>{const c=[...w].find(ch=>/\\p{L}/u.test(ch)),s=c&&scr(c);return Object.values(H).filter(x=>!x.abc||!s||x.abc.has(s))};
+onmessage=async e=>{const m=e.data;try{await boot(m.hun);
+  if(m.op==='load'){if(H[m.id])H[m.id].free();M.FS.writeFile('/d/'+m.id+'.aff',new Uint8Array(m.aff));M.FS.writeFile('/d/'+m.id+'.dic',new Uint8Array(m.dic));
+    const a=str('/d/'+m.id+'.aff'),d=str('/d/'+m.id+'.dic'),h=M.cwrap('Hunspell_create','number',['number','number'])(a,d);
+    const t=/^TRY\\s+(\\S+)/m.exec(new TextDecoder().decode(new Uint8Array(m.aff)));
+    H[m.id]={h,abc:t?new Set([...t[1]].filter(ch=>/\\p{L}/u.test(ch)).map(scr)):null,free(){M.cwrap('Hunspell_destroy',null,['number'])(h);M._free(a);M._free(d);try{M.FS.unlink('/d/'+m.id+'.aff');M.FS.unlink('/d/'+m.id+'.dic')}catch{}}};postMessage({seq:m.seq,ok:true});return}
+  if(m.op==='unload'){if(H[m.id]){H[m.id].free();delete H[m.id]}postMessage({seq:m.seq,ok:true});return}
+  if(m.op==='check'){const sp=M.cwrap('Hunspell_spell','number',['number','number']);
+    const ok=m.words.map(w=>{const hs=fit(w);if(!hs.length)return true;const p=str(w);try{return hs.some(x=>sp(x.h,p))}finally{M._free(p)}});postMessage({seq:m.seq,ok});return}
+  if(m.op==='suggest'){const sg=M.cwrap('Hunspell_suggest','number',['number','number','number']),fl=M.cwrap('Hunspell_free_list',null,['number','number','number']),out=[];
+    for(const x of fit(m.word)){const lp=M._malloc(4),p=str(m.word),n=sg(x.h,lp,p),lv=M.getValue(lp,'*');for(let i=0;i<n;i++)out.push(M.UTF8ToString(M.getValue(lv+i*4,'*')));fl(x.h,lp,n);M._free(lp);M._free(p)}
+    postMessage({seq:m.seq,list:[...new Set(out)].slice(0,8)});return}
+}catch(err){postMessage({seq:m.seq,err:String(err&&err.message||err)})}};`;
+function spellCall(msg,transfer){
+  if(!spellW){spellW=new Worker(URL.createObjectURL(new Blob([SPELL_WORKER],{type:'text/javascript'})));spellW.onmessage=e=>{const cb=spellCb.get(e.data.seq);if(cb){spellCb.delete(e.data.seq);cb(e.data)}};
+    spellW.onerror=e=>{console.warn('spell worker',e.message);for(const cb of spellCb.values())cb({err:e.message||'worker'});spellCb.clear()}}
+  return new Promise((res,rej)=>{const seq=++spellSeq;spellCb.set(seq,d=>d.err?rej(new Error(d.err)):res(d));spellW.postMessage({...msg,seq,hun:new URL(HUN_JS,document.baseURI).href},transfer||[])})}
+const dictUrl=(id,f)=>DICT_LOCAL[id]?new URL(`vendor/dict/${id}/index.${f}`,document.baseURI).href:`https://cdn.jsdelivr.net/npm/${DICTS[id][1]}/index.${f}`;
+/* bytes of a dictionary: IndexedDB first; a ready dictionary is downloaded once (the user's own ones were stored when added) */
+async function dictBytes(id,quiet){
+  let v=null;try{v=await idb('readonly',s=>s.get('dict:'+id))}catch{}
+  if(v&&v.aff&&v.dic)return v;
+  if(!DICTS[id])throw new Error('словника немає в сховищі браузера');
+  if(!quiet&&!DICT_LOCAL[id])toast(`Завантажую словник «${dictName(id)}» (лише перший раз)…`,4000);
+  const get=async f=>{const r=await fetch(dictUrl(id,f));if(!r.ok)throw new Error('сервер відповів '+r.status);return r.arrayBuffer()};
+  const [aff,dic]=await Promise.all([get('aff'),get('dic')]);v={aff,dic};
+  if(!DICT_LOCAL[id])try{await idb('readwrite',s=>s.put(v,'dict:'+id))}catch(e){console.warn('dictionary not cached',e)}
+  return v}
+const hasDictCached=async id=>{if(DICT_LOCAL[id])return true;try{return !!(await idb('readonly',s=>s.getKey('dict:'+id)))}catch{return false}};
+/* keep exactly the chosen dictionaries loaded in the worker */
+async function spellSync(){
+  spellStarted=true;if(!prefs.spellOn){paintSpell();return}
+  const want=prefs.spellLangs.filter(dictOk);
+  for(const id of [...spellLoaded])if(!want.includes(id)){spellLoaded.delete(id);await spellCall({op:'unload',id}).catch(()=>{})}
+  for(const id of want){if(spellLoaded.has(id))continue;
+    if(!dictBusy.has(id))dictBusy.set(id,(async()=>{const b=await dictBytes(id);const aff=b.aff.slice(0),dic=b.dic.slice(0);await spellCall({op:'load',id,aff,dic},[aff,dic]);spellLoaded.add(id)})()
+      .catch(err=>{toast(`Словник «${dictName(id)}» не завантажився: ${err.message||err}`,6000)}).finally(()=>dictBusy.delete(id)));
+    await dictBusy.get(id)}
+  spellCache=new Map();scanSpell()}
+/* words: letters with inner apostrophes or hyphens; numbers, ABBREVIATIONS and single letters are skipped */
+const WORD_RE=/[\p{L}\p{M}]+(?:['’ʼ\-][\p{L}\p{M}]+)*/gu;
+const spellSkip=w=>w.length<2||/\d/.test(w)||(w.length<=6&&w===w.toUpperCase()&&w!==w.toLowerCase());
+const wordOk=w=>userWords.has(w)||userWords.has(w.toLowerCase())||ignoredWords.has(w)||spellCache.get(w)!==false;
+let spellT=0,spellStarted=false;
+function scanSpell(){clearTimeout(spellT);spellT=setTimeout(async()=>{
+  /* dictionaries load only once there is text to check: opening and signing a PDF costs nothing */
+  if(prefs.spellOn&&!spellStarted&&state.objs.some(o=>o.t==='text')){spellStarted=true;spellSync();return}
+  if(!prefs.spellOn||!spellLoaded.size){paintSpell();return}
+  const need=new Set();for(const o of state.objs)if(o.t==='text')for(const m of o.text.matchAll(WORD_RE))if(!spellSkip(m[0])&&!spellCache.has(m[0]))need.add(m[0]);
+  if(need.size){const words=[...need];try{const r=await spellCall({op:'check',words});words.forEach((w,i)=>spellCache.set(w,!!r.ok[i]))}catch(err){console.warn('spell check',err)}}
+  paintSpell()},250)}
+function paintSpell(){
+  if(!window.CSS?.highlights||typeof Highlight!=='function')return;
+  if(!prefs.spellOn||!spellLoaded.size){CSS.highlights.delete('spell');return}
+  const rs=[];
+  for(const tx of $$('#pages .obj .tx')){const w=document.createTreeWalker(tx,NodeFilter.SHOW_TEXT);let n;
+    while((n=w.nextNode()))for(const m of n.data.matchAll(WORD_RE))if(!spellSkip(m[0])&&!wordOk(m[0])){const r=new Range();r.setStart(n,m.index);r.setEnd(n,m.index+m[0].length);rs.push(r)}}
+  CSS.highlights.set('spell',new Highlight(...rs))}
+/* right click on an underlined word: suggestions, add to my dictionary, skip */
+function wordAt(x,y){
+  let node,off;if(document.caretPositionFromPoint){const p=document.caretPositionFromPoint(x,y);node=p?.offsetNode;off=p?.offset}else if(document.caretRangeFromPoint){const r=document.caretRangeFromPoint(x,y);node=r?.startContainer;off=r?.startOffset}
+  if(!node||node.nodeType!==3||!node.parentElement?.closest('.obj .tx'))return null;
+  for(const m of node.data.matchAll(WORD_RE))if(off>=m.index&&off<=m.index+m[0].length)return{node,start:m.index,end:m.index+m[0].length,word:m[0]};return null}
+function closeSpellMenu(){$('#spellMenu')?.remove()}
+async function openSpellMenu(e,hit){
+  closeSpellMenu();const tx=hit.node.parentElement.closest('.tx'),oid=tx.closest('.obj').dataset.id;
+  const menu=document.createElement('div');menu.id='spellMenu';menu.className='smenu';menu.setAttribute('role','menu');
+  menu.innerHTML=`<p class="smw">«${esc(hit.word)}»</p><p class="hint smh">Шукаю варіанти…</p>`;document.body.append(menu);
+  const place=()=>{const r=menu.getBoundingClientRect();menu.style.left=Math.max(6,Math.min(e.clientX,innerWidth-r.width-6))+'px';menu.style.top=Math.max(6,Math.min(e.clientY,innerHeight-r.height-6))+'px'};place();
+  let list=[];try{list=(await spellCall({op:'suggest',word:hit.word})).list}catch{}
+  if(!menu.isConnected)return;
+  menu.innerHTML=`<p class="smw">«${esc(hit.word)}»</p>`+(list.length?list.map(s=>`<button role="menuitem" data-sug="${esc(s)}"><b>${esc(s)}</b></button>`).join(''):'<p class="hint smh">Варіантів немає</p>')
+    +`<hr><button role="menuitem" data-sact="add">Додати до мого словника</button><button role="menuitem" data-sact="skip">Пропустити це слово</button><button role="menuitem" data-sact="set">Налаштування правопису…</button>`;
+  place();menu.querySelector('button')?.focus();
+  menu.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const s=b.dataset.sug,a=b.dataset.sact;closeSpellMenu();
+    if(s!=null)replaceWord(oid,hit,s);
+    else if(a==='add'){userWords.add(hit.word);saveWords();paintSpell();toast(`«${hit.word}» додано до вашого словника`,2200)}
+    else if(a==='skip'){ignoredWords.add(hit.word);paintSpell()}
+    else if(a==='set')openSettings('lang')}}
+function replaceWord(oid,hit,s){const o=objById(oid);if(!o)return;
+  if(editing&&editing.o===o){const r=new Range();r.setStart(hit.node,hit.start);r.setEnd(hit.node,hit.end);const g=getSelection();g.removeAllRanges();g.addRange(r);document.execCommand('insertText',false,s);return}
+  if(o.text.slice(hit.start,hit.end)!==hit.word)return;
+  snap();o.text=o.text.slice(0,hit.start)+s+o.text.slice(hit.end);measure(o);fillEl(o,elOf(o.id));if(sel===o.id)renderProps();scanSpell()}
+pagesEl.addEventListener('contextmenu',e=>{if(!prefs.spellOn||!spellLoaded.size)return;const hit=wordAt(e.clientX,e.clientY);if(!hit||spellSkip(hit.word)||wordOk(hit.word))return;e.preventDefault();openSpellMenu(e,hit)});
+addEventListener('pointerdown',e=>{if(!e.target.closest?.('#spellMenu'))closeSpellMenu()},true);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#spellMenu')){e.stopPropagation();closeSpellMenu()}},true);
+new MutationObserver(()=>scanSpell()).observe(pagesEl,{childList:true,subtree:true,characterData:true});
+/* a dictionary of the user's own: .dic + .aff, or a LibreOffice extension (.oxt) / zip with them inside; any encoding becomes UTF-8 */
+const HUN_ENC={'MICROSOFT-CP1251':'windows-1251','MICROSOFT-CP1250':'windows-1250','MICROSOFT-CP1252':'windows-1252','ISO8859-1':'iso-8859-1','ISO8859-2':'iso-8859-2','ISO8859-5':'iso-8859-5','ISO8859-7':'iso-8859-7','ISO8859-9':'iso-8859-9','ISO8859-13':'iso-8859-13','ISO8859-15':'iso-8859-15','KOI8-R':'koi8-r','KOI8-U':'koi8-u','UTF-8':'utf-8'};
+function toUtf8(aff,dic){const a0=new TextDecoder('latin1').decode(aff),m=/^SET\s+(\S+)/m.exec(a0),enc=HUN_ENC[(m?.[1]||'ISO8859-1').toUpperCase()]||'iso-8859-1';
+  if(enc==='utf-8')return{aff,dic};const d=new TextDecoder(enc),te=new TextEncoder();
+  return{aff:te.encode(d.decode(aff).replace(/^SET\s+\S+/m,'SET UTF-8')).buffer,dic:te.encode(d.decode(dic)).buffer}}
+async function addDictFiles(files){
+  files=[...files];let pairs=[];
+  for(const f of files){if(/\.(oxt|zip)$/i.test(f.name)){const z=await JSZip.loadAsync(f);const affs=Object.keys(z.files).filter(n=>/\.aff$/i.test(n)&&!z.files[n].dir);
+      for(const a of affs){const dn=a.replace(/\.aff$/i,'.dic'),dk=Object.keys(z.files).find(n=>n.toLowerCase()===dn.toLowerCase());if(dk)pairs.push({name:a.split('/').pop().replace(/\.aff$/i,''),aff:await z.file(a).async('arraybuffer'),dic:await z.file(dk).async('arraybuffer')})}}}
+  const affF=files.filter(f=>/\.aff$/i.test(f.name));
+  for(const a of affF){const base=a.name.replace(/\.aff$/i,''),d=files.find(f=>f.name.toLowerCase()===base.toLowerCase()+'.dic');if(d)pairs.push({name:base,aff:await a.arrayBuffer(),dic:await d.arrayBuffer()})}
+  if(!pairs.length){toast('Потрібні два файли словника Hunspell: .dic і .aff (або .oxt з ними)',6000);return}
+  for(const p of pairs){const id='u-'+Math.random().toString(36).slice(2,10).padEnd(8,'0'),v=toUtf8(p.aff,p.dic);
+    try{await idb('readwrite',s=>s.put(v,'dict:'+id))}catch(err){toast('Не вдалося зберегти словник: '+(err.message||err),6000);continue}
+    userDicts.push({id,name:cleanDictName(p.name)});saveUserDicts();prefs.spellDicts=[...new Set([...prefs.spellDicts,id])];prefs.spellLangs=[...new Set([...prefs.spellLangs,id])]}
+  savePrefs();toast(pairs.length===1?`Словник «${cleanDictName(pairs[0].name)}» додано`:`Додано словників: ${pairs.length}`,3000);spellSync();if(!$('#setm').hidden)renderSettings()}
+async function removeDict(id){prefs.spellDicts=prefs.spellDicts.filter(x=>x!==id);prefs.spellLangs=prefs.spellLangs.filter(x=>x!==id);
+  if(!DICTS[id]){userDicts=userDicts.filter(d=>d.id!==id);saveUserDicts()}
+  try{await idb('readwrite',s=>s.delete('dict:'+id))}catch{}
+  savePrefs();spellSync();if(!$('#setm').hidden)renderSettings()}
+function toggleSpell(){prefs.spellOn=!prefs.spellOn;savePrefs();spellSync();toast(prefs.spellOn?'Перевірку орфографії увімкнено':'Перевірку орфографії вимкнено',1800);if(!$('#setm').hidden&&setTab==='lang')renderSettings()}
 
 /* ---------- preferences ---------- */
-const PK='pdfed.prefs.v1',PREF0={theme:'auto',sigW:44,forceOcr:false,exFmt:'pdf',exDpi:200,printDpi:200,zoomFit:true,quickShow:true,eye:'off',eyeStyle:'warm',eyeK:.6,eyeFrom:'20:00',eyeTo:'07:00',rdK:1,saveDirect:false};
+const PK='pdfed.prefs.v1',PREF0={theme:'auto',sigW:44,forceOcr:false,exFmt:'pdf',exDpi:200,printDpi:200,zoomFit:true,quickShow:true,eye:'off',eyeStyle:'warm',eyeK:.6,eyeFrom:'20:00',eyeTo:'07:00',rdK:1,saveDirect:false,lang:'uk',spellOn:true,spellLangs:DICT_DEF.slice(),spellDicts:DICT_DEF.slice()};
 /* every setting accepts only a value of its own type or from its list: nothing typed in a field reaches the page markup as-is */
-const PREF_ENUM={theme:['auto','light','dark'],exFmt:['pdf','pdfflat','docx','docxi','png','jpg','txt'],eye:['off','on','auto'],eyeStyle:['warm','dark']};
+const PREF_ENUM={lang:['uk','en','ru'],theme:['auto','light','dark'],exFmt:['pdf','pdfflat','docx','docxi','png','jpg','txt'],eye:['off','on','auto'],eyeStyle:['warm','dark']};
 function cleanPref(p,v){const d=PREF0[p];
   if(PREF_ENUM[p])return PREF_ENUM[p].find(x=>x===v);
   if(p==='eyeFrom'||p==='eyeTo'){const m=/^([01]\d|2[0-3]):([0-5]\d)$/.exec(String(v));return m?m[1]+':'+m[2]:undefined}
   if(typeof d==='number'){const n=Number(v);return Number.isFinite(n)?n:undefined}
   if(typeof d==='boolean')return v===true||v===false?v===true:undefined;
+  if(Array.isArray(d))return Array.isArray(v)?[...new Set(v.filter(x=>typeof x==='string'&&dictOk(x)))]:undefined;
   return undefined}
 let prefs={...PREF0};
 try{const s=JSON.parse(localStorage.getItem(PK)||'null');if(s){Object.assign(prefs,s);for(const t in s.defs||{})if(defs[t])for(const k in s.defs[t]){const v=s.defs[t][k];if(k in defs[t]&&typeof v===typeof defs[t][k])defs[t][k]=typeof v==='string'?v.replace(/[<>"'&`]/g,''):v}}}catch{}
 delete prefs.defs;for(const k in PREF0){const c=cleanPref(k,prefs[k]);prefs[k]=c===undefined?PREF0[k]:c}forceOcr=!!prefs.forceOcr;
 function savePrefs(){try{localStorage.setItem(PK,JSON.stringify({...prefs,defs}))}catch{toast('Не вдалося зберегти налаштування: сховище браузера недоступне')}}
 function applyTheme(){if(prefs.theme==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.dataset.theme=prefs.theme}
-applyTheme();loadSaveDir();
+applyTheme();loadSaveDir();applyLang();
 const sigBox=()=>{const w=prefs.sigW*72/25.4;return[w,w*.48]};
 let setTab='quick';
 function openSettings(tab){endEdit();if(tab)setTab=tab;$('#setm').hidden=false;renderSettings();$('#setm [data-st="'+setTab+'"]').focus()}
@@ -1618,6 +1827,19 @@ function renderSettings(){
       <section><h4>Збереження</h4><label class="f"><span>Формат за замовчуванням</span><select data-p="exFmt">${[['pdf','PDF'],['pdfflat','PDF без прихованого вмісту'],['docx','Word, текст'],['docxi','Word, як сторінки'],['png','PNG'],['jpg','JPG'],['txt','TXT']].map(([v,l])=>opt(v,prefs.exFmt,l)).join('')}</select></label>
       <label class="f"><span>Якість зображень</span><select data-p="exDpi">${[150,200,300].map(v=>opt(v,prefs.exDpi,v+' dpi')).join('')}</select></label><div class="f"><span>Папка для збереження</span><div class="where">${whereHtml()}</div></div></section>
       <section><h4>Друк</h4><label class="f"><span>Якість друку</span><select data-p="printDpi">${[[150,'150 dpi — швидше'],[200,'200 dpi — звичайна'],[300,'300 dpi — найкраща']].map(([v,l])=>opt(v,prefs.printDpi,l)).join('')}</select></label></section></div>`}
+  else if(setTab==='lang'){
+    const shown=[...new Set([...prefs.spellDicts,...prefs.spellLangs])].filter(dictOk),more=Object.keys(DICTS).filter(id=>!shown.includes(id));
+    h=`<div class="sgrid"><section><h4>Мова інтерфейсу</h4><div class="seg" role="radiogroup" aria-label="Мова інтерфейсу">${[['uk','Українська'],['en','English'],['ru','Русский']].map(([v,l])=>`<label><input type="radio" name="lang" data-p="lang" value="${v}" ${prefs.lang===v?'checked':''}><span lang="${v}" data-noi18n>${l}</span></label>`).join('')}</div>
+        <p class="hint">Змінюються кнопки, підказки й Допомога. Текст ваших документів не змінюється.</p></section>
+      <section><h4>Перевірка орфографії</h4><label class="chk"><input type="checkbox" data-p="spellOn" ${prefs.spellOn?'checked':''}><span>Підкреслювати помилки в доданому тексті (F7)</span></label>
+        <p class="hint">Слово з помилкою підкреслюється червоною хвилястою лінією лише на екрані. Клацніть його правою кнопкою: варіанти виправлення, «Додати до мого словника».</p></section>
+      <section style="grid-column:1/-1"><h4>Словники</h4><p class="hint" style="margin-top:0">Слово вважається правильним, якщо воно є хоча б в одному з увімкнених словників.</p>
+        <ul class="dlist">${shown.map(id=>`<li><label class="chk"><input type="checkbox" data-dict="${esc(id)}" ${prefs.spellLangs.includes(id)?'checked':''}><span data-noi18n>${esc(dictName(id))}</span></label><small data-dst="${esc(id)}"></small>${DICT_DEF.includes(id)?'':`<button class="ib" data-ddel="${esc(id)}" title="Прибрати словник" aria-label="${esc(dictName(id))}: прибрати"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`}</li>`).join('')}</ul>
+        <div class="row dadd">${more.length?`<select id="dictPick" aria-label="Готовий словник">${more.map(id=>`<option value="${esc(id)}" data-noi18n>${esc(DICTS[id][0])}</option>`).join('')}</select><button class="btn" data-s="dictAdd">Додати готовий</button>`:''}<button class="btn" data-s="dictFile">Свій словник із файлів…</button></div>
+        <p class="hint">Свій словник — файли Hunspell <b>.dic</b> і <b>.aff</b> (обидва разом) або розширення LibreOffice <b>.oxt</b>. Готові словники завантажуються один раз і далі працюють без інтернету.</p></section>
+      <section style="grid-column:1/-1"><h4>Мій словник <span class="hint">${userWords.size}</span></h4>${userWords.size?`<div class="wlist">${[...userWords].sort().map(w=>`<span class="wchip" data-noi18n>${esc(w)}<button data-wdel="${esc(w)}" aria-label="Прибрати слово ${esc(w)}" title="Прибрати">×</button></span>`).join('')}</div>`:'<p class="hint">Тут з’являться слова, які ви додасте через праве клацання на підкресленому слові.</p>'}</section></div>`;
+    setTimeout(()=>{for(const el of $$('#setm [data-dst]')){const id=el.dataset.dst;if(dictBusy.has(id)){el.textContent='завантажується…';continue}
+      hasDictCached(id).then(c=>{el.textContent=spellLoaded.has(id)?'працює':c?'збережено':DICTS[id]?'завантажиться при першому використанні':'немає файлів'})}})}
   else{
     h=`<div class="sgrid"><section><h4>Тема</h4><div class="seg" role="radiogroup" aria-label="Тема">${[['auto','Як у системі'],['light','Світла'],['dark','Темна']].map(([v,l])=>`<label><input type="radio" name="theme" data-p="theme" value="${v}" ${prefs.theme===v?'checked':''}><span>${l}</span></label>`).join('')}</div></section>
       <section style="grid-column:1/-1"><h4>М'який режим для очей</h4>
@@ -1637,8 +1859,9 @@ $('#setm').addEventListener('input',e=>{const t=e.target,sec=t.closest('[data-de
   if(p==='eyeFrom'||p==='eyeTo'){if(!/^\d\d:\d\d$/.test(v))return}
   if(p.startsWith('eye')){prefs[p]=v;if(p==='eye')delete prefs.eyeOv;savePrefs();applyEye();if(p==='eyeK'){const o=$('#eyeKv');if(o)o.textContent=Math.round(v*100)+'%'}if(p==='eye')renderSettings();return}
   if(p==='sigW'){if(!isFinite(v))return;v=clamp(v,15,150)}
-  prefs[p]=v;savePrefs();if(p==='theme')applyTheme();if(p==='quickShow')applyQuickShow();if(p==='forceOcr'){forceOcr=v;const f=$('#forceOcr');if(f)f.checked=v}});
-$('#setm').addEventListener('change',e=>{const q=e.target.dataset.q;if(q)toggleQuick(q,true)});
+  prefs[p]=v;savePrefs();if(p==='theme')applyTheme();if(p==='spellOn')spellSync();if(p==='lang')applyLang();if(p==='quickShow')applyQuickShow();if(p==='forceOcr'){forceOcr=v;const f=$('#forceOcr');if(f)f.checked=v}});
+$('#setm').addEventListener('change',e=>{const q=e.target.dataset.q;if(q)toggleQuick(q,true);
+  const d=e.target.dataset.dict;if(d&&dictOk(d)){prefs.spellLangs=e.target.checked?[...new Set([...prefs.spellLangs,d])]:prefs.spellLangs.filter(x=>x!==d);savePrefs();spellSync().then(()=>{if(!$('#setm').hidden&&setTab==='lang')renderSettings()})}});
 /* drag a quick-access row by its handle (mouse, pen or finger); the panel on the left follows the new order */
 $('#setm').addEventListener('pointerdown',e=>{const hd=e.target.closest('[data-drag]');if(!hd)return;e.preventDefault();
   const list=$('#qorder'),row=hd.closest('.qitem'),id=hd.dataset.drag,r0=row.getBoundingClientRect(),y0=e.clientY;
@@ -1666,8 +1889,12 @@ $('#setm').addEventListener('click',e=>{
   if(s==='close'||e.target===$('#setm'))$('#setm').hidden=true;
   else if(s==='qreset'){quick=QDEF.slice();saveQuick()}
   else if(s==='qnone'){quick=[];saveQuick()}
+  else if(s==='dictAdd'){const id=$('#dictPick')?.value;if(!DICTS[id])return;prefs.spellDicts=[...new Set([...prefs.spellDicts,id])];prefs.spellLangs=[...new Set([...prefs.spellLangs,id])];prefs.spellOn=true;savePrefs();renderSettings();spellSync().then(()=>{if(!$('#setm').hidden&&setTab==='lang')renderSettings()})}
+  else if(s==='dictFile')$('#fDict').click();
+  else if(e.target.closest('[data-ddel]'))removeDict(e.target.closest('[data-ddel]').dataset.ddel);
+  else if(e.target.closest('[data-wdel]')){userWords.delete(e.target.closest('[data-wdel]').dataset.wdel);saveWords();renderSettings();paintSpell()}
   else if(s==='resetAll'){const b=e.target.closest('[data-s]');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Точно скинути? Натисніть ще раз';b.classList.add('danger');setTimeout(()=>{delete b.dataset.sure;b.textContent='Скинути всі налаштування';b.classList.remove('danger')},4000);return}
-    prefs={...PREF0};for(const t in DEFS0)defs[t]=structuredClone(DEFS0[t]);forceOcr=false;quick=QDEF.slice();savePrefs();saveQuick();applyTheme();renderSettings();renderProps();toast('Налаштування скинуто')}});
+    prefs={...PREF0};for(const t in DEFS0)defs[t]=structuredClone(DEFS0[t]);forceOcr=false;quick=QDEF.slice();savePrefs();saveQuick();applyTheme();applyLang();spellSync();renderSettings();renderProps();toast('Налаштування скинуто')}});
 renderRibbon();renderQuick();applyQuickShow();
 
 /* ---------- page navigation ---------- */
@@ -1756,7 +1983,38 @@ const kb=s=>s.split('+').map(k=>`<kbd>${esc(k)}</kbd>`).join('+');
 let helpTab='about';
 const HELP_HEAD=[
   ['undo','Скасувати / Повторити','Крок назад і вперед.','Ctrl+Z / Ctrl+Y'],['zoom','− 100% +','Масштаб. Натискання на відсотки підганяє сторінку за шириною.',''],['eye',"Місяць","М'який режим для очей.",'N'],['help','?','Ця допомога.','F1'],['settings','Шестерня','Налаштування.',''],['lock','Замок','Зберегти PDF з паролем або PIN-кодом.',''],['print','Друк','Друк на системному принтері; якщо принтера немає — збереження PDF.','Ctrl+P'],['saveas','Зберегти як…','Вибір типу файлу, назви й папки: PDF, PDF без прихованого вмісту, PNG, JPG, Word, TXT.','Ctrl+Shift+S']];
+/* where the page runs: the Windows program (scripts/build-desktop.mjs adds the meta), inside Claude, or a usual browser */
+const CHANNEL=document.querySelector('meta[name="pdfed-channel"]')?.content==='desktop'?'win':(window.claude?.use||(()=>{try{return window.top!==window}catch{return true}})())?'claude':'web';
+/* what each edition can do: [feature, web, Windows, Claude]; '+' yes, '-' no, other text = yes, with a note. docs/FEATURES.md repeats this table */
+const EDITIONS=[
+  ['Основне: однаково всюди',[
+    ['Відкрити PDF чи зображення, створити документ','+','+','+'],
+    ['Підпис зі скану з прибиранням фону, бібліотека підписів','+','+','+'],
+    ['Текст, зображення, замазка, малювання','+','+','+'],
+    ['Сторінки: переставити, повернути, додати, видалити, зібрати з кількох PDF','+','+','+'],
+    ['Збереження в PDF, PDF без прихованого вмісту, PNG, JPG, Word, TXT','+','+','+'],
+    ['Захист паролем або PIN-кодом (AES-256)','+','+','+'],
+    ['Розпізнавання тексту (українська, англійська)','+','+','+'],
+    ['Перевірка орфографії: українська, англійська, російська','+','+','+'],
+    ['Мова інтерфейсу: українська, англійська, російська','+','+','+'],
+    ['Шрифти: Times New Roman, Arial, Calibri та ще 30 з кирилицею','+','+','+'],
+    ['Режим читання, м’який режим для очей, темна тема','+','+','+']]],
+  ['Додаткове: залежить від версії',[
+    ['Працює без інтернету','-','+','-'],
+    ['Словники й розпізнавання тексту','завантажуються один раз','вже всередині','завантажуються один раз'],
+    ['«Зберегти» в той самий файл, папка за замовчуванням','Chrome, Edge','+','-'],
+    ['Друк на системному принтері','+','+','не завжди'],
+    ['Повний екран','+','+','-'],
+    ['AI для фото (прибирання складного фону)','+','потрібен інтернет','не завжди'],
+    ['Встановлення','не потрібне','інсталятор','не потрібне'],
+    ['Оновлення','саме, після оновлення сторінки','новий інсталятор з GitHub','оновлює власник']]]];
+const edMark=v=>v==='+'?'<span class="ed-y" aria-label="так">✓</span>':v==='-'?'<span class="ed-n" aria-label="ні">—</span>':esc(v);
 function helpHtml(t){
+  if(t==='editions')return `<p>Програма існує в трьох версіях. Основне вміють усі; додаткове залежить від того, де вона працює. Ваша версія виділена.</p>
+    <table class="htab ed"><thead><tr><th>Можливість</th>${[['web','Веб (браузер)'],['win','Windows'],['claude','Claude']].map(([k,l])=>`<th class="${CHANNEL===k?'cur':''}">${l}</th>`).join('')}</tr></thead><tbody>
+    ${EDITIONS.map(([g,rows])=>`<tr><th colspan="4">${g}</th></tr>`+rows.map(([f,...v])=>`<tr><td>${f}</td>${v.map((x,i)=>`<td class="${CHANNEL===['web','win','claude'][i]?'cur':''}">${edMark(x)}</td>`).join('')}</tr>`).join('')).join('')}
+    </tbody></table>
+    <p class="hint">Підписи, «Мій словник» і налаштування зберігаються окремо в кожній версії й між ними не переносяться.</p>`;
   if(t==='about')return `<h3>Редактор PDF</h3>
     <p>Програма для підписання й редагування документів просто в браузері. Головне завдання — швидко поставити свій відсканований підпис на листи, договори, доповідні записки та інші документи.</p>
     <div class="vbox"><span class="big">${APP_VERSION}</span><span>від ${APP_DATE.split('-').reverse().join('.')}</span><button class="btn" data-h="goVersion">Перевірити оновлення</button></div>
@@ -1776,6 +2034,9 @@ function helpHtml(t){
     pb('Підписати документ своїм підписом (перший раз)',['«Файл» → «Відкрити» (Ctrl+O) і виберіть PDF (або перетягніть файл у вікно).','На вкладці «Додати й підписати» натисніть «Підпис» → «Додати скан підпису…».','Виберіть фото чи скан підпису на білому папері. Рамкою виділіть сам підпис (її можна збільшувати, зменшувати й повертати) і натисніть «Далі».','У вікні «Прибрати фон» натисніть «Підпис / печатка на папері». Залишки фону доправте паличкою чи гумкою; повзунок «Чутливість» регулює силу. Натисніть «Застосувати».','Підпис з’явиться в бібліотеці. Клацніть його, а потім місце на сторінці.','Підправте розмір і положення за ручки рамки. Збережіть: «Зберегти як…» → PDF.'],'Підпис зберігається в бібліотеці цього браузера, тож наступного разу достатньо відкрити документ і клацнути підпис. Підпис можна й намалювати мишкою чи пальцем на тій самій панелі.',true)+
     pb('Підписати наступний документ (30 секунд)',['Відкрийте PDF.','Натисніть <kbd>S</kbd> або «Підпис» і виберіть підпис з бібліотеки.','Клацніть у місці підпису, підправте розмір.','<kbd>Ctrl</kbd>+<kbd>S</kbd> — файл збережеться з суфіксом «-редаговано».'])+
     pb('Додати дату, ПІБ чи примітку',['Натисніть «Текст» (<kbd>T</kbd>) і клацніть на сторінці.','Введіть текст. На панелі праворуч оберіть шрифт, розмір, колір, жирність.','Двічі клацніть текст, щоб змінити його пізніше.'],'Типові шрифт і розмір для нового тексту задаються в Налаштування → Інструменти.')+
+    pb('Вибрати шрифт: Times New Roman, Arial та інші',['Виберіть текст на сторінці.','На панелі праворуч відкрийте список «Шрифт».','«Шрифти комп’ютера» — Times New Roman, Arial, Calibri, Cambria, Courier New, Georgia, Verdana, Tahoma, Segoe UI та інші. Якщо якогось шрифту на пристрої немає, біля назви написано, який схожий шрифт стане замість нього: такої самої ширини, тож рядки не з’їдуть.','«Вбудовані» шрифти однакові на будь-якому пристрої: Tinos, Arimo, PT Serif, PT Sans, Noto, Roboto, Open Sans, Montserrat, Ubuntu, Fira Sans, Lora та інші, усі з кирилицею.'],'Шрифт потрапляє в PDF як є, тож файл виглядає однаково всюди.')+
+    pb('Перевірити орфографію',['Перевірка ввімкнена одразу: слово з помилкою в доданому тексті підкреслюється червоною хвилястою лінією.','Клацніть слово правою кнопкою: варіанти виправлення, «Додати до мого словника» чи «Пропустити це слово».','<kbd>F7</kbd> або вкладка «Редагувати» → «Орфографія» вмикає й вимикає перевірку.','Мови перевірки й свої словники — у Налаштування → Мова й правопис.'],'Підкреслення видно лише на екрані: у збережений файл і на друк воно не потрапляє.')+
+    pb('Змінити мову інтерфейсу',['Шестерня вгорі → «Мова й правопис».','Виберіть українську, англійську або російську — інтерфейс зміниться одразу.'],'Текст ваших документів не перекладається.')+
     pb('Виправити текст у самому документі (скан чи PDF)',['Відкрийте вкладку «Редагувати».','Натисніть «Розпізнати» — програма знайде рядки тексту на сторінці (перший раз завантажує словники, ~7 МБ).','Клацніть потрібний рядок і змініть текст. Старий текст накривається, новий вписується тим самим розміром.','Для заміни слова в усьому документі скористайтеся полями «Знайти» та «Замінити всі» на панелі праворуч. Там же — «Розпізнати всі сторінки» і «Копіювати весь текст».'],'Якщо скан має «прихований» текстовий шар іншої програми з помилками, програма сама розпізнає сторінку заново. Примусово — Налаштування → Документ і файли.')+
     pb('Прибрати чи приховати фрагмент',['Інструмент «Замазка» (<kbd>W</kbd>) — накрити білим прямокутником.','Або вкладка «Редагувати» → «Область» (<kbd>A</kbd>): виділіть фрагмент і виберіть «Стерти», «Вирізати в окремий об’єкт», «Копіювати в окремий об’єкт» чи «Розпізнати текст тут».','Щоб прихований текст точно не залишився у файлі, зберігайте у форматі «PDF без прихованого вмісту».'])+
     pb('Вставити картинку чи печатку з прозорим фоном',['«Зображення» (<kbd>I</kbd>), перетягування файлу або <kbd>Ctrl</kbd>+<kbd>V</kbd>.','Виберіть картинку і натисніть «Прибрати фон…» на панелі праворуч.','«Прибрати фон від країв» — для однотонного тла, «Підпис / печатка на папері» — для сканів, «AI для фото» — для складних фото (повільно, потрібен інтернет).','Паличкою, гумкою чи «Відновити» доправте вручну й натисніть «Застосувати».'])+
@@ -1785,7 +2046,7 @@ function helpHtml(t){
     pb('Захистити документ паролем',['Натисніть замок угорі.','Оберіть «Пароль» (від 6 символів) або «PIN-код» (6–12 цифр), введіть двічі.','За бажання заборонити друк, копіювання тексту чи зміни. Для цього можна задати окремий пароль власника.','Натисніть «Зберегти захищений PDF».'],'Пароль ніде не зберігається. Якщо його забути, відкрити файл буде неможливо.')+
     pb('Надрукувати',['«Друк» або <kbd>Ctrl</kbd>+<kbd>P</kbd>.','Відкриється системне вікно друку з вашими принтерами.','Якщо браузер не показав вікно друку, програма запропонує зберегти PDF, щоб надрукувати його з іншої програми.'])+
     pb('Читати книгу чи великий документ',['Відкрийте файл і натисніть «Читати» або <kbd>B</kbd>.','Гортайте: <kbd>→</kbd>/<kbd>←</kbd>, пробіл, коліщатко, свайп, дотик до правого чи лівого краю.','Внизу — номер сторінки (можна ввести свій), «Одна» чи «Розворот», місяць, повний екран (<kbd>F</kbd>).','<kbd>Esc</kbd> — назад до редагування на тій самій сторінці.'])+
-    pb("Читати ввечері без втоми очей",['Натисніть місяць угорі або <kbd>N</kbd>.','Налаштування → Вигляд: теплі або темні сторінки, сила ефекту.','«За розкладом» — режим вмикатиметься сам, наприклад з 20:00 до 07:00.'],'Збережені файли не змінюються — тільки вигляд на екрані.')+
+    pb("Читати ввечері без втоми очей",['Натисніть місяць угорі або <kbd>N</kbd>.','Налаштування → Інтерфейс: теплі або темні сторінки, сила ефекту.','«За розкладом» — режим вмикатиметься сам, наприклад з 20:00 до 07:00.'],'Збережені файли не змінюються — тільки вигляд на екрані.')+
     pb('Зібрати один PDF з кількох',['Відкрийте перший файл.','«Файл» → «Додати PDF» — сторінки другого файлу додадуться в кінець.','Кнопками над сторінкою переставте, поверніть, дублюйте чи видаліть сторінки. Збережіть.'])}
   if(t==='buttons'){const tabsOf=id=>Object.keys(TABS).filter(k=>TABS[k].includes(id)).map(k=>TABN[k]).join(', ');
     return `<h3>Вкладка «Файл»</h3><table class="htab"><thead><tr><th>Кнопка</th><th>Що робить</th><th>Клавіші</th></tr></thead><tbody>${[['open','Відкрити PDF або зображення. Можна й перетягнути файл у вікно.','Ctrl+O'],['new','Новий документ: формат (A4, A5, A3, Letter), орієнтація, кількість сторінок, назва.',''],['save','Зберегти PDF. Якщо файл відкрито з диска (Chrome, Edge), зміни записуються в той самий файл — перший раз програма перепитає. Інакше відкриється «Зберегти як».','Ctrl+S'],['saveas','Вибрати тип файлу, сторінки, якість, назву й папку.','Ctrl+Shift+S'],['print','Друк на системному принтері.','Ctrl+P'],['lock','Зберегти PDF з паролем або PIN-кодом.',''],['append','Додати сторінки з іншого PDF у кінець.',''],['blank','Чиста сторінка після поточної.','']].map(([id,d,k])=>`<tr><td>${svgI(id)}${esc(FN[id].l)}</td><td>${d}</td><td>${k?k.split(' / ').map(kb).join(' / '):''}</td></tr>`).join('')}</tbody></table>
@@ -1807,7 +2068,8 @@ function helpHtml(t){
     <h3>Швидкий доступ</h3><p>Угорі — значки, що вже на панелі, у тому самому порядку. Перетягніть рядок за ручку ⠿ (мишею чи пальцем), або натисніть стрілки: вище, нижче, на початок; на клавіатурі — Alt+↑/↓ на ручці. ✕ прибирає значок. Нижче — решта функцій: натисніть, щоб додати в кінець панелі. «Як було спочатку» повертає типовий набір.</p>
     <h3>Інструменти</h3><p>Типові властивості для нових об'єктів: шрифт, розмір і колір тексту; товщина й колір пера, маркера, ліній, стрілок, рамок і еліпсів; ширина підпису в міліметрах.</p>
     <h3>Документ і файли</h3><ul><li><b>Формат і якість збереження</b> за замовчуванням.</li><li><b>Якість друку</b> (DPI).</li><li><b>Завжди розпізнавати заново</b> — ігнорувати вбудований текст PDF і розпізнавати сторінки самостійно.</li><li><b>Підганяти масштаб</b> під ширину вікна при відкритті.</li></ul>
-    <h3>Вигляд</h3><ul><li><b>Тема</b>: як у системі, світла або темна.</li><li><b>Панель швидкого доступу</b>: показувати чи ні.</li><li><b>М'який режим для очей</b>: вимкнено, увімкнено або за розкладом; теплі чи темні сторінки; сила ефекту.</li><li><b>Перевіряти оновлення автоматично</b> (раз на добу) — у розділі «Версія й оновлення» цієї допомоги.</li></ul>
+    <h3>Інтерфейс</h3><ul><li><b>Тема</b>: як у системі, світла або темна.</li><li><b>Панель швидкого доступу</b>: показувати чи ні.</li><li><b>М'який режим для очей</b>: вимкнено, увімкнено або за розкладом; теплі чи темні сторінки; сила ефекту.</li><li><b>Перевіряти оновлення автоматично</b> (раз на добу) — у розділі «Версія й оновлення» цієї допомоги.</li></ul>
+    <h3>Мова й правопис</h3><ul><li><b>Мова інтерфейсу</b>: українська, англійська або російська. Змінюються кнопки, підказки й Допомога; текст ваших документів — ні.</li><li><b>Перевірка орфографії</b> (<kbd>F7</kbd>): помилки в доданому тексті підкреслюються червоною хвилястою лінією лише на екрані.</li><li><b>Словники</b>: типово українська, англійська й російська. «Додати готовий» — ще 19 мов зі списку; «Свій словник із файлів…» — будь-який словник Hunspell (<b>.dic</b> + <b>.aff</b> або <b>.oxt</b> від LibreOffice).</li><li><b>Мій словник</b>: слова, які ви додали правим клацанням; хрестик прибирає слово.</li></ul>
     <h3>Скинути все</h3><p>«Скинути всі налаштування» повертає типові значення. Бібліотека підписів при цьому не видаляється.</p>`;
   if(t==='version'){const st=upd.last?`Остання перевірка: ${new Date(upd.last).toLocaleString('uk-UA')}.`:'Оновлення ще не перевірялися.';
     const nv=upd.latest&&verCmp(upd.latest.version,APP_VERSION)>0?upd.latest:null;
@@ -1859,6 +2121,7 @@ $('#bUndo').onclick=undo;$('#bRedo').onclick=redo;$('#bSave').onclick=()=>openEx
 $('#bZi').onclick=()=>setZoom(z*1.2);$('#bZo').onclick=()=>setZoom(z/1.2);$('#bZf').onclick=()=>{fitZoom();setZoom(z)};
 $('#fOpen').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(isPdf(f))await loadPdf(f,false);else await addImageFile(f)};
 $('#fAppend').onchange=async e=>{const fs=[...e.target.files];e.target.value='';for(const f of fs)if(isPdf(f))await loadPdf(f,true)};
+$('#fDict').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)try{await addDictFiles(fs)}catch(err){toast('Не вдалося прочитати словник: '+(err.message||err),6000)}};
 $('#fImg').onchange=async e=>{const fs=[...e.target.files];e.target.value='';for(const f of fs)await addImageFile(f)};
 $('#fSig').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{openCrop(await toCanvas(f,3000),{})}catch{toast('Не вдалося прочитати зображення')}};
 addEventListener('dragover',e=>{e.preventDefault();$('#stage').classList.add('drop')});
@@ -1874,6 +2137,7 @@ addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='p'){e.preventDefault();if(!anyModal())doPrint();return}
   if(!$('#helpm').hidden){if(e.key==='Escape'||e.key==='F1'){e.preventDefault();closeHelp()}return}
   if(e.key==='F1'){e.preventDefault();if(!anyModal()){if(reading)exitReading();openHelp()}return}
+  if(e.key==='F7'){e.preventDefault();if(!anyModal())toggleSpell();return}
   for(const id of ['#setm','#lockm','#pwm','#newm','#svm'])if(!$(id).hidden){if(e.key==='Escape'){if(id==='#pwm')pwDone(null);else $(id).hidden=true}return}
   if(!$('#prm').hidden){if(e.key==='Escape')$('#prm').hidden=true;return}
   if(!$('#exm').hidden){if(e.key==='Escape')$('#exm').hidden=true;return}

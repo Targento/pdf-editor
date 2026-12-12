@@ -4,7 +4,9 @@
   "private": true,
   "description": "Браузерний редактор PDF: підпис зі скану, текст, OCR, малювання, експорт, захист паролем",
   "type": "module",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "start": "node scripts/serve.mjs . 4173",
     "check": "node tests/static-check.mjs",
@@ -15,6 +17,7 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",
+    "acorn": "^8.19.2",
     "pdf-lib": "1.17.1"
   }
 }
