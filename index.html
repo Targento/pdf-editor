@@ -96,6 +96,9 @@ svg.live{position:absolute;inset:0;width:100%;height:100%;overflow:visible;point
 #empty p{margin:0 0 20px;color:var(--mute);font-size:16px}
 #empty ol{margin:0 0 24px;padding-left:20px;display:grid;gap:6px;font-size:16px}
 #empty .tb{gap:10px}
+#eWin{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}#eWin[hidden]{display:none}
+#eWin span{color:var(--mute);font-size:14px;flex:1 1 220px}
+a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:var(--ink)}a.btn.pri{color:var(--accInk)}.btn.win{gap:8px}.btn.win svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #props{background:var(--panel);border-left:1px solid var(--line);overflow:auto;padding:16px 16px 40px}
 #props h2{font:600 18px/1.2 "Inter Tight",Inter,sans-serif;margin:0 0 4px}
 #props h3{font:600 14px/1.2 Inter,sans-serif;margin:20px 0 8px}
@@ -400,6 +403,7 @@ html.i18n-wait body{visibility:hidden}
         <li>«Зберегти PDF». Підпис лишиться в бібліотеці для наступних документів.</li>
       </ol>
       <div class="tb"><button class="btn pri" id="eOpen">Відкрити PDF</button><button class="btn" id="eBlank">Створити документ</button></div>
+      <div id="eWin" hidden><span>Є програма для Windows: працює без інтернету й оновлюється сама.</span><a class="btn win" data-win-dl target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>Завантажити для Windows</a></div>
     </div></div>
     <div id="pages" data-tool="select"></div>
   </div>
@@ -1966,13 +1970,14 @@ function toggleEye(){const on=!eyeOn();if(prefs.eye==='auto')prefs.eyeOv={v:on,u
 $('#bEye').onclick=toggleEye;applyEye();setInterval(applyEye,60000);
 
 /* ---------- help: about, user guide, buttons, keys, settings, version & updates ---------- */
-const APP_VERSION='1.4.0',APP_DATE='2026-12-12';
+const APP_VERSION='1.5.0',APP_DATE='2026-12-12';
 const REPO='Targento/pdf-editor',HOME_URL='https://targento.github.io/pdf-editor/';
 /* jsDelivr is the only update source the page's security policy allows; it mirrors the GitHub repository */
 const UPDATE_URL=`https://cdn.jsdelivr.net/gh/${REPO}@main/version.json`;
 /* the Windows program (Tauri) updates itself: latest.json of the newest GitHub Release, installer checked by its signature */
 const TAURI=window.__TAURI__?.core?.invoke?window.__TAURI__.core:null;
 const CHANGES=[
+  ['1.5.0','2026-12-12',['Програма для Windows: інсталятор `.exe` (без прав адміністратора) і `.msi`; працює без інтернету — бібліотеки, розпізнавання тексту й шрифти всередині.','Іконка програми (червона «PDF» з олівцем); вона ж — значок вкладки браузера.','Перевірка орфографії (F7): помилки в доданому тексті підкреслюються, правим клацанням — варіанти виправлення, «Мій словник», «Пропустити». Типово українська, англійська й російська; ще 19 мов зі списку і свої словники Hunspell (`.dic` + `.aff`, `.oxt`). У програмі для Windows три типові словники вже всередині.','Мова інтерфейсу: українська, англійська або російська (Налаштування → «Мова й правопис»); перемикається без перезавантаження.','Шрифти: Times New Roman, Arial, Calibri, Cambria, Courier New, Georgia, Verdana, Tahoma, Segoe UI, Trebuchet MS, Palatino Linotype (якщо шрифту на пристрої немає — його заміняє вільний шрифт тієї самої ширини) і 17 нових вбудованих шрифтів з кирилицею: Carlito, Cousine, PT Sans, Noto Sans/Serif, Ubuntu, Fira Sans, Lora, EB Garamond, Rubik, Raleway, IBM Plex Sans/Serif, Source Serif 4, Oswald, Pacifico, Bad Script. Новий текст — Times New Roman.','Допомога → «Версії програми» і `docs/FEATURES.md`: що вміє веб-версія, програма для Windows і артефакт Claude (основне й додаткове).','Програма для Windows оновлюється сама до останньої версії: під час запуску й раз на добу перевіряє GitHub Releases, кнопка «Оновити й перезапустити» завантажує інсталятор, перевіряє його підпис і перезапускає програму. Якщо є незбережені зміни, спершу просить зберегти.','Кнопка «Завантажити для Windows»: на стартовому екрані (на комп’ютері з Windows) і в Допомозі → «Версії програми»; одразу завантажує інсталятор останньої версії.','Налаштування: вкладка «Вигляд» тепер «Інтерфейс».']],
   ['1.4.0','2026-12-12',['Режим читання: сторінка на весь екран, гортання стрілками, коліщатком, свайпом; розворот на дві сторінки.','Навігація сторінками: стрілки й перехід на номер сторінки.',"М'який режим для очей: теплі або темні сторінки, вмикання за розкладом.",'Розділ «Допомога»: інструкція, кнопки, клавіші, перевірка оновлень.','Вкладка «Файл»: відкрити, створити документ, зберегти в той самий файл, зберегти як (тип, назва, папка).','Папка для збереження за замовчуванням (Chrome, Edge).','Порядок значків швидкого доступу — перетягуванням мишею.','Текст на кнопках більше не вилазить за межі.']],
   ['1.3.0','2026-12-11',['Захист PDF паролем або PIN-кодом (AES-256), обмеження друку, копіювання й змін.','Відкриття захищених PDF.','Сумісність файлів з Adobe Reader, Word і MuPDF перевірена.','Панель швидкого доступу ховається кнопкою ★ або клавішею Q.']],
   ['1.2.0','2026-12-11',['Вкладка «Малювання»: перо, маркер, лінія, стрілка, рамка, еліпс, гумка.','Швидкий доступ налаштовується зірочками.','Кнопка «Налаштування» з усіма параметрами.','Друк на системному принтері.']],
@@ -2010,13 +2015,19 @@ const EDITIONS=[
     ['AI для фото (прибирання складного фону)','+','потрібен інтернет','не завжди'],
     ['Встановлення','не потрібне','інсталятор','не потрібне'],
     ['Оновлення','саме, після оновлення сторінки','саме: «Оновити й перезапустити»','оновлює власник']]]];
+/* the Windows installer of the newest release; its file name has no version, so the link never changes */
+const WIN_DL=`https://github.com/${REPO}/releases/latest/download/pdf-editor-windows-x64-setup.exe`;
+const winDlHtml=()=>CHANNEL==='win'?'':`<p class="tb"><a class="btn pri win" data-win-dl href="${WIN_DL}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>Завантажити для Windows</a></p><p class="hint">Windows 10 або 11, права адміністратора не потрібні. Під час першого встановлення Windows може показати «Windows захистила ваш ПК»: «Докладніше» → «Однаково запустити».</p>`;
+$$('[data-win-dl]').forEach(a=>a.href=WIN_DL);
+/* the start screen offers the program only on a Windows computer, and not inside the program itself */
+if(CHANNEL!=='win'&&/Windows/.test(navigator.userAgent))$('#eWin').hidden=false;
 const edMark=v=>v==='+'?'<span class="ed-y" aria-label="так">✓</span>':v==='-'?'<span class="ed-n" aria-label="ні">—</span>':esc(v);
 function helpHtml(t){
   if(t==='editions')return `<p>Програма існує в трьох версіях. Основне вміють усі; додаткове залежить від того, де вона працює. Ваша версія виділена.</p>
     <table class="htab ed"><thead><tr><th>Можливість</th>${[['web','Веб (браузер)'],['win','Windows'],['claude','Claude']].map(([k,l])=>`<th class="${CHANNEL===k?'cur':''}">${l}</th>`).join('')}</tr></thead><tbody>
     ${EDITIONS.map(([g,rows])=>`<tr><th colspan="4">${g}</th></tr>`+rows.map(([f,...v])=>`<tr><td>${f}</td>${v.map((x,i)=>`<td class="${CHANNEL===['web','win','claude'][i]?'cur':''}">${edMark(x)}</td>`).join('')}</tr>`).join('')).join('')}
     </tbody></table>
-    <p class="hint">Підписи, «Мій словник» і налаштування зберігаються окремо в кожній версії й між ними не переносяться.</p>`;
+    <p class="hint">Підписи, «Мій словник» і налаштування зберігаються окремо в кожній версії й між ними не переносяться.</p>${winDlHtml()}`;
   if(t==='about')return `<h3>Редактор PDF</h3>
     <p>Програма для підписання й редагування документів просто в браузері. Головне завдання — швидко поставити свій відсканований підпис на листи, договори, доповідні записки та інші документи.</p>
     <div class="vbox"><span class="big">${APP_VERSION}</span><span>від ${APP_DATE.split('-').reverse().join('.')}</span><button class="btn" data-h="goVersion">Перевірити оновлення</button></div>

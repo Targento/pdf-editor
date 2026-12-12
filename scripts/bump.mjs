@@ -23,7 +23,10 @@ await writeFile('version.json', JSON.stringify(vj, null, 2) + '\n');
 let html = await readFile('index.html', 'utf8');
 html = html.replace(/const APP_VERSION='[^']+',APP_DATE='[^']+';/, `const APP_VERSION='${ver}',APP_DATE='${date}';`);
 const entry = `  [${JSON.stringify(ver)},${JSON.stringify(date)},${JSON.stringify(notes)}],\n`;
-html = html.replace('const CHANGES=[\n', 'const CHANGES=[\n' + entry.replace(/"/g, "'").replace(/\\'/g, '’'));
+// index.html may use CRLF line ends: keep them, and fail loudly instead of silently skipping
+const eol = html.includes('const CHANGES=[\r\n') ? '\r\n' : '\n';
+if (!html.includes('const CHANGES=[' + eol)) throw new Error('index.html: "const CHANGES=[" not found');
+if (!html.includes(`['${ver}',`)) html = html.replace('const CHANGES=[' + eol, 'const CHANGES=[' + eol + entry.replace(/"/g, "'").replace(/\\'/g, '’').replace(/\n$/, eol));
 await writeFile('index.html', html);
 
 const pj = JSON.parse(await readFile('package.json', 'utf8'));
