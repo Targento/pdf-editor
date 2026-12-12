@@ -22,10 +22,26 @@ function addFrag(parts) {
   for (const p of parts) out += typeof p === 'string' ? p : `{${n++}}`;
   add(out);
 }
-const decode = s => s.replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ');
+// one pass, so "&amp;lt;" becomes "&lt;" and is not decoded a second time
+const ENT = { '&#39;': "'", '&quot;': '"', '&amp;': '&', '&lt;': '<', '&gt;': '>', '&nbsp;': ' ' };
+const decode = s => s.replace(/&(?:#39|quot|amp|lt|gt|nbsp);/g, e => ENT[e]);
+// cut every open…close block (case-insensitive); an unclosed block runs to the end of the file
+function cutBlocks(s, open, close) {
+  const low = s.toLowerCase();
+  let out = '', i = 0;
+  for (;;) {
+    const a = low.indexOf(open, i);
+    if (a < 0) return out + s.slice(i);
+    out += s.slice(i, a);
+    const b = low.indexOf(close, a + open.length);
+    if (b < 0) return out;
+    i = b + close.length;
+  }
+}
 
 // ---- 1. static markup (outside <script> and <style>) ----
-const markup = html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '').replace(/<!--[\s\S]*?-->/g, '');
+// this only reads our own index.html to collect words for translation; nothing here is shown in a browser
+const markup = cutBlocks(cutBlocks(cutBlocks(html, '<!--', '-->'), '<script', '</script'), '<style', '</style');
 for (const m of markup.matchAll(ATTR)) add(decode(m[1]));
 for (const m of markup.matchAll(/>([^<>]+)</g)) add(decode(m[1]));
 
