@@ -2,6 +2,8 @@
 
 Нові записи — зверху. Формат: `дата — автор — що зроблено (PR/коміт)`.
 
+- 2026-12-12 — claude — Реліз 1.5.0. Кнопка «Завантажити для Windows» (стартовий екран лише на Windows, Допомога → «Версії програми», README) веде на `releases/latest/download/pdf-editor-windows-x64-setup.exe`: `desktop.yml` кладе в реліз копію інсталятора без номера версії. У самій програмі кнопки немає. E2E: `win-download.spec.mjs`.
+
 - 2026-12-12 — claude — `build-site.mjs` копіює `tessdata`/`i18n` лише якщо папка є: Deploy після злиття #4–#6 падав, бо прод збирається з тегу `v1.4.0`, де `i18n` ще немає. Прод не постраждав (викладка не дійшла до кінця).
 
 - 2026-12-12 — claude — Автооновлення програми для Windows: `tauri-plugin-updater`, команди `update_check`/`update_install` (Rust), кнопка «Оновити й перезапустити» в Допомозі. CI підписує інсталятор ключем із секрету `TAURI_SIGNING_PRIVATE_KEY` і кладе `latest.json` у GitHub Release; реліз без ключа зупиняється. Правило 8 в AGENTS.md доповнено запитами оновлення. Ключ генерує власник (`desktop/README.md` → «Автооновлення»). E2E: `desktop-update.spec.mjs`.

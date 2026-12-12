@@ -8,6 +8,8 @@
 | **Staging** | https://targento.github.io/pdf-editor/staging/ | гілка `main` після кожного злиття |
 | Артефакт Claude | https://claude.ai/artifact/VihWt6qq5kvdmd9c3AqgJG | дзеркало проду, оновлює Claude після релізу |
 
+**[⬇ Завантажити програму для Windows](https://github.com/Targento/pdf-editor/releases/latest/download/pdf-editor-windows-x64-setup.exe)**: Windows 10/11, без прав адміністратора, працює без інтернету й оновлюється сама. Під час першого встановлення Windows може показати «Windows захистила ваш ПК»: «Докладніше» → «Однаково запустити». Інші файли (`.msi` для організацій, контрольні суми) — на сторінці [останнього релізу](https://github.com/Targento/pdf-editor/releases/latest).
+
 ## Можливості
 
 - Підпис зі скану з автоматичним прибиранням фону, бібліотека підписів, малювання підпису.

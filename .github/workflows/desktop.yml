@@ -86,6 +86,9 @@ jobs:
           $b = 'desktop/src-tauri/target/release/bundle'
           Copy-Item (Get-ChildItem "$b/nsis/*.exe")[0].FullName "out/pdf-editor-$v-windows-x64-setup.exe"
           Copy-Item (Get-ChildItem "$b/msi/*.msi")[0].FullName "out/pdf-editor-$v-windows-x64.msi"
+          # the same installer under a name without the version: «Завантажити для Windows» on the site always points at
+          # releases/latest/download/pdf-editor-windows-x64-setup.exe
+          Copy-Item "out/pdf-editor-$v-windows-x64-setup.exe" "out/pdf-editor-windows-x64-setup.exe"
           # latest.json: what the installed programs read to update themselves (always the newest release)
           $sig = Get-ChildItem "$b/nsis/*.exe.sig" -ErrorAction SilentlyContinue | Select-Object -First 1
           if ($sig) {
