@@ -81,7 +81,7 @@ test('fonts: Times New Roman by default, computer and built-in groups', async ({
   // text drawn with a font the computer may lack still has a same-width fallback in its stack
   expect(await app.locator('.pw .tx').first().evaluate(el => getComputedStyle(el).fontFamily)).toMatch(/Times New Roman.*Tinos/);
   await sel.selectOption('PT Sans');
-  expect(await app.locator('.pw .tx').first().evaluate(el => getComputedStyle(el).fontFamily)).toMatch(/PT Sans/);
+  await expect.poll(() => app.locator('.pw .tx').first().evaluate(el => getComputedStyle(el).fontFamily)).toMatch(/PT Sans/); // the object is redrawn
 });
 
 test('help: editions table marks the web version', async ({ app }) => {
