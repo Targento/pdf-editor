@@ -37,6 +37,8 @@ test('Windows program: unsaved changes are not lost by an update', async ({ app 
   await app.keyboard.press('F1');
   await app.locator('#helpm [data-ht=version]').click();
   await app.locator('#helpm [data-h=check]').click();
+  // the check answers by a toast; wait for it, or it may come after (and hide) the one this test looks for
+  await expect(app.locator('#toast')).toContainText('Доступна нова версія 9.9.9');
   await app.locator('#helpm [data-h=install]').click();
   await expect(app.locator('#toast')).toContainText('Спершу збережіть документ');
   expect(await app.evaluate(() => window.__updCalls)).not.toContain('update_install');
