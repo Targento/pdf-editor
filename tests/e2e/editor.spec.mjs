@@ -9,8 +9,14 @@ test('open, add text, save PDF that keeps every page', async ({ app }) => {
   await pg.click({ position: { x: 120, y: 200 } });
   await app.keyboard.type('Підписано 12.12.2026');
   await app.keyboard.press('Escape');
-  const { name, data } = await download(app, () => app.keyboard.press('Control+s'));
-  expect(name).toMatch(/\.pdf$/);
+  await expect(app.locator('#docTitle')).toContainText('●');
+  await app.keyboard.press('Control+s'); // not opened from disk → «Зберегти як»
+  await expect(app.locator('#exm')).toBeVisible();
+  await expect(app.locator('#exName')).toHaveValue('test-редаговано');
+  await app.locator('#exName').fill('Лист підписаний');
+  const { name, data } = await download(app, () => app.locator('#exm [data-e=go]').click());
+  expect(name).toBe('Лист підписаний.pdf');
+  await expect(app.locator('#docTitle')).not.toContainText('●');
   expect(data.subarray(0, 5).toString()).toBe('%PDF-');
   const doc = await PDFDocument.load(data);
   expect(doc.getPageCount()).toBe(3);
