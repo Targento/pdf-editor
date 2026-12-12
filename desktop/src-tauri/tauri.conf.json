@@ -27,18 +27,44 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["nsis", "msi"],
+    "targets": [
+      "nsis",
+      "msi"
+    ],
     "publisher": "Targento",
     "copyright": "© Targento",
     "category": "Productivity",
     "shortDescription": "Підпис і редагування PDF",
     "longDescription": "Редактор PDF: підпис документів зі скану з прибиранням фону, текст, зображення, розпізнавання тексту, малювання, експорт у PDF, Word і зображення. Документи не залишають комп'ютер.",
-    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "fileAssociations": [
+      {
+        "ext": [
+          "pdf"
+        ],
+        "name": "PDF",
+        "description": "Документ PDF",
+        "role": "Editor",
+        "mimeType": "application/pdf"
+      }
+    ],
     "windows": {
-      "webviewInstallMode": { "type": "downloadBootstrapper", "silent": true },
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper",
+        "silent": true
+      },
       "nsis": {
         "installMode": "currentUser",
-        "languages": ["Ukrainian", "English"],
+        "languages": [
+          "Ukrainian",
+          "English"
+        ],
         "displayLanguageSelector": false,
         "installerIcon": "icons/icon.ico"
       },
@@ -50,8 +76,12 @@
   "plugins": {
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDBBMDYyN0MyRTIyRTRFMTAKUldRUVRpN2l3aWNHQ3J6NENET2ZKS2RsaU9QN2VzTUg2Y2FGK1kyMVJNdmNNZHpQcjNSOHRLU3cK",
-      "endpoints": ["https://github.com/Targento/pdf-editor/releases/latest/download/latest.json"],
-      "windows": { "installMode": "passive" }
+      "endpoints": [
+        "https://github.com/Targento/pdf-editor/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
     }
   }
 }
