@@ -881,5 +881,10 @@ self.PDFED_I18N.en = {
 "Допомога → «Версії програми» і `docs/FEATURES.md`: що вміє веб-версія, програма для Windows і артефакт Claude (основне й додаткове).": "Help → “Editions” and `docs/FEATURES.md`: what the web version, the Windows program and the Claude artifact can do (basic and extra).",
 "Програма для Windows оновлюється сама до останньої версії: під час запуску й раз на добу перевіряє GitHub Releases, кнопка «Оновити й перезапустити» завантажує інсталятор, перевіряє його підпис і перезапускає програму. Якщо є незбережені зміни, спершу просить зберегти.": "The Windows program updates itself to the latest version: it checks GitHub Releases at start and once a day; “Update and restart” downloads the installer, checks its signature and restarts the program. With unsaved changes it asks you to save first.",
 "Кнопка «Завантажити для Windows»: на стартовому екрані (на комп’ютері з Windows) і в Допомозі → «Версії програми»; одразу завантажує інсталятор останньої версії.": "“Download for Windows” button: on the start screen (on a Windows computer) and in Help → “Editions”; downloads the installer of the latest version right away.",
-"Налаштування: вкладка «Вигляд» тепер «Інтерфейс».": "Settings: the “Appearance” tab is now “Interface”."
+"Налаштування: вкладка «Вигляд» тепер «Інтерфейс».": "Settings: the “Appearance” tab is now “Interface”.",
+"Відкриття PDF подвійним клацанням у провіднику": "Opening a PDF by double-clicking it in Explorer",
+"Не вдалося відкрити файл:": "Could not open the file:",
+"Не вдалося відкрити файл: {0}": "Could not open the file: {0}",
+"Попередній документ мав незбережені зміни: Ctrl+Z поверне його.": "The previous document had unsaved changes: Ctrl+Z brings it back.",
+"PDF-файли можна відкривати подвійним клацанням у провіднику: клацніть правою кнопкою по PDF → «Відкрити за допомогою» → «Редактор PDF» і позначте «Завжди». «Зберегти» (Ctrl+S) запише зміни в той самий файл.": "PDF files can be opened by double-clicking them in Explorer: right-click a PDF → “Open with” → “Редактор PDF” and tick “Always”. “Save” (Ctrl+S) writes the changes to the same file."
 };

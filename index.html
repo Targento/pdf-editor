@@ -2013,6 +2013,7 @@ const EDITIONS=[
     ['Друк на системному принтері','+','+','не завжди'],
     ['Повний екран','+','+','-'],
     ['AI для фото (прибирання складного фону)','+','потрібен інтернет','не завжди'],
+    ['Відкриття PDF подвійним клацанням у провіднику','-','+','-'],
     ['Встановлення','не потрібне','інсталятор','не потрібне'],
     ['Оновлення','саме, після оновлення сторінки','саме: «Оновити й перезапустити»','оновлює власник']]]];
 /* the Windows installer of the newest release; its file name has no version, so the link never changes */
@@ -2089,7 +2090,7 @@ function helpHtml(t){
     return `<div class="vbox"><span class="big">${APP_VERSION}</span><span>від ${APP_DATE.split('-').reverse().join('.')}</span><button class="btn pri" data-h="check">Перевірити оновлення</button></div>
     <div id="uState" class="ustate ${nv?'new':upd.last&&!upd.err?'ok':''}" aria-live="polite">${nv?updNewHtml(nv):upd.err&&upd.last?'Не вдалося перевірити: '+esc(upd.err):upd.last?'У вас остання версія.':'Натисніть «Перевірити оновлення».'}<br><small class="hint">${st}</small></div>
     <label class="chk"><input type="checkbox" id="updAuto" ${prefs.updAuto!==false?'checked':''}> Перевіряти оновлення автоматично раз на добу</label>
-    <p class="hint">Перевірка лише читає номер останньої версії з репозиторію проєкту. Жодних даних про вас чи ваші документи не передається.</p>${TAURI?'<p class="hint">Програма для Windows оновлюється сама до останньої версії: кнопка «Оновити й перезапустити» завантажує її, перевіряє підпис і перезапускає програму. Незбережені документи спершу треба зберегти.</p>':''}
+    <p class="hint">Перевірка лише читає номер останньої версії з репозиторію проєкту. Жодних даних про вас чи ваші документи не передається.</p>${TAURI?'<p class="hint">PDF-файли можна відкривати подвійним клацанням у провіднику: клацніть правою кнопкою по PDF → «Відкрити за допомогою» → «Редактор PDF» і позначте «Завжди». «Зберегти» (Ctrl+S) запише зміни в той самий файл.</p>':''}${TAURI?'<p class="hint">Програма для Windows оновлюється сама до останньої версії: кнопка «Оновити й перезапустити» завантажує її, перевіряє підпис і перезапускає програму. Незбережені документи спершу треба зберегти.</p>':''}
     <h3>Історія змін</h3>${CHANGES.map(([v,d,l])=>`<p><b>${v}</b> <span class="hint">${d.split('-').reverse().join('.')}</span></p><ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('')}`}
   return ''}
 function updNewHtml(nv){return `<b>Доступна нова версія ${esc(nv.version)}</b>${nv.date?' від '+esc(nv.date.split('-').reverse().join('.')):''}.${Array.isArray(nv.notes)&&nv.notes.length?`<ul>${nv.notes.slice(0,8).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${TAURI?'<button class="btn pri" data-h="install">Оновити й перезапустити</button>':`<a class="btn pri" href="${esc(nv.url||HOME_URL)}" target="_blank" rel="noopener">Відкрити нову версію</a>`}`}
@@ -2122,6 +2123,16 @@ $('#helpm').addEventListener('click',e=>{if(e.target.id==='helpm'){closeHelp();r
 $('#helpm').addEventListener('change',e=>{if(e.target.id==='updAuto'){prefs.updAuto=e.target.checked;savePrefs()}});
 if(upd.latest&&verCmp(upd.latest.version,APP_VERSION)>0)$$('#bHelp .udot,#helpm .udot').forEach(d=>d.hidden=false);
 if(prefs.updAuto!==false&&!(upd.last>Date.now()-864e5))setTimeout(()=>checkUpdate(false),4000);
+/* Windows program: a PDF opened from Explorer (double click, «Open with») arrives as a path (desktop/src-tauri/src/main.rs);
+   when the program is already running, the second launch hands the path to this window and the 'open-files' event fires */
+/* a stand-in for a file handle: «Зберегти» (Ctrl+S) writes back through write_file; the path travels as UTF-8 hex in a header */
+const pathHandle=p=>({name:p.split(/[\\/]/).pop(),createWritable:async()=>{const parts=[];return{write:async b=>{parts.push(b)},close:async()=>{
+  await TAURI.invoke('write_file',new Uint8Array(await new Blob(parts).arrayBuffer()),{headers:{path:[...new TextEncoder().encode(p)].map(b=>b.toString(16).padStart(2,'0')).join('')}})}}}});
+async function openArgs(){let ps=[];try{ps=await TAURI.invoke('open_args')}catch(err){console.warn(err);return}
+  for(const p of ps){try{const buf=await TAURI.invoke('read_file',{path:p}),had=isDirty();endEdit();pendingH=pathHandle(p);await loadPdf(new File([buf],p.split(/[\\/]/).pop(),{type:'application/pdf'}),false);
+      if(had)toast('Попередній документ мав незбережені зміни: Ctrl+Z поверне його.',6000)}
+    catch(err){toast('Не вдалося відкрити файл: '+(err?.message||err),6000)}}}
+if(TAURI){window.__TAURI__.event?.listen?.('open-files',()=>openArgs());openArgs()}
 
 /* ---------- tools, files, keys ---------- */
 function setTool(t){
