@@ -8,6 +8,9 @@
 // з шляхом до файлу. Якщо програма вже відкрита, другий запуск лише передає шлях у перше вікно
 // (плагін single-instance) і закривається. Сторінка забирає шляхи командою open_args
 // і читає вміст командою read_file — лише тих файлів, які передала система.
+// Збереження: вікна Windows «Зберегти як» і «Вибрати папку» (плагін dialog). Вбудовані вікна WebView2
+// не пускають у папки, які вважають системними (Робочий стіл, Завантаження), тому їх не використовуємо.
+// Записувати сторінка може лише у файли, які відкрила система або вибрав користувач у цих вікнах.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use serde::Serialize;
@@ -15,6 +18,7 @@ use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use tauri::{Emitter, Manager};
+use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_updater::UpdaterExt;
 
 #[derive(Serialize)]
@@ -23,11 +27,118 @@ struct UpdateInfo {
     notes: Option<String>,
 }
 
-/// Файли, які система передала програмі: ще не відкриті та дозволені для читання.
+/// Файли, які система передала програмі (ще не відкриті), файли, з якими сторінці можна працювати,
+/// папка «зберігати сюди» та остання папка вікна «Зберегти як».
 #[derive(Default)]
 struct Opened {
     pending: Vec<String>,
     allowed: HashSet<String>,
+    folder: Option<PathBuf>,
+    last_dir: Option<PathBuf>,
+}
+
+/// Де зберігається вибрана папка між запусками.
+fn folder_file(app: &tauri::AppHandle) -> Option<PathBuf> {
+    app.path().app_config_dir().ok().map(|d| d.join("save-folder.txt"))
+}
+
+fn path_string(p: &Path) -> String {
+    p.to_string_lossy().into_owned()
+}
+
+/// Вікно Windows «Зберегти як»: повертає шлях (і дозволяє в нього писати) або None, якщо скасували.
+#[tauri::command]
+async fn save_dialog(app: tauri::AppHandle, name: String, ext: String, desc: String) -> Result<Option<String>, String> {
+    let start = {
+        let st = app.state::<Mutex<Opened>>();
+        let o = st.lock().unwrap();
+        o.last_dir.clone().or_else(|| o.folder.clone())
+    };
+    let mut d = app.dialog().file().set_file_name(name).add_filter(desc, &[ext.as_str()]);
+    if let Some(dir) = start {
+        d = d.set_directory(dir);
+    }
+    if let Some(w) = app.get_webview_window("main") {
+        d = d.set_parent(&w);
+    }
+    let Some(fp) = d.blocking_save_file() else { return Ok(None) };
+    let mut p = fp.into_path().map_err(|e| e.to_string())?;
+    if p.extension().is_none() {
+        p.set_extension(&ext);
+    }
+    let s = path_string(&p);
+    let st = app.state::<Mutex<Opened>>();
+    let mut o = st.lock().unwrap();
+    o.last_dir = p.parent().map(Path::to_path_buf);
+    o.allowed.insert(s.clone());
+    Ok(Some(s))
+}
+
+/// Вікно Windows «Вибрати папку» для «зберігати сюди»; папка запам'ятовується між запусками.
+#[tauri::command]
+async fn pick_folder(app: tauri::AppHandle) -> Result<Option<String>, String> {
+    let start = app.state::<Mutex<Opened>>().lock().unwrap().folder.clone();
+    let mut d = app.dialog().file();
+    if let Some(dir) = start {
+        d = d.set_directory(dir);
+    }
+    if let Some(w) = app.get_webview_window("main") {
+        d = d.set_parent(&w);
+    }
+    let Some(fp) = d.blocking_pick_folder() else { return Ok(None) };
+    let p = fp.into_path().map_err(|e| e.to_string())?;
+    if let Some(f) = folder_file(&app) {
+        if let Some(dir) = f.parent() {
+            let _ = std::fs::create_dir_all(dir);
+        }
+        let _ = std::fs::write(&f, path_string(&p));
+    }
+    app.state::<Mutex<Opened>>().lock().unwrap().folder = Some(p.clone());
+    Ok(Some(path_string(&p)))
+}
+
+/// Вибрана папка «зберігати сюди», якщо є.
+#[tauri::command]
+fn save_folder(state: tauri::State<'_, Mutex<Opened>>) -> Option<String> {
+    state.lock().unwrap().folder.as_deref().map(path_string)
+}
+
+/// Забути папку «зберігати сюди».
+#[tauri::command]
+fn forget_folder(app: tauri::AppHandle) {
+    app.state::<Mutex<Opened>>().lock().unwrap().folder = None;
+    if let Some(f) = folder_file(&app) {
+        let _ = std::fs::remove_file(f);
+    }
+}
+
+/// Вільна назва у вибраній папці: «назва.pdf», далі «назва (2).pdf»… (і дозвіл туди писати).
+#[tauri::command]
+fn free_path(base: String, ext: String, state: tauri::State<'_, Mutex<Opened>>) -> Result<String, String> {
+    let mut o = state.lock().unwrap();
+    let dir = o.folder.clone().ok_or("папку для збереження не вибрано")?;
+    if !dir.is_dir() {
+        return Err("папки для збереження вже немає".into());
+    }
+    if ext.is_empty() || ext.len() > 5 || !ext.chars().all(|c| c.is_ascii_alphanumeric()) {
+        return Err("неправильне розширення".into());
+    }
+    let clean: String = base
+        .chars()
+        .map(|c| if c.is_control() || "<>:\"/\\|?*".contains(c) { '_' } else { c })
+        .collect();
+    let clean = clean.trim().trim_end_matches('.');
+    let clean = if clean.is_empty() { "документ" } else { clean };
+    for i in 1..1000 {
+        let n = if i > 1 { format!("{clean} ({i}).{ext}") } else { format!("{clean}.{ext}") };
+        let p = dir.join(n);
+        if !p.exists() {
+            let s = path_string(&p);
+            o.allowed.insert(s.clone());
+            return Ok(s);
+        }
+    }
+    Err("забагато файлів з такою назвою".into())
 }
 
 /// Чи є новіша версія: None — у вас остання.
@@ -90,7 +201,7 @@ fn read_file(path: String, state: tauri::State<'_, Mutex<Opened>>) -> Result<tau
     std::fs::read(&path).map(tauri::ipc::Response::new).map_err(|e| e.to_string())
 }
 
-/// Записати документ у файл, який передала система (Ctrl+S після відкриття з провідника).
+/// Записати документ у файл, який передала система або вибрав користувач (Ctrl+S, «Зберегти як»).
 /// Тіло запиту — байти PDF, заголовок `path` — шлях у hex (UTF-8), бо заголовки бувають лише ASCII.
 /// Спершу пишемо поруч у тимчасовий файл, потім замінюємо: оригінал не зіпсується, якщо запис обірветься.
 #[tauri::command]
@@ -132,13 +243,33 @@ fn main() {
             }
         }))
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(Mutex::new(Opened::default()))
         .setup(move |app| {
             remember(app.handle(), first);
+            if let Some(f) = folder_file(app.handle()) {
+                if let Ok(s) = std::fs::read_to_string(f) {
+                    let p = PathBuf::from(s.trim());
+                    if p.is_dir() {
+                        app.state::<Mutex<Opened>>().lock().unwrap().folder = Some(p);
+                    }
+                }
+            }
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![update_check, update_install, open_args, read_file, write_file])
+        .invoke_handler(tauri::generate_handler![
+            update_check,
+            update_install,
+            open_args,
+            read_file,
+            write_file,
+            save_dialog,
+            pick_folder,
+            save_folder,
+            forget_folder,
+            free_path
+        ])
         .run(tauri::generate_context!())
         .expect("не вдалося запустити «Редактор PDF»");
 }

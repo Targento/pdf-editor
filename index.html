@@ -1406,10 +1406,15 @@ const save=()=>quickSave();
 let saveDir=null;
 const idb=(mode,fn)=>new Promise((res,rej)=>{const r=indexedDB.open('pdfed',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onerror=()=>rej(r.error);
   r.onsuccess=()=>{try{const tx=r.result.transaction('kv',mode),q=fn(tx.objectStore('kv'));tx.oncomplete=()=>{res(q?.result);r.result.close()};tx.onerror=()=>{rej(tx.error);r.result.close()}}catch(err){r.result.close();rej(err)}}});
-const canDir=()=>canPick()&&typeof showDirectoryPicker==='function';
-async function loadSaveDir(){if(!canDir())return;try{saveDir=(await idb('readonly',s=>s.get('saveDir')))||null}catch{saveDir=null}}
-async function pickSaveDir(){if(!canDir())return;try{const d=await showDirectoryPicker({id:'pdfed-save',mode:'readwrite',startIn:saveDir||'documents'});saveDir=d;try{await idb('readwrite',s=>s.put(d,'saveDir'))}catch(e2){console.warn('folder not remembered',e2)}toast('Папка за замовчуванням: '+d.name)}catch(err){if(err?.name!=='AbortError')toast('Не вдалося вибрати папку: '+(err.message||err),6000)}refreshWhere()}
-async function forgetSaveDir(){saveDir=null;prefs.saveDirect=false;savePrefs();try{await idb('readwrite',s=>s.delete('saveDir'))}catch{}toast('Папку за замовчуванням забуто');refreshWhere()}
+/* Windows program: WebView2's own pickers refuse folders they count as system ones («…містить системні файли»: Desktop,
+   Downloads, the user folder…), so there the Windows dialogs are used instead, through main.rs: save_dialog, pick_folder,
+   free_path; the page may write only to the files these return. saveDir is then {name, path} instead of a handle */
+const tau=()=>window.__TAURI__?.core?.invoke?window.__TAURI__.core:null;/* TAURI is declared further down; these run earlier */
+const canDir=()=>!!tau()||canPick()&&typeof showDirectoryPicker==='function';
+const tauriDir=p=>p?{name:p.split(/[\\/]/).filter(Boolean).pop()||p,path:p}:null;
+async function loadSaveDir(){if(tau()){try{saveDir=tauriDir(await tau().invoke('save_folder'))}catch{saveDir=null}refreshWhere();return}if(!canDir())return;try{saveDir=(await idb('readonly',s=>s.get('saveDir')))||null}catch{saveDir=null}}
+async function pickSaveDir(){if(tau()){try{const d=tauriDir(await tau().invoke('pick_folder'));if(d){saveDir=d;toast('Папка за замовчуванням: '+d.name)}}catch(err){toast('Не вдалося вибрати папку: '+(err?.message||err),6000)}refreshWhere();return}if(!canDir())return;try{const d=await showDirectoryPicker({id:'pdfed-save',mode:'readwrite',startIn:saveDir||'documents'});saveDir=d;try{await idb('readwrite',s=>s.put(d,'saveDir'))}catch(e2){console.warn('folder not remembered',e2)}toast('Папка за замовчуванням: '+d.name)}catch(err){if(err?.name!=='AbortError')toast('Не вдалося вибрати папку: '+(err.message||err),6000)}refreshWhere()}
+async function forgetSaveDir(){if(tau())tau().invoke('forget_folder').catch(err=>console.warn(err));saveDir=null;prefs.saveDirect=false;savePrefs();try{await idb('readwrite',s=>s.delete('saveDir'))}catch{}toast('Папку за замовчуванням забуто');refreshWhere()}
 const LINK_FULL=()=>`<a href="${HOME_URL}" target="_blank" rel="noopener">повну версію</a>`;
 function whereHtml(){
   if(canDir()){
@@ -1427,6 +1432,9 @@ document.addEventListener('change',e=>{if(e.target.name==='sdm'){prefs.saveDirec
 /* a free name in the folder: "name.pdf", then "name (2).pdf", ... */
 async function freeHandle(dir,base,ext){for(let i=1;i<1000;i++){const n=base+(i>1?` (${i})`:'')+'.'+ext;try{await dir.getFileHandle(n);continue}catch(err){if(err?.name==='NotFoundError')return dir.getFileHandle(n,{create:true});throw err}}throw new Error('Забагато файлів з такою назвою')}
 async function targetHandle(base,ext){
+  if(tau()){let p;try{p=saveDir&&prefs.saveDirect?await tau().invoke('free_path',{base,ext}):await tau().invoke('save_dialog',{name:base+'.'+ext,ext,desc:T(FMT_DESC[ext]||ext)})}
+    catch(err){toast('Не вдалося зберегти: '+(err?.message||err),6000);throw new DOMException('','AbortError')}
+    if(!p)throw new DOMException('','AbortError');return pathHandle(p)}
   if(!canPick())return null;
   if(saveDir&&prefs.saveDirect){try{let p=await saveDir.queryPermission({mode:'readwrite'});if(p!=='granted')p=await saveDir.requestPermission({mode:'readwrite'});if(p==='granted')return await freeHandle(saveDir,base,ext)}catch(err){console.warn(err)}}
   return showSaveFilePicker({suggestedName:base+'.'+ext,id:'pdfed-save',...(saveDir?{startIn:saveDir}:{}),types:[{description:FMT_DESC[ext],accept:{[FMT_MIME[ext]]:['.'+ext]}}]})}
