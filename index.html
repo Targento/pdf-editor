@@ -141,7 +141,9 @@ input[type=range]{width:100%;margin:0;box-sizing:border-box;accent-color:var(--a
 .mview canvas{max-width:100%;touch-action:none;image-rendering:auto;cursor:crosshair;box-shadow:0 0 0 1px var(--line)}
 .mview[data-v=ch] canvas{background:conic-gradient(#cfd4d9 25%,#fff 0 50%,#cfd4d9 0 75%,#fff 0) 0 0/20px 20px}
 .mview[data-v=wh] canvas{background:#fff}.mview[data-v=bk] canvas{background:#111}.mview[data-v=rd] canvas{background:#e8251a}
-.mside{padding:18px;overflow:auto;border-left:1px solid var(--line)}
+.mside{padding:18px;overflow:auto;border-left:1px solid var(--line);max-height:calc(100dvh - 24px)}
+/* the dialog's buttons («Застосувати», «Далі») stay in sight when the panel is taller than the window */
+.mside>.row:last-child{position:sticky;bottom:-18px;z-index:2;margin:14px -18px -18px;padding:12px 18px 18px;background:var(--panel);border-top:1px solid var(--line)}
 .mside h2{font:600 20px/1.2 "Inter Tight",Inter,sans-serif;margin:0 0 6px}
 .quick{display:grid;gap:8px;margin:12px 0}
 .sw{width:36px;height:36px;border-radius:8px;border:1px solid var(--line)}
@@ -392,7 +394,7 @@ body.reading #toast{bottom:84px}
  #props{border-left:0;border-top:1px solid var(--line);max-height:none}
  .mcard{grid-template-columns:minmax(0,1fr);overflow:auto}
  .cview{height:55dvh;padding:18px}
- .mside{border-left:0;border-top:1px solid var(--line)}
+ .mside{border-left:0;border-top:1px solid var(--line);max-height:none}
  #info{display:none}
 }
 .smenu{position:fixed;z-index:60;min-width:200px;max-width:min(320px,calc(100vw - 12px));background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:6px;display:flex;flex-direction:column}
@@ -669,6 +671,14 @@ html.i18n-wait body{visibility:hidden}
 </div>
 <div id="busy" hidden><div><span class="spin"></span><b id="busyT">Зачекайте…</b></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
+<!-- above Help: the update asks from there -->
+<div id="updm" class="modal" hidden>
+  <div class="ecard" role="dialog" aria-modal="true" aria-labelledby="updT" style="width:min(520px,100%)">
+    <h2 id="updT">Незбережені зміни</h2>
+    <p class="hint" id="updMsg">Після оновлення програма перезапуститься. Зберегти зміни в документі перед оновленням?</p>
+    <div class="row wrap"><button class="btn" data-up="cancel">Скасувати</button><button class="btn danger" data-up="nosave">Продовжити без збереження</button><button class="btn pri" data-up="save">Зберегти й продовжити</button></div>
+  </div>
+</div>
 <input type="file" id="fOpen" accept="application/pdf,.pdf,image/*" hidden>
 <input type="file" id="fAppend" accept="application/pdf,.pdf" multiple hidden><input type="file" id="fDict" accept=".dic,.aff,.oxt,.zip" multiple hidden>
 <input type="file" id="fImg" accept="image/*" multiple hidden>
@@ -1449,7 +1459,11 @@ const defBase=(f,n)=>docName+(f==='pdf'&&fileH?'':FMT_SUF[f])+(multiImg(f,n)?'-'
 /* the native "choose folder and name" dialog: Chrome/Edge on a normal page; not inside the Claude artifact frame */
 const canPick=()=>{try{return typeof showSaveFilePicker==='function'&&!window.claude?.use&&window.top===window}catch{return false}};
 const isDirty=()=>state.pages.length>0&&editN!==savedN;
-function updTitle(){const t=$('#docTitle');if(!t)return;const n=state.pages.length?docName+(fileH?'.pdf':''):'';t.textContent=n?(isDirty()?'● ':'')+n:'';t.title=n?T(isDirty()?'Є незбережені зміни —':'Збережено —')+' '+n:''}/* the name is the user's: #docTitle is data-noi18n */
+let afterSave=null;/* what to do once the document is saved (the update, see installUpdate); dropped if saving is cancelled */
+let lastDirty=false;
+function updTitle(){const dirty=isDirty();if(afterSave&&!dirty){const f=afterSave;afterSave=null;setTimeout(f)}
+  /* Windows program: main.rs asks before closing only while there are unsaved changes */
+  if(dirty!==lastDirty&&tau()){lastDirty=dirty;tau().invoke('set_dirty',{dirty}).catch(()=>{})}const t=$('#docTitle');if(!t)return;const n=state.pages.length?docName+(fileH?'.pdf':''):'';t.textContent=n?(isDirty()?'● ':'')+n:'';t.title=n?T(isDirty()?'Є незбережені зміни —':'Збережено —')+' '+n:''}/* the name is the user's: #docTitle is data-noi18n */
 addEventListener('beforeunload',e=>{if(isDirty()){e.preventDefault();e.returnValue=''}});
 async function openFile(){
   if(canPick()&&typeof showOpenFilePicker==='function'){
@@ -1466,7 +1480,7 @@ async function writeCurrent(){
   try{const bytes=await buildPdf(state.pages);await saveBlobRaw(new Blob([bytes],{type:'application/pdf'}),fileH.name,fileH);savedN=editN;updTitle()}
   catch(err){console.error(err);busy(false);toast(err?.name==='NotAllowedError'?'Браузер не дозволив запис у файл. Збережіть через «Зберегти як…».':'Не вдалося зберегти: '+(err.message||err),6000)}
   finally{busy(false)}}
-$('#svm').addEventListener('click',async e=>{const a=e.target.closest('[data-sv]')?.dataset.sv;if(!a)return;$('#svm').hidden=true;
+$('#svm').addEventListener('click',async e=>{const a=e.target.closest('[data-sv]')?.dataset.sv;if(!a)return;$('#svm').hidden=true;if(a==='cancel')afterSave=null;
   if(a==='over'){overOk=true;await writeCurrent()}else if(a==='as')openExport('pdf')});
 function openNew(){endEdit();$('#newWarn').hidden=!isDirty();$('#newWarn').textContent='У поточному документі є незбережені зміни. Новий документ замінить його — спершу збережіть, якщо зміни потрібні. (Ctrl+Z поверне попередній документ.)';
   const nn=$('#nName');if(!nn.value.trim()||['Новий документ','New document','Новый документ'].includes(nn.value))nn.value=T('Новий документ');$('#newm').hidden=false;$('#nPages').focus()}
@@ -1492,12 +1506,12 @@ function exUpd(){
 }
 $('#exm').addEventListener('change',exUpd);$('#exRange').addEventListener('input',exUpd);
 $('#exm').addEventListener('click',async e=>{
-  const a=e.target.closest('[data-e]')?.dataset.e;if(!a)return;if(a==='cancel'){$('#exm').hidden=true;return}
+  const a=e.target.closest('[data-e]')?.dataset.e;if(!a)return;if(a==='cancel'){$('#exm').hidden=true;afterSave=null;return}
   const f=$('#exm input[name=fmt]:checked').value,pg=$('#exm input[name=pgs]:checked').value;let list;
   if(pg==='all')list=state.pages;else if(pg==='cur')list=[pageById(curPage())];
   else{const r=parseRange($('#exRange').value,state.pages.length);if(!r||!r.length){toast('Вкажіть сторінки, наприклад: 1-3, 5');return}list=r.map(i=>state.pages[i])}
   const base=$('#exName').value.trim().replace(/[\\/:*?"<>|]+/g,'-').replace(/\.(pdf|docx|png|jpe?g|txt|zip)$/i,'')||defBase(f,list.length),ext=outExt(f,list.length);let handle=null;
-  try{handle=await targetHandle(base,ext)}catch(err){if(err?.name==='AbortError')return;handle=null}
+  try{handle=await targetHandle(base,ext)}catch(err){if(err?.name==='AbortError'){afterSave=null;return}handle=null}
   $('#exm').hidden=true;const ok=await exportAs(f,list,+$('#exDpi').value,{base,handle});
   if(ok&&f==='pdf'&&list.length===state.pages.length){savedN=editN;if(handle){fileH=handle;overOk=true;docName=handle.name.replace(/\.pdf$/i,'')}updTitle()}
 });
@@ -2070,13 +2084,14 @@ function toggleEye(){const on=!eyeOn();if(prefs.eye==='auto')prefs.eyeOv={v:on,u
 $('#bEye').onclick=toggleEye;applyEye();setInterval(applyEye,60000);
 
 /* ---------- help: about, user guide, buttons, keys, settings, version & updates ---------- */
-const APP_VERSION='1.6.1',APP_DATE='2026-12-13';
+const APP_VERSION='1.6.2',APP_DATE='2026-12-13';
 const REPO='Targento/pdf-editor',HOME_URL='https://targento.github.io/pdf-editor/';
 /* jsDelivr is the only update source the page's security policy allows; it mirrors the GitHub repository */
 const UPDATE_URL=`https://cdn.jsdelivr.net/gh/${REPO}@main/version.json`;
 /* the Windows program (Tauri) updates itself: latest.json of the newest GitHub Release, installer checked by its signature */
 const TAURI=window.__TAURI__?.core?.invoke?window.__TAURI__.core:null;
 const CHANGES=[
+  ['1.6.2','2026-12-13',['Вставка підпису з фото: у невисокому вікні (зокрема в програмі для Windows) кнопок «Застосувати» й «Далі» не було видно, і вставити підпис не вдавалося. Тепер вони завжди внизу панелі, а решта панелі прокручується.','Програма для Windows: оновитися можна й з незбереженими змінами. «Оновити й перезапустити» відкриває вікно: «Зберегти й продовжити», «Продовжити без збереження» або «Скасувати».','Програма для Windows: якщо закрити її з незбереженими змінами, вона спитає: «Зберегти», «Вийти без збереження» або «Скасувати».']],
   ['1.6.1','2026-12-13',['Програма для Windows: «Зберегти як» і вибір папки за замовчуванням тепер відкривають звичайні вікна Windows. Раніше вбудоване вікно не пускало в деякі папки (наприклад, Робочий стіл чи Завантаження) з повідомленням «Не вдалося відкрити цю папку… містить системні файли».']],
   ['1.6.0','2026-12-12',['Бокова панель «Закладки» (значок закладки вгорі або K): зміст документа деревом, як в Adobe Reader. Клацання — перехід до розділу, стрілка — згорнути чи розгорнути. Можна додати закладку на поточну сторінку, перейменувати, видалити (Ctrl+Z повертає). Закладки зберігаються в PDF.','Колонтитули (вкладка «Редагувати» → «Колонтитули»): текст угорі й унизу кожної сторінки — ліворуч, по центру, праворуч; номер сторінки, кількість сторінок, дата, назва файлу; шрифт, розмір, колір, відступи, перший номер, без титульної сторінки. Номери перераховуються самі, коли сторінки видаляють чи переставляють.','Водяний знак (вкладка «Редагувати» → «Водяний знак»): напівпрозорий напис на кожній сторінці («КОПІЯ», «ЗРАЗОК»), шрифт, розмір, колір, прозорість, по діагоналі чи горизонтально. «Знайти й прибрати» знаходить у PDF водяні знаки — і позначені Acrobat чи Word, і звичайні написи на кшталт «ЗРАЗОК» під кутом чи напівпрозорі — і показує, якою стане сторінка; після цього документ редагується, підписується й зберігається як звичайний.','На телефоні панель закладок закривається дотиком поза нею.']],
   ['1.5.1','2026-12-12',['Програма для Windows: подвійне клацання по PDF у провіднику тепер відкриває цей файл (раніше програма запускалася порожньою). Якщо програма вже відкрита, файл відкривається в тому самому вікні; «Зберегти» (Ctrl+S) записує зміни в той самий файл.']],
@@ -2196,15 +2211,27 @@ function helpHtml(t){
     return `<div class="vbox"><span class="big">${APP_VERSION}</span><span>від ${APP_DATE.split('-').reverse().join('.')}</span><button class="btn pri" data-h="check">Перевірити оновлення</button></div>
     <div id="uState" class="ustate ${nv?'new':upd.last&&!upd.err?'ok':''}" aria-live="polite">${nv?updNewHtml(nv):upd.err&&upd.last?'Не вдалося перевірити: '+esc(upd.err):upd.last?'У вас остання версія.':'Натисніть «Перевірити оновлення».'}<br><small class="hint">${st}</small></div>
     <label class="chk"><input type="checkbox" id="updAuto" ${prefs.updAuto!==false?'checked':''}> Перевіряти оновлення автоматично раз на добу</label>
-    <p class="hint">Перевірка лише читає номер останньої версії з репозиторію проєкту. Жодних даних про вас чи ваші документи не передається.</p>${TAURI?'<p class="hint">PDF-файли можна відкривати подвійним клацанням у провіднику: клацніть правою кнопкою по PDF → «Відкрити за допомогою» → «Редактор PDF» і позначте «Завжди». «Зберегти» (Ctrl+S) запише зміни в той самий файл.</p>':''}${TAURI?'<p class="hint">Програма для Windows оновлюється сама до останньої версії: кнопка «Оновити й перезапустити» завантажує її, перевіряє підпис і перезапускає програму. Незбережені документи спершу треба зберегти.</p>':''}
+    <p class="hint">Перевірка лише читає номер останньої версії з репозиторію проєкту. Жодних даних про вас чи ваші документи не передається.</p>${TAURI?'<p class="hint">PDF-файли можна відкривати подвійним клацанням у провіднику: клацніть правою кнопкою по PDF → «Відкрити за допомогою» → «Редактор PDF» і позначте «Завжди». «Зберегти» (Ctrl+S) запише зміни в той самий файл.</p>':''}${TAURI?'<p class="hint">Програма для Windows оновлюється сама до останньої версії: кнопка «Оновити й перезапустити» завантажує її, перевіряє підпис і перезапускає програму. Якщо в документі є незбережені зміни, програма попередить і запропонує або зберегти, або оновитися без збереження.</p>':''}
     <h3>Історія змін</h3>${CHANGES.map(([v,d,l])=>`<p><b>${v}</b> <span class="hint">${d.split('-').reverse().join('.')}</span></p><ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('')}`}
   return ''}
 function updNewHtml(nv){return `<b>Доступна нова версія ${esc(nv.version)}</b>${nv.date?' від '+esc(nv.date.split('-').reverse().join('.')):''}.${Array.isArray(nv.notes)&&nv.notes.length?`<ul>${nv.notes.slice(0,8).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${TAURI?'<button class="btn pri" data-h="install">Оновити й перезапустити</button>':`<a class="btn pri" href="${esc(nv.url||HOME_URL)}" target="_blank" rel="noopener">Відкрити нову версію</a>`}`}
 async function installUpdate(b){
-  if(isDirty()){toast('Спершу збережіть документ: після оновлення програма перезапуститься.',5000);return}
-  b.disabled=true;b.textContent='Завантажую оновлення…';
+  /* unsaved changes: ask — save and go on, go on without saving, or cancel */
+  if(isDirty()){askUnsaved('update',()=>doInstall(b));return}
+  doInstall(b)}
+async function doInstall(b){b=b?.isConnected?b:$('#helpm [data-h=install]');if(b){b.disabled=true;b.textContent='Завантажую оновлення…'}
+  else toast('Завантажую оновлення…',60000);
   try{await TAURI.invoke('update_install')}/* on success the program restarts and never gets here */
-  catch(err){b.disabled=false;b.textContent='Оновити й перезапустити';toast('Не вдалося оновити: '+(err?.message||err),6000)}}
+  catch(err){if(b){b.disabled=false;b.textContent='Оновити й перезапустити'}toast('Не вдалося оновити: '+(err?.message||err),6000)}}
+/* unsaved changes before the update or before closing the Windows program: save and go on, go on without saving, cancel */
+let ask=null;
+function askUnsaved(kind,go){const q=kind==='quit';ask={go,q};
+  $('#updMsg').textContent=T(q?'Зберегти зміни в документі перед виходом?':'Після оновлення програма перезапуститься. Зберегти зміни в документі перед оновленням?');
+  $('#updm [data-up=save]').textContent=T(q?'Зберегти':'Зберегти й продовжити');$('#updm [data-up=nosave]').textContent=T(q?'Вийти без збереження':'Продовжити без збереження');
+  $('#updm').hidden=false;$('#updm [data-up=save]').focus()}
+$('#updm').addEventListener('click',e=>{const a=e.target.closest('[data-up]')?.dataset.up;if(!a&&e.target.id!=='updm')return;$('#updm').hidden=true;const k=ask;ask=null;if(!k)return;
+  if(a==='nosave')k.go();
+  else if(a==='save'){afterSave=k.go;toast(k.q?'Після збереження програма закриється':'Після збереження програма оновиться',4000);if(!$('#helpm').hidden)closeHelp();save()}});
 function renderHelp(){requestAnimationFrame(()=>$(`#helpm [data-ht="${helpTab}"]`)?.scrollIntoView({block:'nearest',inline:'nearest'}));$$('#helpm [data-ht]').forEach(b=>{b.setAttribute('aria-selected',b.dataset.ht===helpTab);b.tabIndex=b.dataset.ht===helpTab?0:-1});$('#hVer').textContent='версія '+APP_VERSION;$('#helpBody').innerHTML=helpHtml(helpTab);$('#helpBody').scrollTop=0}
 function openHelp(tab){endEdit();if(tab)helpTab=tab;$('#helpm').hidden=false;renderHelp();$(`#helpm [data-ht="${helpTab}"]`).focus()}
 function closeHelp(){$('#helpm').hidden=true;$('#bHelp').focus()}
@@ -2238,7 +2265,10 @@ async function openArgs(){let ps=[];try{ps=await TAURI.invoke('open_args')}catch
   for(const p of ps){try{const buf=await TAURI.invoke('read_file',{path:p}),had=isDirty();endEdit();pendingH=pathHandle(p);await loadPdf(new File([buf],p.split(/[\\/]/).pop(),{type:'application/pdf'}),false);
       if(had)toast('Попередній документ мав незбережені зміни: Ctrl+Z поверне його.',6000)}
     catch(err){toast('Не вдалося відкрити файл: '+(err?.message||err),6000)}}}
-if(TAURI){window.__TAURI__.event?.listen?.('open-files',()=>openArgs());openArgs()}
+if(TAURI){window.__TAURI__.event?.listen?.('open-files',()=>openArgs());openArgs()
+  /* closing the window with unsaved changes: main.rs keeps it open and asks the page */
+  const quit=()=>TAURI.invoke('quit_app').catch(err=>toast('Не вдалося закрити програму: '+(err?.message||err),6000));
+  window.__TAURI__.event?.listen?.('close-requested',()=>{endEdit();if(!isDirty()){quit();return}if(!$('#updm').hidden)return;askUnsaved('quit',quit)})}
 
 /* ---------- header & footer ----------
    state.hf = {h:[left,centre,right], f:[…], font, size, color, mt, mb, mx (mm), start, skip, date}.
@@ -2562,9 +2592,9 @@ addEventListener('keydown',e=>{
   if(!$('#helpm').hidden){if(e.key==='Escape'||e.key==='F1'){e.preventDefault();closeHelp()}return}
   if(e.key==='F1'){e.preventDefault();if(!anyModal()){if(reading)exitReading();openHelp()}return}
   if(e.key==='F7'){e.preventDefault();if(!anyModal())toggleSpell();return}
-  for(const id of ['#setm','#lockm','#pwm','#newm','#svm','#hfm','#wmm','#wmx'])if(!$(id).hidden){if(e.key==='Escape'){if(id==='#pwm')pwDone(null);else $(id).hidden=true}return}
+  for(const id of ['#setm','#lockm','#pwm','#newm','#svm','#hfm','#wmm','#wmx','#updm'])if(!$(id).hidden){if(e.key==='Escape'){if(id==='#svm')afterSave=null;if(id==='#pwm')pwDone(null);else $(id).hidden=true}return}
   if(!$('#prm').hidden){if(e.key==='Escape')$('#prm').hidden=true;return}
-  if(!$('#exm').hidden){if(e.key==='Escape')$('#exm').hidden=true;return}
+  if(!$('#exm').hidden){if(e.key==='Escape'){$('#exm').hidden=true;afterSave=null}return}
   if(!$('#crm').hidden){if(e.key==='Escape')closeCrop();else if(e.key==='Enter'&&C){e.preventDefault();applyCrop()}return}
   if(!$('#bgm').hidden){if(e.key==='Escape')closeBg();else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&B){e.preventDefault();const u=B.undo.pop();if(u){B.alpha.set(u);paintBg()}}return}
   const a=document.activeElement,typing=a&&(a.isContentEditable||/INPUT|TEXTAREA|SELECT/.test(a.tagName));

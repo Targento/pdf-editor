@@ -11,6 +11,8 @@
 // Збереження: вікна Windows «Зберегти як» і «Вибрати папку» (плагін dialog). Вбудовані вікна WebView2
 // не пускають у папки, які вважають системними (Робочий стіл, Завантаження), тому їх не використовуємо.
 // Записувати сторінка може лише у файли, які відкрила система або вибрав користувач у цих вікнах.
+// Закриття: поки в документі є незбережені зміни (set_dirty), вікно не закривається одразу, а питає сторінку
+// (подія close-requested): «Зберегти», «Вийти без збереження», «Скасувати»; вийти — команда quit_app.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use serde::Serialize;
@@ -35,6 +37,19 @@ struct Opened {
     allowed: HashSet<String>,
     folder: Option<PathBuf>,
     last_dir: Option<PathBuf>,
+    dirty: bool,
+}
+
+/// Сторінка повідомляє, чи є в документі незбережені зміни.
+#[tauri::command]
+fn set_dirty(dirty: bool, state: tauri::State<'_, Mutex<Opened>>) {
+    state.lock().unwrap().dirty = dirty;
+}
+
+/// Закрити програму (після вибору у вікні «Зберегти / Вийти без збереження / Скасувати»).
+#[tauri::command]
+fn quit_app(app: tauri::AppHandle) {
+    app.exit(0);
 }
 
 /// Де зберігається вибрана папка між запусками.
@@ -246,6 +261,15 @@ fn main() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(Mutex::new(Opened::default()))
+        .on_window_event(|window, event| {
+            if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+                let dirty = window.app_handle().state::<Mutex<Opened>>().lock().unwrap().dirty;
+                if dirty {
+                    api.prevent_close();
+                    let _ = window.emit("close-requested", ());
+                }
+            }
+        })
         .setup(move |app| {
             remember(app.handle(), first);
             if let Some(f) = folder_file(app.handle()) {
@@ -268,7 +292,9 @@ fn main() {
             pick_folder,
             save_folder,
             forget_folder,
-            free_path
+            free_path,
+            set_dirty,
+            quit_app
         ])
         .run(tauri::generate_context!())
         .expect("не вдалося запустити «Редактор PDF»");
