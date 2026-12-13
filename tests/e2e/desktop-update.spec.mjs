@@ -27,7 +27,7 @@ test('Windows program: newer version → «Оновити й перезапус�
   await expect.poll(() => app.evaluate(() => window.__updCalls)).toContain('update_install');
 });
 
-test('Windows program: unsaved changes are not lost by an update', async ({ app }) => {
+test('Windows program: with unsaved changes the update warns first, then goes on without saving', async ({ app }) => {
   await app.reload();
   await openPdf(app, await makePdf(1));
   await app.keyboard.press('t');
@@ -43,8 +43,12 @@ test('Windows program: unsaved changes are not lost by an update', async ({ app 
   await app.evaluate(() => { const t = document.getElementById('toast'); window.__toasts = [];
     new MutationObserver(() => window.__toasts.push(t.textContent)).observe(t, { childList: true, characterData: true, subtree: true }); });
   await app.locator('#helpm [data-h=install]').click();
-  await expect.poll(() => app.evaluate(() => window.__toasts.join('\n'))).toContain('Спершу збережіть документ');
+  await expect.poll(() => app.evaluate(() => window.__toasts.join('\n'))).toContain('незбережені зміни');
   expect(await app.evaluate(() => window.__updCalls)).not.toContain('update_install');
+  const btn = app.locator('#helpm [data-h=install]');
+  await expect(btn).toHaveText('Оновити без збереження');
+  await btn.click();
+  await expect.poll(() => app.evaluate(() => window.__updCalls)).toContain('update_install');
 });
 
 test('web version keeps the link to the new version', async ({ page }) => {
