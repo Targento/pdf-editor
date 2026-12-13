@@ -1,6 +1,6 @@
 [package]
 name = "pdf-editor"
-version = "1.6.0"
+version = "1.6.1"
 description = "Редактор PDF: підпис документів зі скану, текст, розпізнавання, малювання, експорт"
 authors = ["Targento"]
 repository = "https://github.com/Targento/pdf-editor"
@@ -15,6 +15,7 @@ tauri = { version = "2", features = [] }
 tauri-plugin-opener = "2"
 tauri-plugin-updater = "2"
 tauri-plugin-single-instance = "2"
+tauri-plugin-dialog = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1" # needed by tauri::generate_handler!
 

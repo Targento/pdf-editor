@@ -1406,10 +1406,15 @@ const save=()=>quickSave();
 let saveDir=null;
 const idb=(mode,fn)=>new Promise((res,rej)=>{const r=indexedDB.open('pdfed',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onerror=()=>rej(r.error);
   r.onsuccess=()=>{try{const tx=r.result.transaction('kv',mode),q=fn(tx.objectStore('kv'));tx.oncomplete=()=>{res(q?.result);r.result.close()};tx.onerror=()=>{rej(tx.error);r.result.close()}}catch(err){r.result.close();rej(err)}}});
-const canDir=()=>canPick()&&typeof showDirectoryPicker==='function';
-async function loadSaveDir(){if(!canDir())return;try{saveDir=(await idb('readonly',s=>s.get('saveDir')))||null}catch{saveDir=null}}
-async function pickSaveDir(){if(!canDir())return;try{const d=await showDirectoryPicker({id:'pdfed-save',mode:'readwrite',startIn:saveDir||'documents'});saveDir=d;try{await idb('readwrite',s=>s.put(d,'saveDir'))}catch(e2){console.warn('folder not remembered',e2)}toast('Папка за замовчуванням: '+d.name)}catch(err){if(err?.name!=='AbortError')toast('Не вдалося вибрати папку: '+(err.message||err),6000)}refreshWhere()}
-async function forgetSaveDir(){saveDir=null;prefs.saveDirect=false;savePrefs();try{await idb('readwrite',s=>s.delete('saveDir'))}catch{}toast('Папку за замовчуванням забуто');refreshWhere()}
+/* Windows program: WebView2's own pickers refuse folders they count as system ones («…містить системні файли»: Desktop,
+   Downloads, the user folder…), so there the Windows dialogs are used instead, through main.rs: save_dialog, pick_folder,
+   free_path; the page may write only to the files these return. saveDir is then {name, path} instead of a handle */
+const tau=()=>window.__TAURI__?.core?.invoke?window.__TAURI__.core:null;/* TAURI is declared further down; these run earlier */
+const canDir=()=>!!tau()||canPick()&&typeof showDirectoryPicker==='function';
+const tauriDir=p=>p?{name:p.split(/[\\/]/).filter(Boolean).pop()||p,path:p}:null;
+async function loadSaveDir(){if(tau()){try{saveDir=tauriDir(await tau().invoke('save_folder'))}catch{saveDir=null}refreshWhere();return}if(!canDir())return;try{saveDir=(await idb('readonly',s=>s.get('saveDir')))||null}catch{saveDir=null}}
+async function pickSaveDir(){if(tau()){try{const d=tauriDir(await tau().invoke('pick_folder'));if(d){saveDir=d;toast('Папка за замовчуванням: '+d.name)}}catch(err){toast('Не вдалося вибрати папку: '+(err?.message||err),6000)}refreshWhere();return}if(!canDir())return;try{const d=await showDirectoryPicker({id:'pdfed-save',mode:'readwrite',startIn:saveDir||'documents'});saveDir=d;try{await idb('readwrite',s=>s.put(d,'saveDir'))}catch(e2){console.warn('folder not remembered',e2)}toast('Папка за замовчуванням: '+d.name)}catch(err){if(err?.name!=='AbortError')toast('Не вдалося вибрати папку: '+(err.message||err),6000)}refreshWhere()}
+async function forgetSaveDir(){if(tau())tau().invoke('forget_folder').catch(err=>console.warn(err));saveDir=null;prefs.saveDirect=false;savePrefs();try{await idb('readwrite',s=>s.delete('saveDir'))}catch{}toast('Папку за замовчуванням забуто');refreshWhere()}
 const LINK_FULL=()=>`<a href="${HOME_URL}" target="_blank" rel="noopener">повну версію</a>`;
 function whereHtml(){
   if(canDir()){
@@ -1427,6 +1432,9 @@ document.addEventListener('change',e=>{if(e.target.name==='sdm'){prefs.saveDirec
 /* a free name in the folder: "name.pdf", then "name (2).pdf", ... */
 async function freeHandle(dir,base,ext){for(let i=1;i<1000;i++){const n=base+(i>1?` (${i})`:'')+'.'+ext;try{await dir.getFileHandle(n);continue}catch(err){if(err?.name==='NotFoundError')return dir.getFileHandle(n,{create:true});throw err}}throw new Error('Забагато файлів з такою назвою')}
 async function targetHandle(base,ext){
+  if(tau()){let p;try{p=saveDir&&prefs.saveDirect?await tau().invoke('free_path',{base,ext}):await tau().invoke('save_dialog',{name:base+'.'+ext,ext,desc:T(FMT_DESC[ext]||ext)})}
+    catch(err){toast('Не вдалося зберегти: '+(err?.message||err),6000);throw new DOMException('','AbortError')}
+    if(!p)throw new DOMException('','AbortError');return pathHandle(p)}
   if(!canPick())return null;
   if(saveDir&&prefs.saveDirect){try{let p=await saveDir.queryPermission({mode:'readwrite'});if(p!=='granted')p=await saveDir.requestPermission({mode:'readwrite'});if(p==='granted')return await freeHandle(saveDir,base,ext)}catch(err){console.warn(err)}}
   return showSaveFilePicker({suggestedName:base+'.'+ext,id:'pdfed-save',...(saveDir?{startIn:saveDir}:{}),types:[{description:FMT_DESC[ext],accept:{[FMT_MIME[ext]]:['.'+ext]}}]})}
@@ -2062,13 +2070,14 @@ function toggleEye(){const on=!eyeOn();if(prefs.eye==='auto')prefs.eyeOv={v:on,u
 $('#bEye').onclick=toggleEye;applyEye();setInterval(applyEye,60000);
 
 /* ---------- help: about, user guide, buttons, keys, settings, version & updates ---------- */
-const APP_VERSION='1.6.0',APP_DATE='2026-12-12';
+const APP_VERSION='1.6.1',APP_DATE='2026-12-13';
 const REPO='Targento/pdf-editor',HOME_URL='https://targento.github.io/pdf-editor/';
 /* jsDelivr is the only update source the page's security policy allows; it mirrors the GitHub repository */
 const UPDATE_URL=`https://cdn.jsdelivr.net/gh/${REPO}@main/version.json`;
 /* the Windows program (Tauri) updates itself: latest.json of the newest GitHub Release, installer checked by its signature */
 const TAURI=window.__TAURI__?.core?.invoke?window.__TAURI__.core:null;
 const CHANGES=[
+  ['1.6.1','2026-12-13',['Програма для Windows: «Зберегти як» і вибір папки за замовчуванням тепер відкривають звичайні вікна Windows. Раніше вбудоване вікно не пускало в деякі папки (наприклад, Робочий стіл чи Завантаження) з повідомленням «Не вдалося відкрити цю папку… містить системні файли».']],
   ['1.6.0','2026-12-12',['Бокова панель «Закладки» (значок закладки вгорі або K): зміст документа деревом, як в Adobe Reader. Клацання — перехід до розділу, стрілка — згорнути чи розгорнути. Можна додати закладку на поточну сторінку, перейменувати, видалити (Ctrl+Z повертає). Закладки зберігаються в PDF.','Колонтитули (вкладка «Редагувати» → «Колонтитули»): текст угорі й унизу кожної сторінки — ліворуч, по центру, праворуч; номер сторінки, кількість сторінок, дата, назва файлу; шрифт, розмір, колір, відступи, перший номер, без титульної сторінки. Номери перераховуються самі, коли сторінки видаляють чи переставляють.','Водяний знак (вкладка «Редагувати» → «Водяний знак»): напівпрозорий напис на кожній сторінці («КОПІЯ», «ЗРАЗОК»), шрифт, розмір, колір, прозорість, по діагоналі чи горизонтально. «Знайти й прибрати» знаходить у PDF водяні знаки — і позначені Acrobat чи Word, і звичайні написи на кшталт «ЗРАЗОК» під кутом чи напівпрозорі — і показує, якою стане сторінка; після цього документ редагується, підписується й зберігається як звичайний.','На телефоні панель закладок закривається дотиком поза нею.']],
   ['1.5.1','2026-12-12',['Програма для Windows: подвійне клацання по PDF у провіднику тепер відкриває цей файл (раніше програма запускалася порожньою). Якщо програма вже відкрита, файл відкривається в тому самому вікні; «Зберегти» (Ctrl+S) записує зміни в той самий файл.']],
   ['1.5.0','2026-12-12',['Програма для Windows: інсталятор `.exe` (без прав адміністратора) і `.msi`; працює без інтернету — бібліотеки, розпізнавання тексту й шрифти всередині.','Іконка програми (червона «PDF» з олівцем); вона ж — значок вкладки браузера.','Перевірка орфографії (F7): помилки в доданому тексті підкреслюються, правим клацанням — варіанти виправлення, «Мій словник», «Пропустити». Типово українська, англійська й російська; ще 19 мов зі списку і свої словники Hunspell (`.dic` + `.aff`, `.oxt`). У програмі для Windows три типові словники вже всередині.','Мова інтерфейсу: українська, англійська або російська (Налаштування → «Мова й правопис»); перемикається без перезавантаження.','Шрифти: Times New Roman, Arial, Calibri, Cambria, Courier New, Georgia, Verdana, Tahoma, Segoe UI, Trebuchet MS, Palatino Linotype (якщо шрифту на пристрої немає — його заміняє вільний шрифт тієї самої ширини) і 17 нових вбудованих шрифтів з кирилицею: Carlito, Cousine, PT Sans, Noto Sans/Serif, Ubuntu, Fira Sans, Lora, EB Garamond, Rubik, Raleway, IBM Plex Sans/Serif, Source Serif 4, Oswald, Pacifico, Bad Script. Новий текст — Times New Roman.','Допомога → «Версії програми» і `docs/FEATURES.md`: що вміє веб-версія, програма для Windows і артефакт Claude (основне й додаткове).','Програма для Windows оновлюється сама до останньої версії: під час запуску й раз на добу перевіряє GitHub Releases, кнопка «Оновити й перезапустити» завантажує інсталятор, перевіряє його підпис і перезапускає програму. Якщо є незбережені зміни, спершу просить зберегти.','Кнопка «Завантажити для Windows»: на стартовому екрані (на комп’ютері з Windows) і в Допомозі → «Версії програми»; одразу завантажує інсталятор останньої версії.','Налаштування: вкладка «Вигляд» тепер «Інтерфейс».']],
