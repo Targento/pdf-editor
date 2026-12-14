@@ -11,6 +11,8 @@
 // Збереження: вікна Windows «Зберегти як» і «Вибрати папку» (плагін dialog). Вбудовані вікна WebView2
 // не пускають у папки, які вважають системними (Робочий стіл, Завантаження), тому їх не використовуємо.
 // Записувати сторінка може лише у файли, які відкрила система або вибрав користувач у цих вікнах.
+// Нещодавні файли: програма сама веде список (recent.txt у теці налаштувань) — файли з провідника й вибрані у
+// «Зберегти як». Сторінка бачить шляхи (recent_files) і може відкрити лише файл із цього списку (open_recent).
 // Закриття: поки в документі є незбережені зміни (set_dirty), вікно не закривається одразу, а питає сторінку
 // (подія close-requested): «Зберегти», «Вийти без збереження», «Скасувати»; вийти — команда quit_app.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
@@ -38,6 +40,79 @@ struct Opened {
     folder: Option<PathBuf>,
     last_dir: Option<PathBuf>,
     dirty: bool,
+}
+
+/// Нещодавні файли: «час (мс)\tшлях» по рядку, новіші зверху, не більше RECENT_MAX.
+const RECENT_MAX: usize = 8;
+
+fn recent_path(app: &tauri::AppHandle) -> Option<PathBuf> {
+    app.path().app_config_dir().ok().map(|d| d.join("recent.txt"))
+}
+
+fn recent_load(app: &tauri::AppHandle) -> Vec<(String, u64)> {
+    let Some(f) = recent_path(app) else { return Vec::new() };
+    let Ok(text) = std::fs::read_to_string(f) else { return Vec::new() };
+    text.lines()
+        .filter_map(|l| {
+            let (t, p) = l.split_once('\t')?;
+            Some((p.to_string(), t.parse().ok()?))
+        })
+        .collect()
+}
+
+fn recent_store(app: &tauri::AppHandle, list: &[(String, u64)]) {
+    let Some(f) = recent_path(app) else { return };
+    if let Some(dir) = f.parent() {
+        let _ = std::fs::create_dir_all(dir);
+    }
+    let text: String = list.iter().map(|(p, t)| format!("{t}\t{p}\n")).collect();
+    let _ = std::fs::write(f, text);
+}
+
+fn recent_add(app: &tauri::AppHandle, path: &str) {
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_millis() as u64)
+        .unwrap_or(0);
+    let mut list = recent_load(app);
+    list.retain(|(p, _)| p != path);
+    list.insert(0, (path.to_string(), now));
+    list.truncate(RECENT_MAX);
+    recent_store(app, &list);
+}
+
+/// Нещодавні файли, які ще існують: [шлях, час у мс].
+#[tauri::command]
+fn recent_files(app: tauri::AppHandle) -> Vec<(String, u64)> {
+    recent_load(&app).into_iter().filter(|(p, _)| Path::new(p).is_file()).collect()
+}
+
+/// Відкрити файл зі списку нещодавніх: лише такий сторінка може прочитати без вибору у вікні.
+#[tauri::command]
+fn open_recent(app: tauri::AppHandle, path: String) -> Result<tauri::ipc::Response, String> {
+    if !recent_load(&app).iter().any(|(p, _)| *p == path) {
+        return Err("цього файлу немає в нещодавніх".into());
+    }
+    let bytes = std::fs::read(&path).map_err(|e| e.to_string())?;
+    app.state::<Mutex<Opened>>().lock().unwrap().allowed.insert(path.clone());
+    recent_add(&app, &path);
+    Ok(tauri::ipc::Response::new(bytes))
+}
+
+/// Прибрати один файл зі списку (його перемістили чи видалили).
+#[tauri::command]
+fn recent_forget(app: tauri::AppHandle, path: String) {
+    let mut list = recent_load(&app);
+    list.retain(|(p, _)| *p != path);
+    recent_store(&app, &list);
+}
+
+/// Очистити список нещодавніх.
+#[tauri::command]
+fn recent_clear(app: tauri::AppHandle) {
+    if let Some(f) = recent_path(&app) {
+        let _ = std::fs::remove_file(f);
+    }
 }
 
 /// Сторінка повідомляє, чи є в документі незбережені зміни.
@@ -86,6 +161,10 @@ async fn save_dialog(app: tauri::AppHandle, name: String, ext: String, desc: Str
     let mut o = st.lock().unwrap();
     o.last_dir = p.parent().map(Path::to_path_buf);
     o.allowed.insert(s.clone());
+    drop(o);
+    if ext.eq_ignore_ascii_case("pdf") {
+        recent_add(&app, &s);
+    }
     Ok(Some(s))
 }
 
@@ -196,6 +275,7 @@ fn remember(app: &tauri::AppHandle, files: Vec<String>) {
     let st = app.state::<Mutex<Opened>>();
     let mut o = st.lock().unwrap();
     for f in files {
+        recent_add(app, &f);
         o.allowed.insert(f.clone());
         o.pending.push(f);
     }
@@ -294,7 +374,11 @@ fn main() {
             forget_folder,
             free_path,
             set_dirty,
-            quit_app
+            quit_app,
+            recent_files,
+            open_recent,
+            recent_forget,
+            recent_clear
         ])
         .run(tauri::generate_context!())
         .expect("не вдалося запустити «Редактор PDF»");

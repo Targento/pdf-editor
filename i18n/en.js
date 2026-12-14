@@ -1093,5 +1093,13 @@ self.PDFED_I18N.en = {
 "чернетки вже немає": "the draft is gone",
 "Чернетку видалено": "Draft deleted",
 "Чернетку відновлено. Збережіть документ, коли закінчите.": "Draft restored. Save the document when you are done.",
-"Чернетка: поки є незбережені зміни, програма кожні кілька секунд зберігає роботу в цьому браузері. Якщо вкладку чи програму закрито випадково або стався збій, на стартовому екрані з’явиться «Відновити». Після збереження документа чернетка видаляється; вимкнути її можна в Налаштуваннях.": "Draft: while there are unsaved changes, the program keeps your work in this browser every few seconds. If the tab or the program is closed by accident or crashes, the start screen offers “Restore”. Once the document is saved, the draft is deleted; it can be turned off in Settings."
+"Чернетка: поки є незбережені зміни, програма кожні кілька секунд зберігає роботу в цьому браузері. Якщо вкладку чи програму закрито випадково або стався збій, на стартовому екрані з’явиться «Відновити». Після збереження документа чернетка видаляється; вимкнути її можна в Налаштуваннях.": "Draft: while there are unsaved changes, the program keeps your work in this browser every few seconds. If the tab or the program is closed by accident or crashes, the start screen offers “Restore”. Once the document is saved, the draft is deleted; it can be turned off in Settings.",
+"Не вдалося відкрити «{0}»: файл перемістили, перейменували або видалили. Його прибрано зі списку.": "Could not open “{0}”: the file was moved, renamed or deleted. It has been removed from the list.",
+"Нещодавні": "Recent",
+"Нещодавні файли": "Recent files",
+"Пам’ятаються лише назви файлів і доступ до них у цьому браузері чи програмі, не вміст. Вимкнення очищає список.": "Only file names and access to them are remembered in this browser or program, not the contents. Turning it off clears the list.",
+"Показувати нещодавні файли на стартовому екрані": "Show recent files on the start screen",
+"Список нещодавніх очищено": "Recent files list cleared",
+"У відкритому документі є незбережені зміни. Відкрити інший файл?": "The open document has unsaved changes. Open another file?",
+"Нещодавні файли: на стартовому екрані — останні відкриті й збережені PDF, відкриваються одним клацанням (у Chrome, Edge і програмі для Windows). Програма пам’ятає лише назви й доступ, не вміст; список очищається кнопкою «Очистити» або вимикається в Налаштуваннях.": "Recent files: the start screen lists the PDFs you last opened or saved; one click opens them (in Chrome, Edge and the Windows program). Only names and access are remembered, not the contents; clear the list with “Clear” or turn it off in Settings."
 };

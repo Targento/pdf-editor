@@ -123,6 +123,17 @@ svg.live{position:absolute;inset:0;width:100%;height:100%;overflow:visible;point
 #empty p{margin:0 0 20px;color:var(--mute);font-size:16px}
 #empty ol{margin:0 0 24px;padding-left:20px;display:grid;gap:6px;font-size:16px}
 #empty .tb{gap:10px}
+#eRecent{margin-top:18px}
+#eRecent[hidden]{display:none}
+#eRecent .erh{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+#eRecent .lnk{background:none;border:0;color:var(--muted,#6b7280);cursor:pointer;font:inherit;font-size:13px;padding:2px 4px}
+#eRecent .lnk:hover{color:inherit;text-decoration:underline}
+#eRecentL{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+#eRecentL button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:7px 8px;font:inherit;color:inherit;cursor:pointer}
+#eRecentL button:hover,#eRecentL button:focus-visible{background:var(--hover,rgba(127,127,127,.1))}
+#eRecentL svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;opacity:.7}
+#eRecentL .rn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#eRecentL .rt{font-size:12px;color:var(--muted,#6b7280);flex:none}
 #eDraft{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--hover,rgba(127,127,127,.08))}
 #eDraft[hidden]{display:none}
 #eDraft .tb{display:flex;gap:8px;margin:0}
@@ -474,6 +485,7 @@ html.i18n-wait body{visibility:hidden}
         <li>«Зберегти PDF». Підпис лишиться в бібліотеці для наступних документів.</li>
       </ol>
       <div class="tb"><button class="btn pri" id="eOpen">Відкрити PDF</button><button class="btn" id="eBlank">Створити документ</button></div>
+      <div id="eRecent" hidden><div class="erh"><b>Нещодавні</b><button class="lnk" id="eRecentClr">Очистити</button></div><ul id="eRecentL"></ul></div>
       <div id="eDraft" hidden><span id="eDraftT"></span><span class="tb"><button class="btn pri" id="eDraftGo">Відновити</button><button class="btn" id="eDraftDel">Видалити чернетку</button></span></div>
       <div id="eWin" hidden><span>Є програма для Windows: працює без інтернету й оновлюється сама.</span><a class="btn win" data-win-dl target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>Завантажити для Windows</a></div>
     </div></div>
@@ -812,7 +824,7 @@ async function loadPdf(file,append){
     for(let i=0;i<pdf.numPages;i++){const pg=await pdf.getPage(i+1),v=pg.view;pages.push({id:uid(),d,i,rot:0,base:pg.rotate||0,x0:v[0],y0:v[1],W:v[2]-v[0],H:v[3]-v[1]})}
     const marks=bindMarks(ol,pages);snap();
     if(append&&state.pages.length){state.pages.push(...pages);if(marks.length)state.marks=[...marksOf(),...marks];rebuild();toast(`Додано сторінок: ${pages.length}`)}
-    else{state={pages,objs:[],marks};if(marks.length&&prefs.marksOpen!==false&&!narrow())setMarks(true,false);sel=null;docName=file.name.replace(/\.pdf$/i,'')||'документ';fileH=pw==null?pendingH:null;overOk=false;savedN=editN;if(prefs.zoomFit)fitZoom();rebuild();$('#stage').scrollTop=0}
+    else{state={pages,objs:[],marks};if(marks.length&&prefs.marksOpen!==false&&!narrow())setMarks(true,false);sel=null;docName=file.name.replace(/\.pdf$/i,'')||'документ';fileH=pw==null?pendingH:null;recentAdd(fileH);overOk=false;savedN=editN;if(prefs.zoomFit)fitZoom();rebuild();$('#stage').scrollTop=0}
   }catch(err){console.error(err);toast('Не вдалося відкрити PDF: '+(err.message||err))}
   finally{busy(false);pendingH=null}
 }
@@ -826,6 +838,7 @@ const PBTN=Object.keys(ICON).map(k=>`<button data-pa="${k}" title="${PAT[k]}" ar
 const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)drawPage(e.target)},{root:$('#stage'),rootMargin:'800px 0px'});
 function buildPages(){
   const host=$('#pages');io.disconnect();host.innerHTML='';
+  if($('#empty').hidden&&!state.pages.length&&typeof renderRecent==='function')renderRecent();
   $('#empty').hidden=state.pages.length>0;
   state.pages.forEach((p,n)=>{const {w,h}=dims(p);const s=document.createElement('section');s.className='pw';s.dataset.id=p.id;
     s.innerHTML=`<div class="ph"><span>Сторінка ${n+1} з ${state.pages.length}</span><span class="pa">${PBTN}</span></div><div class="pg" style="width:${w*z}px;height:${h*z}px"><div class="layer"></div></div>`;
@@ -1726,7 +1739,7 @@ $('#exm').addEventListener('click',async e=>{
   const base=$('#exName').value.trim().replace(/[\\/:*?"<>|]+/g,'-').replace(/\.(pdf|docx|png|jpe?g|txt|zip)$/i,'')||defBase(f,list.length),ext=outExt(f,list.length);let handle=null;
   try{handle=await targetHandle(base,ext)}catch(err){if(err?.name==='AbortError'){afterSave=null;return}handle=null}
   $('#exm').hidden=true;const ok=await exportAs(f,list,+$('#exDpi').value,{base,handle,meta:{cmp:+$('#exCmp').value,anon:$('#exAnon').checked,title:$('#exTitle').value.trim(),author:$('#exAuthor').value.trim()}});
-  if(ok&&f==='pdf'&&list.length===state.pages.length){savedN=editN;if(handle){fileH=handle;overOk=true;docName=handle.name.replace(/\.pdf$/i,'')}updTitle()}
+  if(ok&&f==='pdf'&&list.length===state.pages.length){savedN=editN;if(handle){fileH=handle;recentAdd(handle);overOk=true;docName=handle.name.replace(/\.pdf$/i,'')}updTitle()}
 });
 const pad2=n=>String(n).padStart(2,'0');
 async function exportAs(f,list,dpi=200,target={}){let ok=false;await exportCore(f,list,dpi,target,v=>ok=v);return ok}
@@ -2118,7 +2131,7 @@ async function removeDict(id){prefs.spellDicts=prefs.spellDicts.filter(x=>x!==id
 function toggleSpell(){prefs.spellOn=!prefs.spellOn;savePrefs();spellSync();toast(prefs.spellOn?'Перевірку орфографії увімкнено':'Перевірку орфографії вимкнено',1800);if(!$('#setm').hidden&&setTab==='lang')renderSettings()}
 
 /* ---------- preferences ---------- */
-const PK='pdfed.prefs.v1',PREF0={draft:true,anon:true,exCmp:'0',theme:'auto',sigW:44,forceOcr:false,exFmt:'pdf',exDpi:200,printDpi:200,zoomFit:true,quickShow:true,eye:'off',eyeStyle:'warm',eyeK:.6,eyeFrom:'20:00',eyeTo:'07:00',rdK:1,saveDirect:false,lang:'uk',spellOn:true,spellLangs:DICT_DEF.slice(),spellDicts:DICT_DEF.slice()};
+const PK='pdfed.prefs.v1',PREF0={recent:true,draft:true,anon:true,exCmp:'0',theme:'auto',sigW:44,forceOcr:false,exFmt:'pdf',exDpi:200,printDpi:200,zoomFit:true,quickShow:true,eye:'off',eyeStyle:'warm',eyeK:.6,eyeFrom:'20:00',eyeTo:'07:00',rdK:1,saveDirect:false,lang:'uk',spellOn:true,spellLangs:DICT_DEF.slice(),spellDicts:DICT_DEF.slice()};
 /* every setting accepts only a value of its own type or from its list: nothing typed in a field reaches the page markup as-is */
 const PREF_ENUM={exCmp:['0','150','100'],lang:['uk','en','ru'],theme:['auto','light','dark'],exFmt:['pdf','pdfflat','docx','docxi','png','jpg','txt'],eye:['off','on','auto'],eyeStyle:['warm','dark']};
 function cleanPref(p,v){const d=PREF0[p];
@@ -2181,13 +2194,14 @@ function renderSettings(){
         <p class="hint">Інтерфейс стає темним, а сторінки м'якшими. Змінюється лише вигляд на екрані: збережені й надруковані файли лишаються як є. Швидко вмикається кнопкою з місяцем угорі або клавішею N.</p></section>
       <section><h4>Панель швидкого доступу</h4><label class="chk"><input type="checkbox" data-p="quickShow" ${prefs.quickShow!==false?'checked':''}><span>Показувати панель (кнопка ★ на початку рядка інструментів або клавіша Q)</span></label></section>
       <section><h4>Масштаб</h4><label class="chk"><input type="checkbox" data-p="zoomFit" ${prefs.zoomFit?'checked':''}><span>Підганяти сторінку за шириною під час відкриття</span></label></section>
+      <section><h4>Нещодавні файли</h4><label class="chk"><input type="checkbox" data-p="recent" ${prefs.recent!==false?'checked':''}><span>Показувати нещодавні файли на стартовому екрані</span></label><p class="hint">Пам’ятаються лише назви файлів і доступ до них у цьому браузері чи програмі, не вміст. Вимкнення очищає список.</p></section>
       <section><h4>Чернетка</h4><label class="chk"><input type="checkbox" data-p="draft" ${prefs.draft!==false?'checked':''}><span>Зберігати незбережену роботу в цьому браузері, щоб відновити її після збою чи випадкового закриття</span></label><p class="hint">Чернетка лежить лише на цьому комп’ютері й видаляється, щойно документ збережено. Вимкніть на чужому комп’ютері.</p></section></div>`}
   $('#setBody').innerHTML=h;
 }
 $('#setm .stabs').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(b){setTab=b.dataset.st;renderSettings()}});
 $('#setm').addEventListener('input',e=>{const t=e.target,sec=t.closest('[data-def]');
   if(sec&&t.dataset.k){const o=defs[sec.dataset.def],ty=t.type;let v=ty==='checkbox'?t.checked===true:(ty==='range'||ty==='number')?Number(t.value):String(t.value).replace(/[<>"'&`]/g,'');if(typeof v==='number'&&!isFinite(v))return;if(t.dataset.k==='size')v=clamp(v,2,400);if(t.dataset.k==='sw')v=clamp(v,0,60);o[t.dataset.k]=v;savePrefs();if(!sel&&defs[tool])renderProps();return}
-  const p=Object.keys(PREF0).find(k=>k===t.dataset.p);if(!p)return;let v=cleanPref(p,t.type==='checkbox'?t.checked:t.type==='number'||t.type==='range'||/Dpi$/.test(p)?parseFloat(t.value):t.value);if(v===undefined)return;
+  const p=Object.keys(PREF0).find(k=>k===t.dataset.p);if(!p)return;if(p==='recent'&&!t.checked){recentClear().then(renderRecent)}let v=cleanPref(p,t.type==='checkbox'?t.checked:t.type==='number'||t.type==='range'||/Dpi$/.test(p)?parseFloat(t.value):t.value);if(v===undefined)return;
   if(p==='eyeFrom'||p==='eyeTo'){if(!/^\d\d:\d\d$/.test(v))return}
   if(p.startsWith('eye')){prefs[p]=v;if(p==='eye')delete prefs.eyeOv;savePrefs();applyEye();if(p==='eyeK'){const o=$('#eyeKv');if(o)o.textContent=Math.round(v*100)+'%'}if(p==='eye')renderSettings();return}
   if(p==='sigW'){if(!isFinite(v))return;v=clamp(v,15,150)}
@@ -2307,7 +2321,7 @@ const TAURI=window.__TAURI__?.core?.invoke?window.__TAURI__.core:null;
 const CHANGES=[
   ['1.6.2','2026-12-13',['Вставка підпису з фото: у невисокому вікні (зокрема в програмі для Windows) кнопок «Застосувати» й «Далі» не було видно, і вставити підпис не вдавалося. Тепер вони завжди внизу панелі, а решта панелі прокручується.','Програма для Windows: оновитися можна й з незбереженими змінами. «Оновити й перезапустити» відкриває вікно: «Зберегти й продовжити», «Продовжити без збереження» або «Скасувати».','Програма для Windows: якщо закрити її з незбереженими змінами, вона спитає: «Зберегти», «Вийти без збереження» або «Скасувати».']],
   ['1.6.1','2026-12-13',['Програма для Windows: «Зберегти як» і вибір папки за замовчуванням тепер відкривають звичайні вікна Windows. Раніше вбудоване вікно не пускало в деякі папки (наприклад, Робочий стіл чи Завантаження) з повідомленням «Не вдалося відкрити цю папку… містить системні файли».']],
-  ['1.6.0','2026-12-12',['Бокова панель «Закладки» (значок закладки вгорі або K): зміст документа деревом, як в Adobe Reader. Клацання — перехід до розділу, стрілка — згорнути чи розгорнути. Можна додати закладку на поточну сторінку, перейменувати, видалити (Ctrl+Z повертає). Закладки зберігаються в PDF.','Колонтитули (вкладка «Редагувати» → «Колонтитули»): текст угорі й унизу кожної сторінки — ліворуч, по центру, праворуч; номер сторінки, кількість сторінок, дата, назва файлу; шрифт, розмір, колір, відступи, перший номер, без титульної сторінки. Номери перераховуються самі, коли сторінки видаляють чи переставляють.','Поля PDF-форми (заяви, анкети, бланки з полями): поля підсвічуються блакитним просто на сторінці — клацніть і пишіть, ставте галочки, вибирайте зі списку. Ctrl+Z відміняє. Під час збереження значення записуються в поля, тож файл лишається формою, яку можна дозаповнити в іншій програмі.','Анонімне збереження (у вікні «Зберегти як», увімкнене за замовчуванням): у PDF не записуються автор, назва програми, дати й службові метадані, а у фото всередині документа прибираються дані EXIF (камера, GPS, час зйомки). Якщо зняти галочку, можна вписати назву документа й автора.','Менший розмір файлу (у вікні «Зберегти як» для PDF): великі зображення, наприклад скани, зменшуються до 150 або 100 dpi й зберігаються як JPEG, а зайві службові об’єкти прибираються. Після збереження програма покаже, наскільки зменшився файл. «Як є» зберігає без втрати якості.','Пошук тексту (Ctrl+F або лупа вгорі): шукає в тексті PDF, у розпізнаному тексті сканів і в доданому тексті; збіги підсвічуються жовтим, поточний — помаранчевим. Enter — наступний, Shift+Enter — попередній, Esc — закрити. Великі й малі літери та пробіли не важливі.','Покращити скан (вкладка «Редагувати»): вирівнює перекошену сторінку, прибирає темні краї від сканера й робить фон білим; можна зробити сторінку сірою або чорно-білою, як ксерокопія. Праворуч видно, якою стане сторінка. Ctrl+Z повертає як було.','Порівняти (вкладка «Файл»): виберіть іншу версію PDF — програма порівняє текст по словах. Те, що є лише у відкритому документі, підсвічується зеленим, а червона риска показує, де текст прибрано; панель угорі показує «було → стало» й переходить між змінами. Скани спершу треба розпізнати.','Чернетка: поки є незбережені зміни, програма кожні кілька секунд зберігає роботу в цьому браузері. Якщо вкладку чи програму закрито випадково або стався збій, на стартовому екрані з’явиться «Відновити». Після збереження документа чернетка видаляється; вимкнути її можна в Налаштуваннях.','Водяний знак (вкладка «Редагувати» → «Водяний знак»): напівпрозорий напис на кожній сторінці («КОПІЯ», «ЗРАЗОК»), шрифт, розмір, колір, прозорість, по діагоналі чи горизонтально. «Знайти й прибрати» знаходить у PDF водяні знаки — і позначені Acrobat чи Word, і звичайні написи на кшталт «ЗРАЗОК» під кутом чи напівпрозорі — і показує, якою стане сторінка; після цього документ редагується, підписується й зберігається як звичайний.','На телефоні панель закладок закривається дотиком поза нею.']],
+  ['1.6.0','2026-12-12',['Бокова панель «Закладки» (значок закладки вгорі або K): зміст документа деревом, як в Adobe Reader. Клацання — перехід до розділу, стрілка — згорнути чи розгорнути. Можна додати закладку на поточну сторінку, перейменувати, видалити (Ctrl+Z повертає). Закладки зберігаються в PDF.','Колонтитули (вкладка «Редагувати» → «Колонтитули»): текст угорі й унизу кожної сторінки — ліворуч, по центру, праворуч; номер сторінки, кількість сторінок, дата, назва файлу; шрифт, розмір, колір, відступи, перший номер, без титульної сторінки. Номери перераховуються самі, коли сторінки видаляють чи переставляють.','Поля PDF-форми (заяви, анкети, бланки з полями): поля підсвічуються блакитним просто на сторінці — клацніть і пишіть, ставте галочки, вибирайте зі списку. Ctrl+Z відміняє. Під час збереження значення записуються в поля, тож файл лишається формою, яку можна дозаповнити в іншій програмі.','Анонімне збереження (у вікні «Зберегти як», увімкнене за замовчуванням): у PDF не записуються автор, назва програми, дати й службові метадані, а у фото всередині документа прибираються дані EXIF (камера, GPS, час зйомки). Якщо зняти галочку, можна вписати назву документа й автора.','Менший розмір файлу (у вікні «Зберегти як» для PDF): великі зображення, наприклад скани, зменшуються до 150 або 100 dpi й зберігаються як JPEG, а зайві службові об’єкти прибираються. Після збереження програма покаже, наскільки зменшився файл. «Як є» зберігає без втрати якості.','Пошук тексту (Ctrl+F або лупа вгорі): шукає в тексті PDF, у розпізнаному тексті сканів і в доданому тексті; збіги підсвічуються жовтим, поточний — помаранчевим. Enter — наступний, Shift+Enter — попередній, Esc — закрити. Великі й малі літери та пробіли не важливі.','Покращити скан (вкладка «Редагувати»): вирівнює перекошену сторінку, прибирає темні краї від сканера й робить фон білим; можна зробити сторінку сірою або чорно-білою, як ксерокопія. Праворуч видно, якою стане сторінка. Ctrl+Z повертає як було.','Порівняти (вкладка «Файл»): виберіть іншу версію PDF — програма порівняє текст по словах. Те, що є лише у відкритому документі, підсвічується зеленим, а червона риска показує, де текст прибрано; панель угорі показує «було → стало» й переходить між змінами. Скани спершу треба розпізнати.','Чернетка: поки є незбережені зміни, програма кожні кілька секунд зберігає роботу в цьому браузері. Якщо вкладку чи програму закрито випадково або стався збій, на стартовому екрані з’явиться «Відновити». Після збереження документа чернетка видаляється; вимкнути її можна в Налаштуваннях.','Нещодавні файли: на стартовому екрані — останні відкриті й збережені PDF, відкриваються одним клацанням (у Chrome, Edge і програмі для Windows). Програма пам’ятає лише назви й доступ, не вміст; список очищається кнопкою «Очистити» або вимикається в Налаштуваннях.','Водяний знак (вкладка «Редагувати» → «Водяний знак»): напівпрозорий напис на кожній сторінці («КОПІЯ», «ЗРАЗОК»), шрифт, розмір, колір, прозорість, по діагоналі чи горизонтально. «Знайти й прибрати» знаходить у PDF водяні знаки — і позначені Acrobat чи Word, і звичайні написи на кшталт «ЗРАЗОК» під кутом чи напівпрозорі — і показує, якою стане сторінка; після цього документ редагується, підписується й зберігається як звичайний.','На телефоні панель закладок закривається дотиком поза нею.']],
   ['1.5.1','2026-12-12',['Програма для Windows: подвійне клацання по PDF у провіднику тепер відкриває цей файл (раніше програма запускалася порожньою). Якщо програма вже відкрита, файл відкривається в тому самому вікні; «Зберегти» (Ctrl+S) записує зміни в той самий файл.']],
   ['1.5.0','2026-12-12',['Програма для Windows: інсталятор `.exe` (без прав адміністратора) і `.msi`; працює без інтернету — бібліотеки, розпізнавання тексту й шрифти всередині.','Іконка програми (червона «PDF» з олівцем); вона ж — значок вкладки браузера.','Перевірка орфографії (F7): помилки в доданому тексті підкреслюються, правим клацанням — варіанти виправлення, «Мій словник», «Пропустити». Типово українська, англійська й російська; ще 19 мов зі списку і свої словники Hunspell (`.dic` + `.aff`, `.oxt`). У програмі для Windows три типові словники вже всередині.','Мова інтерфейсу: українська, англійська або російська (Налаштування → «Мова й правопис»); перемикається без перезавантаження.','Шрифти: Times New Roman, Arial, Calibri, Cambria, Courier New, Georgia, Verdana, Tahoma, Segoe UI, Trebuchet MS, Palatino Linotype (якщо шрифту на пристрої немає — його заміняє вільний шрифт тієї самої ширини) і 17 нових вбудованих шрифтів з кирилицею: Carlito, Cousine, PT Sans, Noto Sans/Serif, Ubuntu, Fira Sans, Lora, EB Garamond, Rubik, Raleway, IBM Plex Sans/Serif, Source Serif 4, Oswald, Pacifico, Bad Script. Новий текст — Times New Roman.','Допомога → «Версії програми» і `docs/FEATURES.md`: що вміє веб-версія, програма для Windows і артефакт Claude (основне й додаткове).','Програма для Windows оновлюється сама до останньої версії: під час запуску й раз на добу перевіряє GitHub Releases, кнопка «Оновити й перезапустити» завантажує інсталятор, перевіряє його підпис і перезапускає програму. Якщо є незбережені зміни, спершу просить зберегти.','Кнопка «Завантажити для Windows»: на стартовому екрані (на комп’ютері з Windows) і в Допомозі → «Версії програми»; одразу завантажує інсталятор останньої версії.','Налаштування: вкладка «Вигляд» тепер «Інтерфейс».']],
   ['1.4.0','2026-12-12',['Режим читання: сторінка на весь екран, гортання стрілками, коліщатком, свайпом; розворот на дві сторінки.','Навігація сторінками: стрілки й перехід на номер сторінки.',"М'який режим для очей: теплі або темні сторінки, вмикання за розкладом.",'Розділ «Допомога»: інструкція, кнопки, клавіші, перевірка оновлень.','Вкладка «Файл»: відкрити, створити документ, зберегти в той самий файл, зберегти як (тип, назва, папка).','Папка для збереження за замовчуванням (Chrome, Edge).','Порядок значків швидкого доступу — перетягуванням мишею.','Текст на кнопках більше не вилазить за межі.']],
@@ -2937,6 +2951,35 @@ for(const el of [$('#tools'),$('#ribbon')])el.addEventListener('click',e=>{const
 $('#bSet').onclick=()=>openSettings();$('#bLock').onclick=openLock;
 $('#eOpen').onclick=()=>openFile();
 $('#eBlank').onclick=()=>openNew();
+/* ---------- «Нещодавні»: the last files opened or saved, on the start screen ----------
+   Browser (Chrome, Edge, the Windows program's own picker): file handles kept in IndexedDB; opening one asks for
+   permission again if the browser wants it. Windows program, files from Explorer or its «Зберегти як» window: the
+   program keeps the paths itself (main.rs: recent_files, open_recent) and lets the page read only those.
+   Only names and access are kept, never the contents. */
+const RK='recent',RMAX=8;
+async function recentList(){if(prefs.recent===false)return[];let a=[];try{a=(await idb('readonly',s=>s.get(RK)))||[]}catch{}
+  if(TAURI)try{for(const [p,at] of await TAURI.invoke('recent_files'))a.push({path:p,name:p.split(/[\\/]/).pop(),at})}catch(err){console.warn('recent',err)}
+  a.sort((x,y)=>y.at-x.at);const out=[];for(const x of a)if(!out.some(y=>y.name===x.name&&(y.path||'')===(x.path||'')&&Math.abs(y.at-x.at)<2000))out.push(x);return out.slice(0,RMAX)}
+async function recentAdd(h){if(!h||prefs.recent===false||h.kind!=='file'||typeof h.isSameEntry!=='function')return;
+  try{let a=(await idb('readonly',s=>s.get(RK)))||[];const keep=[];for(const x of a){let same=false;try{same=await x.h.isSameEntry(h)}catch{}if(!same)keep.push(x)}
+    keep.unshift({name:h.name,h,at:Date.now()});await idb('readwrite',s=>s.put(keep.slice(0,RMAX),RK))}catch(err){console.warn('recent',err)}}
+async function recentForget(x){try{if(x.path){if(TAURI)await TAURI.invoke('recent_forget',{path:x.path})}else{const a=(await idb('readonly',s=>s.get(RK)))||[],keep=[];for(const y of a){let same=false;try{same=await y.h.isSameEntry(x.h)}catch{}if(!same)keep.push(y)}await idb('readwrite',s=>s.put(keep,RK))}}catch(err){console.warn('recent',err)}}
+async function recentClear(){try{await idb('readwrite',s=>s.delete(RK))}catch{}if(TAURI)try{await TAURI.invoke('recent_clear')}catch{}}
+let rItems=[];
+const ago=t=>{const d=new Date(t),now=new Date(),loc={en:'en-GB',ru:'ru-RU'}[prefs.lang]||'uk-UA';return d.toDateString()===now.toDateString()?d.toLocaleTimeString(loc,{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString(loc,{day:'numeric',month:'short'})};
+async function renderRecent(){rItems=await recentList();const l=$('#eRecentL');l.textContent='';
+  rItems.forEach((x,i)=>{const li=document.createElement('li'),b=document.createElement('button');b.dataset.ri=i;b.title=x.path||x.name;
+    b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/></svg><span class="rn" data-noi18n></span><span class="rt"></span>';
+    b.querySelector('.rn').textContent=x.name;b.querySelector('.rt').textContent=ago(x.at);li.append(b);l.append(li)});
+  $('#eRecent').hidden=!rItems.length}
+$('#eRecentClr').onclick=async()=>{await recentClear();await renderRecent();toast('Список нещодавніх очищено')};
+$('#eRecentL').addEventListener('click',async e=>{const x=rItems[e.target.closest('[data-ri]')?.dataset.ri];if(!x)return;
+  if(isDirty()&&!confirm(T('У відкритому документі є незбережені зміни. Відкрити інший файл?')))return;
+  try{if(x.path){const buf=await TAURI.invoke('open_recent',{path:x.path});endEdit();pendingH=pathHandle(x.path);await loadPdf(new File([buf],x.name,{type:'application/pdf'}),false);return}
+    if(x.h.queryPermission&&await x.h.queryPermission({mode:'read'})!=='granted'&&await x.h.requestPermission({mode:'read'})!=='granted')return;
+    const f=await x.h.getFile();endEdit();if(isPdf(f)){pendingH=x.h;await loadPdf(f,false)}else await addImageFile(f)}
+  catch(err){console.warn('recent',err);await recentForget(x);await renderRecent();toast(T('Не вдалося відкрити «{0}»: файл перемістили, перейменували або видалили. Його прибрано зі списку.').replace('{0}',x.name),7000)}});
+renderRecent();
 /* ---------- draft: unsaved work kept in IndexedDB, offered back on the next start ----------
    Every few seconds, while there are unsaved changes: the page list and objects (state), the source PDFs (written once
    each, they never change) and the pictures the objects use (PNG, written once per picture). Saving, closing without
