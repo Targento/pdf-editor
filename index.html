@@ -2097,7 +2097,7 @@ const PK='pdfed.prefs.v1',PREF0={anon:true,exCmp:'0',theme:'auto',sigW:44,forceO
 const PREF_ENUM={exCmp:['0','150','100'],lang:['uk','en','ru'],theme:['auto','light','dark'],exFmt:['pdf','pdfflat','docx','docxi','png','jpg','txt'],eye:['off','on','auto'],eyeStyle:['warm','dark']};
 function cleanPref(p,v){const d=PREF0[p];
   if(PREF_ENUM[p])return PREF_ENUM[p].find(x=>x===v);
-  if(p==='eyeFrom'||p==='eyeTo'){const m=/^([01]\d|2[0-3]):([0-5]\d)$/.exec(String(v));return m?m[1]+':'+m[2]:undefined}
+  if(p==='eyeFrom'||p==='eyeTo'){const m=/^([01]\d|2[0-3]):([0-5]\d)$/.exec(String(v));if(!m)return undefined;/* rebuilt from numbers: only «HH:MM» can reach the settings markup */const hh=Math.min(23,Math.max(0,parseInt(m[1],10)|0)),mm=Math.min(59,Math.max(0,parseInt(m[2],10)|0));return String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0')}
   if(typeof d==='number'){const n=Number(v);return Number.isFinite(n)?n:undefined}
   if(typeof d==='boolean')return v===true||v===false?v===true:undefined;
   if(Array.isArray(d))return Array.isArray(v)?[...new Set(v.filter(x=>typeof x==='string'&&dictOk(x)))]:undefined;
