@@ -70,4 +70,8 @@ npm test             # e2e у Chromium і Firefox
 
 ## Ліцензія
 
-© Targento. Усі права захищено. Сторонні бібліотеки — за їхніми ліцензіями: pdf.js (Apache-2.0), pdf-lib (MIT), Tesseract.js (Apache-2.0), JSZip (MIT/GPLv3), шрифти Inter (OFL).
+Код проєкту — під ліцензією MIT: [англійський текст](LICENSE) (чинний) і [переклад українською](LICENSE.uk.md). Його можна вільно використовувати, змінювати й поширювати, зберігаючи рядок про авторство (© 2026 Targento). Програма постачається «як є», без гарантій.
+
+The project code is licensed under the [MIT License](LICENSE) (Ukrainian translation: [LICENSE.uk.md](LICENSE.uk.md)). You may freely use, modify and distribute it, keeping the copyright notice (© 2026 Targento). The software is provided "as is", without warranty.
+
+Сторонні бібліотеки — за їхніми ліцензіями: pdf.js (Apache-2.0), pdf-lib (MIT), Tesseract.js (Apache-2.0), JSZip (MIT/GPLv3), шрифти Inter (OFL).
