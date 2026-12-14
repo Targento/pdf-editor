@@ -1,5 +1,9 @@
 import { test, expect, openPdf, download } from '../fixtures.mjs';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
+import { execFileSync } from 'node:child_process';
+import { writeFileSync } from 'node:fs';
+
+const hasQpdf = (() => { try { execFileSync('qpdf', ['--version']); return true; } catch { return false; } })();
 
 // A form like the ones that come from offices: text, a multi-line note, a check box, a radio group, a drop-down.
 async function makeForm() {
@@ -36,6 +40,7 @@ test('PDF form: fill the fields on the page, undo, save — the values are in th
 
   await app.locator('#bSave').click();
   const { data } = await download(app, () => app.locator('#exGo').click());
+  if (hasQpdf) { const f = test.info().outputPath('form-filled.pdf'); writeFileSync(f, data); execFileSync('qpdf', ['--check', f]); } // structure (CI has qpdf)
   const out = await PDFDocument.load(data);
   const form = out.getForm();
   expect(form.getTextField('name').getText()).toBe('Іван Петренко');
