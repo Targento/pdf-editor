@@ -1008,5 +1008,18 @@ self.PDFED_I18N.en = {
 "Зберегти зміни в документі перед виходом?": "Save the changes in the document before quitting?",
 "Не вдалося закрити програму:": "Could not close the program:",
 "Не вдалося закрити програму: {0}": "Could not close the program: {0}",
-"Після збереження програма закриється": "The program will close once the document is saved"
+"Після збереження програма закриється": "The program will close once the document is saved",
+"Поля PDF-форми (заяви, анкети, бланки з полями): поля підсвічуються блакитним просто на сторінці — клацніть і пишіть, ставте галочки, вибирайте зі списку. Ctrl+Z відміняє. Під час збереження значення записуються в поля, тож файл лишається формою, яку можна дозаповнити в іншій програмі.": "PDF form fields (applications, questionnaires, forms with fields): the fields are highlighted in blue right on the page — click and type, tick boxes, pick from lists. Ctrl+Z undoes. On saving the values go into the fields, so the file stays a form that can be completed in another program.",
+"Заповнити PDF-форму": "Fill in a PDF form",
+"Відкрийте PDF із полями (заява, анкета, бланк). Поля підсвітяться блакитним.": "Open a PDF with fields (an application, a questionnaire, a form). The fields are highlighted in blue.",
+"Клацніть у поле й пишіть; <kbd>Tab</kbd> — до наступного поля.": "Click a field and type; <kbd>Tab</kbd> goes to the next field.",
+"Галочки й перемикачі ставляться клацанням, списки — вибором.": "Tick boxes and radio buttons with a click; pick from lists.",
+"Поверх поля можна поставити підпис: він лягає над полем.": "You can put a signature over a field: it goes on top of it.",
+"Збережіть (<kbd>Ctrl</kbd>+<kbd>S</kbd>): значення запишуться в поля, і файл лишиться формою.": "Save (<kbd>Ctrl</kbd>+<kbd>S</kbd>): the values go into the fields and the file stays a form.",
+"У документі є поля форми: клацніть у поле, щоб заповнити": "The document has form fields: click a field to fill it in",
+"Заповнюю поля форми…": "Filling in the form fields…",
+"Клацніть у поле й пишіть;": "Click a field and type;",
+"— до наступного поля.": "goes to the next field.",
+"Збережіть (": "Save (",
+"): значення запишуться в поля, і файл лишиться формою.": "): the values go into the fields and the file stays a form."
 };
