@@ -1081,5 +1081,17 @@ self.PDFED_I18N.en = {
 "У відкритому документі немає тексту: спершу розпізнайте його на вкладці «Редагувати».": "The open document has no text: recognise it first on the “Edit” tab.",
 "Читаю {0}: сторінка {1} з {2}…": "Reading {0}: page {1} of {2}…",
 "Читаю сторінку {0} з {1}…": "Reading page {0} of {1}…",
-"Порівняти (вкладка «Файл»): виберіть іншу версію PDF — програма порівняє текст по словах. Те, що є лише у відкритому документі, підсвічується зеленим, а червона риска показує, де текст прибрано; панель угорі показує «було → стало» й переходить між змінами. Скани спершу треба розпізнати.": "Compare (“File” tab): choose another version of the PDF and the program compares the text word by word. What is only in the open document is highlighted in green, and a red mark shows where text was removed; the bar on top shows “was → now” and steps through the changes. Scans need to be recognised first."
+"Порівняти (вкладка «Файл»): виберіть іншу версію PDF — програма порівняє текст по словах. Те, що є лише у відкритому документі, підсвічується зеленим, а червона риска показує, де текст прибрано; панель угорі показує «було → стало» й переходить між змінами. Скани спершу треба розпізнати.": "Compare (“File” tab): choose another version of the PDF and the program compares the text word by word. What is only in the open document is highlighted in green, and a red mark shows where text was removed; the bar on top shows “was → now” and steps through the changes. Scans need to be recognised first.",
+"Видалити чернетку": "Delete draft",
+"Відновлюю чернетку…": "Restoring the draft…",
+"Є незбережена робота: «{0}», {1} стор., {2}.": "There is unsaved work: “{0}”, {1} pp., {2}.",
+"Зберігати незбережену роботу в цьому браузері, щоб відновити її після збою чи випадкового закриття": "Keep unsaved work in this browser so it can be restored after a crash or an accidental close",
+"Не вдалося відновити чернетку:": "Could not restore the draft:",
+"Не вдалося відновити чернетку: {0}": "Could not restore the draft: {0}",
+"Чернетка": "Draft",
+"Чернетка лежить лише на цьому комп’ютері й видаляється, щойно документ збережено. Вимкніть на чужому комп’ютері.": "The draft stays on this computer only and is deleted as soon as the document is saved. Turn it off on someone else’s computer.",
+"чернетки вже немає": "the draft is gone",
+"Чернетку видалено": "Draft deleted",
+"Чернетку відновлено. Збережіть документ, коли закінчите.": "Draft restored. Save the document when you are done.",
+"Чернетка: поки є незбережені зміни, програма кожні кілька секунд зберігає роботу в цьому браузері. Якщо вкладку чи програму закрито випадково або стався збій, на стартовому екрані з’явиться «Відновити». Після збереження документа чернетка видаляється; вимкнути її можна в Налаштуваннях.": "Draft: while there are unsaved changes, the program keeps your work in this browser every few seconds. If the tab or the program is closed by accident or crashes, the start screen offers “Restore”. Once the document is saved, the draft is deleted; it can be turned off in Settings."
 };
