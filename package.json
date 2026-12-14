@@ -19,5 +19,6 @@
     "@playwright/test": "^1.66.0",
     "acorn": "^8.19.2",
     "pdf-lib": "1.17.1"
-  }
+  },
+  "license": "MIT"
 }
