@@ -1021,5 +1021,9 @@ self.PDFED_I18N.en = {
 "Клацніть у поле й пишіть;": "Click a field and type;",
 "— до наступного поля.": "goes to the next field.",
 "Збережіть (": "Save (",
-"): значення запишуться в поля, і файл лишиться формою.": "): the values go into the fields and the file stays a form."
+"): значення запишуться в поля, і файл лишиться формою.": "): the values go into the fields and the file stays a form.",
+"Автор (необов’язково)": "Author (optional)",
+"Анонімно: без автора, назви програми й дат у файлі": "Anonymous: no author, program name or dates in the file",
+"Назва документа (необов’язково)": "Document title (optional)",
+"Анонімне збереження (у вікні «Зберегти як», увімкнене за замовчуванням): у PDF не записуються автор, назва програми, дати й службові метадані, а у фото всередині документа прибираються дані EXIF (камера, GPS, час зйомки). Якщо зняти галочку, можна вписати назву документа й автора.": "Anonymous saving (in the “Save as” window, on by default): the PDF gets no author, program name, dates or service metadata, and photos inside the document lose their EXIF data (camera, GPS, time taken). Untick it to enter a document title and author."
 };

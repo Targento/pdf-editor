@@ -531,6 +531,8 @@ html.i18n-wait body{visibility:hidden}
       <input type="text" id="exRange" placeholder="Наприклад: 1-3, 5" hidden style="margin-top:8px">
     </div>
     <label class="f" id="exDpiF"><span>Якість зображень</span><select id="exDpi"><option value="150">150 dpi — менший файл</option><option value="200" selected>200 dpi — для екрана</option><option value="300">300 dpi — для друку</option></select></label>
+    <div class="f" id="exMetaF"><label class="chk"><input type="checkbox" id="exAnon"><span>Анонімно: без автора, назви програми й дат у файлі</span></label>
+      <div id="exMeta" class="row wrap" hidden style="margin-top:8px"><input type="text" id="exTitle" placeholder="Назва документа (необов’язково)" spellcheck="false" autocomplete="off" style="flex:1 1 180px"><input type="text" id="exAuthor" placeholder="Автор (необов’язково)" spellcheck="false" autocomplete="off" style="flex:1 1 140px"></div></div>
     <label class="f"><span>Назва файлу</span><span class="fname"><input type="text" id="exName" spellcheck="false" autocomplete="off"><b id="exExt">.pdf</b></span></label>
     <div class="f"><span>Куди</span><div id="exWhere" class="where"></div></div>
     <p class="hint" id="exHint"></p>
@@ -1227,10 +1229,10 @@ function raster(o){
   else{x.fillStyle=o.fill;x.fillRect(0,0,o.w,o.h)}
   return{c,jpg:false};
 }
-async function buildPdf(list=state.pages){
+async function buildPdf(list=state.pages,meta){
   const {PDFDocument,degrees,pushGraphicsState,popGraphicsState,concatTransformationMatrix,drawObject}=PL;
   for(const o of state.objs)if(o.t==='text')await document.fonts.load(fontStr(o,o.size)).catch(()=>{});
-  const out=await PDFDocument.create(),libs={},embedded=new Map(),fq={};
+  const out=await PDFDocument.create({updateMetadata:false}),libs={},embedded=new Map(),fq={};
   /* documents with a form: the values go into the fields, and all their pages are copied at once so a field keeps its widgets */
   const fdocs=[...new Set(list.filter(p=>p.d>=0&&docs[p.d].ff).map(p=>p.d))];
   for(const d of fdocs){busy(true,'Заповнюю поля форми…');libs[d]??=await PDFDocument.load(docs[d].bytes,{ignoreEncryption:true});await fillForms(libs[d],d);fq[d]=await out.copyPages(libs[d],list.filter(p=>p.d===d).map(p=>p.i))}
@@ -1249,7 +1251,28 @@ async function buildPdf(list=state.pages){
     }
   }
   if(fdocs.length)linkForms(out,fdocs.map(d=>libs[d]));
-  writeOutline(out,list);busy(true,'Записую файл…');return out.save();
+  writeOutline(out,list);docMeta(out,meta);busy(true,'Записую файл…');return out.save();
+}
+/* ---------- what the file says about itself ----------
+   Anonymous (the default): no Info dictionary (author, title, program, dates), no XMP metadata, no page «PieceInfo»,
+   no author or dates of comments, and photos inside lose their EXIF (camera, GPS, time). Otherwise the file says
+   «Редактор PDF», the dates, and the title and author if they are given. */
+function docMeta(doc,m={}){
+  const anon=m.anon??(prefs.anon!==false);
+  if(!anon){const now=new Date();doc.setProducer('Редактор PDF');doc.setCreator('Редактор PDF');doc.setCreationDate(now);doc.setModificationDate(now);if(m.title)doc.setTitle(m.title);if(m.author)doc.setAuthor(m.author);return}
+  const {PDFName,PDFDict,PDFRawStream}=PL,N=s=>PDFName.of(s),ctx=doc.context,dct=N('DCTDecode');
+  doc.catalog.delete(N('Metadata'));doc.catalog.delete(N('PieceInfo'));
+  for(const [ref,o] of ctx.enumerateIndirectObjects()){const d=o instanceof PDFDict?o:o?.dict;if(!(d instanceof PDFDict))continue;
+    for(const k of ['Metadata','PieceInfo','LastModified'])d.delete(N(k));
+    const st=d.get(N('Subtype'));if(st instanceof PDFName&&st!==N('Widget')&&d.get(N('Rect')))for(const k of ['T','M','CreationDate'])d.delete(N(k));
+    if(o instanceof PDFRawStream&&d.get(N('Filter'))===dct){const c=jpegClean(o.contents);if(c)ctx.assign(ref,PDFRawStream.of(d,c))}}
+}
+/* a JPEG without its EXIF/XMP (APP1), Photoshop/IPTC (APP13) and comment segments; the picture itself is not touched */
+function jpegClean(b){
+  if(b[0]!==0xFF||b[1]!==0xD8)return null;const parts=[b.subarray(0,2)];let i=2,cut=false;
+  while(i+4<=b.length&&b[i]===0xFF){const m=b[i+1];if(m===0xDA)break;if(m===0xFF){i++;continue}
+    const L=(b[i+2]<<8)|b[i+3];if(L<2||i+2+L>b.length)return null;if(m===0xE1||m===0xED||m===0xFE)cut=true;else parts.push(b.subarray(i,i+2+L));i+=2+L}
+  if(!cut)return null;parts.push(b.subarray(i));const out=new Uint8Array(parts.reduce((s,p)=>s+p.length,0));let o=0;for(const p of parts){out.set(p,o);o+=p.length}return out;
 }
 /* ---------- PDF forms ----------
    docs[d].ff: Map(page index → fields on that page) from pdf.js; state.forms[d][full field name] = value
@@ -1596,10 +1619,11 @@ $('#newm').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==
 function parseRange(s,n){const out=new Set();for(const part of s.split(/[,;\s]+/)){if(!part)continue;const m=part.match(/^(\d+)(?:[-–](\d+))?$/);if(!m)return null;let a=+m[1],b=m[2]?+m[2]:a;if(a>b)[a,b]=[b,a];for(let i=a;i<=b;i++)if(i>=1&&i<=n)out.add(i-1)}return[...out].sort((a,b)=>a-b)}
 let exNameEdited=false;
 function openExport(fmt){endEdit();if(!state.pages.length){toast('Немає сторінок для збереження');return}const fr=$(`#exm input[name=fmt][value="${typeof fmt==='string'?fmt:prefs.exFmt}"]`);if(fr)fr.checked=true;$('#exDpi').value=String(prefs.exDpi);
-  exNameEdited=false;$('#exName').value='';refreshWhere();$('#exm').hidden=false;exUpd();$('#exName').focus();$('#exName').select()}
+  exNameEdited=false;$('#exName').value='';$('#exAnon').checked=prefs.anon!==false;$('#exMeta').hidden=$('#exAnon').checked;refreshWhere();$('#exm').hidden=false;exUpd();$('#exName').focus();$('#exName').select()}
 $('#exName').addEventListener('input',()=>{exNameEdited=true});
+$('#exAnon').addEventListener('change',e=>{prefs.anon=e.target.checked;savePrefs();$('#exMeta').hidden=e.target.checked;if(!e.target.checked&&!$('#exTitle').value)$('#exTitle').value=docName});
 function exUpd(){
-  const f=$('#exm input[name=fmt]:checked').value,pg=$('#exm input[name=pgs]:checked').value;$('#exRange').hidden=pg!=='range';$('#exDpiF').hidden=!['png','jpg','docxi','pdfflat'].includes(f);
+  const f=$('#exm input[name=fmt]:checked').value,pg=$('#exm input[name=pgs]:checked').value;$('#exMetaF').hidden=f!=='pdf'&&f!=='pdfflat';$('#exRange').hidden=pg!=='range';$('#exDpiF').hidden=!['png','jpg','docxi','pdfflat'].includes(f);
   const n=pg==='all'?state.pages.length:pg==='cur'?1:(parseRange($('#exRange').value,state.pages.length)||[]).length;
   if(!exNameEdited)$('#exName').value=defBase(f,n);$('#exExt').textContent='.'+outExt(f,n);
   if(!$('#exWhere').innerHTML)refreshWhere();
@@ -1613,7 +1637,7 @@ $('#exm').addEventListener('click',async e=>{
   else{const r=parseRange($('#exRange').value,state.pages.length);if(!r||!r.length){toast('Вкажіть сторінки, наприклад: 1-3, 5');return}list=r.map(i=>state.pages[i])}
   const base=$('#exName').value.trim().replace(/[\\/:*?"<>|]+/g,'-').replace(/\.(pdf|docx|png|jpe?g|txt|zip)$/i,'')||defBase(f,list.length),ext=outExt(f,list.length);let handle=null;
   try{handle=await targetHandle(base,ext)}catch(err){if(err?.name==='AbortError'){afterSave=null;return}handle=null}
-  $('#exm').hidden=true;const ok=await exportAs(f,list,+$('#exDpi').value,{base,handle});
+  $('#exm').hidden=true;const ok=await exportAs(f,list,+$('#exDpi').value,{base,handle,meta:{anon:$('#exAnon').checked,title:$('#exTitle').value.trim(),author:$('#exAuthor').value.trim()}});
   if(ok&&f==='pdf'&&list.length===state.pages.length){savedN=editN;if(handle){fileH=handle;overOk=true;docName=handle.name.replace(/\.pdf$/i,'')}updTitle()}
 });
 const pad2=n=>String(n).padStart(2,'0');
@@ -1622,13 +1646,13 @@ async function exportCore(f,list,dpi,target,setOk){
   endEdit();if(!list.length)return;busy(true,'Готую файл…');
   try{
     const base=docName,name=(target.base||defBase(f,list.length))+'.'+outExt(f,list.length),H=target.handle,saveBlob=async b=>{const r=await saveBlobRaw(b,name,H);setOk(r);return r};
-    if(f==='pdf'){const bytes=await buildPdf(list);await saveBlob(new Blob([bytes],{type:'application/pdf'}),base+'-редаговано.pdf');return}
+    if(f==='pdf'){const bytes=await buildPdf(list,target.meta);await saveBlob(new Blob([bytes],{type:'application/pdf'}),base+'-редаговано.pdf');return}
     if(f==='txt'||f==='docx'){await ensureText(list);busy(true,'Складаю документ…');
       if(f==='txt')await saveBlob(new Blob(['﻿'+list.map(p=>pageParas(p).join('\r\n\r\n')).join('\r\n\r\n\f\r\n\r\n')],{type:'text/plain;charset=utf-8'}),base+'.txt');
       else await saveBlob(await makeDocx(list,'text'),base+'.docx');return}
     const pdf=await PJ.getDocument({data:await buildPdf(list)}).promise,out=[];
     for(let i=1;i<=pdf.numPages;i++){busy(true,`Зображення сторінки ${i} з ${pdf.numPages}…`);const c=await renderPdfPage(pdf,i,dpi);out.push({c,blob:await new Promise(r=>c.toBlob(r,f==='png'?'image/png':'image/jpeg',f==='pdfflat'?.92:.9))})}
-    if(f==='pdfflat'){busy(true,'Складаю PDF…');const doc=await PL.PDFDocument.create();
+    if(f==='pdfflat'){busy(true,'Складаю PDF…');const doc=await PL.PDFDocument.create({updateMetadata:false});docMeta(doc,target.meta);
       for(const [i,x] of out.entries()){const im=await doc.embedJpg(new Uint8Array(await x.blob.arrayBuffer())),pg=(await pdf.getPage(i+1)).getViewport({scale:1}),page=doc.addPage([pg.width,pg.height]);page.drawImage(im,{x:0,y:0,width:pg.width,height:pg.height})}
       await saveBlob(new Blob([await doc.save()],{type:'application/pdf'}),base+'-без-прихованого.pdf');return}
     if(f==='docxi'){busy(true,'Складаю документ Word…');await saveBlob(await makeDocx(list,'img',out),base+'-сторінки.docx');return}
@@ -2006,7 +2030,7 @@ async function removeDict(id){prefs.spellDicts=prefs.spellDicts.filter(x=>x!==id
 function toggleSpell(){prefs.spellOn=!prefs.spellOn;savePrefs();spellSync();toast(prefs.spellOn?'Перевірку орфографії увімкнено':'Перевірку орфографії вимкнено',1800);if(!$('#setm').hidden&&setTab==='lang')renderSettings()}
 
 /* ---------- preferences ---------- */
-const PK='pdfed.prefs.v1',PREF0={theme:'auto',sigW:44,forceOcr:false,exFmt:'pdf',exDpi:200,printDpi:200,zoomFit:true,quickShow:true,eye:'off',eyeStyle:'warm',eyeK:.6,eyeFrom:'20:00',eyeTo:'07:00',rdK:1,saveDirect:false,lang:'uk',spellOn:true,spellLangs:DICT_DEF.slice(),spellDicts:DICT_DEF.slice()};
+const PK='pdfed.prefs.v1',PREF0={anon:true,theme:'auto',sigW:44,forceOcr:false,exFmt:'pdf',exDpi:200,printDpi:200,zoomFit:true,quickShow:true,eye:'off',eyeStyle:'warm',eyeK:.6,eyeFrom:'20:00',eyeTo:'07:00',rdK:1,saveDirect:false,lang:'uk',spellOn:true,spellLangs:DICT_DEF.slice(),spellDicts:DICT_DEF.slice()};
 /* every setting accepts only a value of its own type or from its list: nothing typed in a field reaches the page markup as-is */
 const PREF_ENUM={lang:['uk','en','ru'],theme:['auto','light','dark'],exFmt:['pdf','pdfflat','docx','docxi','png','jpg','txt'],eye:['off','on','auto'],eyeStyle:['warm','dark']};
 function cleanPref(p,v){const d=PREF0[p];
@@ -2194,7 +2218,7 @@ const TAURI=window.__TAURI__?.core?.invoke?window.__TAURI__.core:null;
 const CHANGES=[
   ['1.6.2','2026-12-13',['Вставка підпису з фото: у невисокому вікні (зокрема в програмі для Windows) кнопок «Застосувати» й «Далі» не було видно, і вставити підпис не вдавалося. Тепер вони завжди внизу панелі, а решта панелі прокручується.','Програма для Windows: оновитися можна й з незбереженими змінами. «Оновити й перезапустити» відкриває вікно: «Зберегти й продовжити», «Продовжити без збереження» або «Скасувати».','Програма для Windows: якщо закрити її з незбереженими змінами, вона спитає: «Зберегти», «Вийти без збереження» або «Скасувати».']],
   ['1.6.1','2026-12-13',['Програма для Windows: «Зберегти як» і вибір папки за замовчуванням тепер відкривають звичайні вікна Windows. Раніше вбудоване вікно не пускало в деякі папки (наприклад, Робочий стіл чи Завантаження) з повідомленням «Не вдалося відкрити цю папку… містить системні файли».']],
-  ['1.6.0','2026-12-12',['Бокова панель «Закладки» (значок закладки вгорі або K): зміст документа деревом, як в Adobe Reader. Клацання — перехід до розділу, стрілка — згорнути чи розгорнути. Можна додати закладку на поточну сторінку, перейменувати, видалити (Ctrl+Z повертає). Закладки зберігаються в PDF.','Колонтитули (вкладка «Редагувати» → «Колонтитули»): текст угорі й унизу кожної сторінки — ліворуч, по центру, праворуч; номер сторінки, кількість сторінок, дата, назва файлу; шрифт, розмір, колір, відступи, перший номер, без титульної сторінки. Номери перераховуються самі, коли сторінки видаляють чи переставляють.','Поля PDF-форми (заяви, анкети, бланки з полями): поля підсвічуються блакитним просто на сторінці — клацніть і пишіть, ставте галочки, вибирайте зі списку. Ctrl+Z відміняє. Під час збереження значення записуються в поля, тож файл лишається формою, яку можна дозаповнити в іншій програмі.','Водяний знак (вкладка «Редагувати» → «Водяний знак»): напівпрозорий напис на кожній сторінці («КОПІЯ», «ЗРАЗОК»), шрифт, розмір, колір, прозорість, по діагоналі чи горизонтально. «Знайти й прибрати» знаходить у PDF водяні знаки — і позначені Acrobat чи Word, і звичайні написи на кшталт «ЗРАЗОК» під кутом чи напівпрозорі — і показує, якою стане сторінка; після цього документ редагується, підписується й зберігається як звичайний.','На телефоні панель закладок закривається дотиком поза нею.']],
+  ['1.6.0','2026-12-12',['Бокова панель «Закладки» (значок закладки вгорі або K): зміст документа деревом, як в Adobe Reader. Клацання — перехід до розділу, стрілка — згорнути чи розгорнути. Можна додати закладку на поточну сторінку, перейменувати, видалити (Ctrl+Z повертає). Закладки зберігаються в PDF.','Колонтитули (вкладка «Редагувати» → «Колонтитули»): текст угорі й унизу кожної сторінки — ліворуч, по центру, праворуч; номер сторінки, кількість сторінок, дата, назва файлу; шрифт, розмір, колір, відступи, перший номер, без титульної сторінки. Номери перераховуються самі, коли сторінки видаляють чи переставляють.','Поля PDF-форми (заяви, анкети, бланки з полями): поля підсвічуються блакитним просто на сторінці — клацніть і пишіть, ставте галочки, вибирайте зі списку. Ctrl+Z відміняє. Під час збереження значення записуються в поля, тож файл лишається формою, яку можна дозаповнити в іншій програмі.','Анонімне збереження (у вікні «Зберегти як», увімкнене за замовчуванням): у PDF не записуються автор, назва програми, дати й службові метадані, а у фото всередині документа прибираються дані EXIF (камера, GPS, час зйомки). Якщо зняти галочку, можна вписати назву документа й автора.','Водяний знак (вкладка «Редагувати» → «Водяний знак»): напівпрозорий напис на кожній сторінці («КОПІЯ», «ЗРАЗОК»), шрифт, розмір, колір, прозорість, по діагоналі чи горизонтально. «Знайти й прибрати» знаходить у PDF водяні знаки — і позначені Acrobat чи Word, і звичайні написи на кшталт «ЗРАЗОК» під кутом чи напівпрозорі — і показує, якою стане сторінка; після цього документ редагується, підписується й зберігається як звичайний.','На телефоні панель закладок закривається дотиком поза нею.']],
   ['1.5.1','2026-12-12',['Програма для Windows: подвійне клацання по PDF у провіднику тепер відкриває цей файл (раніше програма запускалася порожньою). Якщо програма вже відкрита, файл відкривається в тому самому вікні; «Зберегти» (Ctrl+S) записує зміни в той самий файл.']],
   ['1.5.0','2026-12-12',['Програма для Windows: інсталятор `.exe` (без прав адміністратора) і `.msi`; працює без інтернету — бібліотеки, розпізнавання тексту й шрифти всередині.','Іконка програми (червона «PDF» з олівцем); вона ж — значок вкладки браузера.','Перевірка орфографії (F7): помилки в доданому тексті підкреслюються, правим клацанням — варіанти виправлення, «Мій словник», «Пропустити». Типово українська, англійська й російська; ще 19 мов зі списку і свої словники Hunspell (`.dic` + `.aff`, `.oxt`). У програмі для Windows три типові словники вже всередині.','Мова інтерфейсу: українська, англійська або російська (Налаштування → «Мова й правопис»); перемикається без перезавантаження.','Шрифти: Times New Roman, Arial, Calibri, Cambria, Courier New, Georgia, Verdana, Tahoma, Segoe UI, Trebuchet MS, Palatino Linotype (якщо шрифту на пристрої немає — його заміняє вільний шрифт тієї самої ширини) і 17 нових вбудованих шрифтів з кирилицею: Carlito, Cousine, PT Sans, Noto Sans/Serif, Ubuntu, Fira Sans, Lora, EB Garamond, Rubik, Raleway, IBM Plex Sans/Serif, Source Serif 4, Oswald, Pacifico, Bad Script. Новий текст — Times New Roman.','Допомога → «Версії програми» і `docs/FEATURES.md`: що вміє веб-версія, програма для Windows і артефакт Claude (основне й додаткове).','Програма для Windows оновлюється сама до останньої версії: під час запуску й раз на добу перевіряє GitHub Releases, кнопка «Оновити й перезапустити» завантажує інсталятор, перевіряє його підпис і перезапускає програму. Якщо є незбережені зміни, спершу просить зберегти.','Кнопка «Завантажити для Windows»: на стартовому екрані (на комп’ютері з Windows) і в Допомозі → «Версії програми»; одразу завантажує інсталятор останньої версії.','Налаштування: вкладка «Вигляд» тепер «Інтерфейс».']],
   ['1.4.0','2026-12-12',['Режим читання: сторінка на весь екран, гортання стрілками, коліщатком, свайпом; розворот на дві сторінки.','Навігація сторінками: стрілки й перехід на номер сторінки.',"М'який режим для очей: теплі або темні сторінки, вмикання за розкладом.",'Розділ «Допомога»: інструкція, кнопки, клавіші, перевірка оновлень.','Вкладка «Файл»: відкрити, створити документ, зберегти в той самий файл, зберегти як (тип, назва, папка).','Папка для збереження за замовчуванням (Chrome, Edge).','Порядок значків швидкого доступу — перетягуванням мишею.','Текст на кнопках більше не вилазить за межі.']],
