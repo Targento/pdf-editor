@@ -1033,5 +1033,16 @@ self.PDFED_I18N.en = {
 "Стискаю зображення {0} з {1}…": "Compressing picture {0} of {1}…",
 "Як є — без втрати якості": "As is — no loss of quality",
 "Менший розмір файлу (у вікні «Зберегти як» для PDF): великі зображення, наприклад скани, зменшуються до 150 або 100 dpi й зберігаються як JPEG, а зайві службові об’єкти прибираються. Після збереження програма покаже, наскільки зменшився файл. «Як є» зберігає без втрати якості.": "Smaller file (in the “Save as” window, for PDF): large pictures such as scans are scaled down to 150 or 100 dpi and stored as JPEG, and unused service objects are removed. After saving the program shows how much smaller the file got. “As is” saves with no loss of quality.",
-"Збережено. Розмір файлу: {0} → {1}": "Saved. File size: {0} → {1}"
+"Збережено. Розмір файлу: {0} → {1}": "Saved. File size: {0} → {1}",
+"Закрити (Esc)": "Close (Esc)",
+"Закрити пошук": "Close search",
+"Наступний": "Next",
+"Наступний (Enter)": "Next (Enter)",
+"Не знайдено": "Not found",
+"Попередній": "Previous",
+"Попередній (Shift+Enter)": "Previous (Shift+Enter)",
+"Пошук": "Search",
+"Пошук тексту в документі (Ctrl+F)": "Search the document (Ctrl+F)",
+"Пошук у документі": "Search the document",
+"Пошук тексту (Ctrl+F або лупа вгорі): шукає в тексті PDF, у розпізнаному тексті сканів і в доданому тексті; збіги підсвічуються жовтим, поточний — помаранчевим. Enter — наступний, Shift+Enter — попередній, Esc — закрити. Великі й малі літери та пробіли не важливі.": "Text search (Ctrl+F or the magnifier at the top): searches the PDF text, the recognised text of scans and added text; matches are highlighted in yellow, the current one in orange. Enter — next, Shift+Enter — previous, Esc — close. Case and spaces do not matter."
 };
