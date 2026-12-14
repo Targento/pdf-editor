@@ -634,6 +634,20 @@ html.i18n-wait body{visibility:hidden}
     <div class="row" style="justify-content:flex-end"><button class="btn" data-wx="cancel">Скасувати</button><button class="btn pri" data-wx="go">Прибрати</button></div>
   </div>
 </div>
+<div id="scx" class="modal" hidden>
+  <div class="ecard" role="dialog" aria-modal="true" aria-labelledby="scxT" style="width:min(640px,100%)">
+    <div class="shead"><h2 id="scxT">Покращити скан</h2><button class="ib" data-sx="cancel" aria-label="Закрити"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="wmxg"><div class="wmxl">
+      <label class="chk"><input type="checkbox" id="scDesk" checked><span>Вирівняти перекіс<small class="hint" id="scAng"></small></span></label>
+      <label class="chk"><input type="checkbox" id="scEdge" checked><span>Прибрати темні краї</span></label>
+      <div class="f"><span>Колір</span><select id="scMode"><option value="keep">Як є</option><option value="clean" selected>Кольорове, білий фон</option><option value="gray">Сіре</option><option value="bw">Чорно-біле, як ксерокопія</option></select></div>
+      <div class="seg" role="radiogroup" aria-label="Сторінки"><label><input type="radio" name="scPg" value="cur" checked><span>Поточна сторінка</span></label><label><input type="radio" name="scPg" value="all"><span>Усі сторінки</span></label></div>
+    </div>
+      <div class="wmxp" aria-hidden="true"><figure><canvas id="scA"></canvas>Зараз</figure><figure><canvas id="scB"></canvas>Після</figure></div></div>
+    <p class="hint">Сторінка стає зображенням 200 dpi. Додані підписи й текст лишаються. Ctrl+Z повертає як було.</p>
+    <div class="row" style="justify-content:flex-end"><button class="btn" data-sx="cancel">Скасувати</button><button class="btn pri" data-sx="go">Застосувати</button></div>
+  </div>
+</div>
 <div id="svm" class="modal" hidden>
   <div class="ecard" role="dialog" aria-modal="true" aria-labelledby="svT" style="width:min(480px,100%)">
     <h2 id="svT">Зберегти зміни?</h2>
@@ -1845,7 +1859,7 @@ async function makeDocx(list,m,imgsOut){
 const IC={
   select:'<path d="M5 3l13 8-6 1.5L9 19z"/>',
   wm:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/><path d="M9 15a3 3 0 0 0 3 3"/>',
-  hf:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 8h18M3 16h18M7 5.5h4M13 18.5h4"/>',
+  scan:'<path d="M4 7V4h3M17 4h3v3M20 17v3h-3M7 20H4v-3"/><path d="M8 15l3-6 2 4 1-2 2 4"/>',hf:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 8h18M3 16h18M7 5.5h4M13 18.5h4"/>',
   marks:'<path d="M6 3h12v18l-6-4-6 4z"/>',find:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
   sign:'<path d="M3 17c2-1 3-6 5-6s0 6 2 6 3-8 5-8-1 8 2 8c1 0 2-1 4-2"/><path d="M3 21h18"/>',
   text:'<path d="M5 5h14M12 5v14M9 19h6"/>',
@@ -1884,8 +1898,8 @@ const FN={
   open:{l:'Відкрити',t:'Відкрити PDF або зображення (Ctrl+O)'},new:{l:'Створити',t:'Новий документ: формат, орієнтація, кількість сторінок'},append:{l:'Додати PDF',t:'Додати сторінки з іншого PDF у кінець'},blank:{l:'Нова сторінка',t:'Додати чисту сторінку після поточної'},
   print:{l:'Друк',t:'Друк (Ctrl+P)'},save:{l:'Зберегти',t:'Зберегти PDF (Ctrl+S); відкритий з диска файл перезаписується'},saveas:{l:'Зберегти як…',t:'Зберегти як: папка, назва, тип файлу (Ctrl+Shift+S)'},lock:{l:'Захистити',t:'Захистити PDF паролем або PIN-кодом'},
   spell:{l:'Орфографія',t:'Перевірка орфографії: підкреслювати помилки (F7)'},read:{l:'Читати',t:'Режим читання: гортання сторінок (B)'},eye:{l:'Для очей',t:"М'який режим для очей (N)"},
-  help:{l:'Допомога',t:'Допомога: інструкція, версія, оновлення (F1)'},marks:{l:'Закладки',t:'Закладки: зміст документа (K)'},find:{l:'Пошук',t:'Пошук тексту в документі (Ctrl+F)'},wm:{l:'Водяний знак',t:'Водяний знак: додати напис на кожну сторінку або прибрати водяні знаки з PDF'},hf:{l:'Колонтитули',t:'Верхній і нижній колонтитули: номери сторінок, дата, текст на кожній сторінці'},settings:{l:'Налаштування',t:'Налаштування'}};
-const TABS={file:['open','new','save','saveas','print','lock','append','blank','marks','find'],add:['select','sign','text','img','white'],edit:['select','ocr','edit','area','white','text','img','spell','hf','wm'],draw:['select','pen','hl','line','arrow','rect','ellipse','erase']};
+  help:{l:'Допомога',t:'Допомога: інструкція, версія, оновлення (F1)'},marks:{l:'Закладки',t:'Закладки: зміст документа (K)'},find:{l:'Пошук',t:'Пошук тексту в документі (Ctrl+F)'},wm:{l:'Водяний знак',t:'Водяний знак: додати напис на кожну сторінку або прибрати водяні знаки з PDF'},scan:{l:'Покращити скан',t:'Покращити скан: вирівняти, прибрати темні краї, чорно-біле'},hf:{l:'Колонтитули',t:'Верхній і нижній колонтитули: номери сторінок, дата, текст на кожній сторінці'},settings:{l:'Налаштування',t:'Налаштування'}};
+const TABS={file:['open','new','save','saveas','print','lock','append','blank','marks','find'],add:['select','sign','text','img','white'],edit:['select','ocr','edit','area','white','text','img','spell','scan','hf','wm'],draw:['select','pen','hl','line','arrow','rect','ellipse','erase']};
 const TABN={file:'Файл',add:'Додати й підписати',edit:'Редагувати',draw:'Малювання'};
 const QK='pdfed.quick.v1',QDEF=['select','sign','text','pen','white','ocr','print'];
 let quick=null;try{quick=JSON.parse(localStorage.getItem(QK)||'null')}catch{}
@@ -1907,7 +1921,7 @@ function syncPressed(){$$('#tools [data-tool],#ribbon [data-tool]').forEach(b=>b
 function saveQuick(){try{localStorage.setItem(QK,JSON.stringify(quick))}catch{toast('Не вдалося зберегти: сховище браузера недоступне')}renderQuick();renderRibbon();if(!$('#setm').hidden&&setTab==='quick')renderSettings()}
 const fnId=x=>Object.keys(FN).find(k=>k===x);
 function toggleQuick(raw,quiet){const id=fnId(raw);if(!id)return;quick=quick.includes(id)?quick.filter(x=>x!==id):[...quick,id];saveQuick();if(!quiet)toast(quick.includes(id)?`«${FN[id].l}» додано до швидкого доступу`:`«${FN[id].l}» прибрано зі швидкого доступу`)}
-function runFn(id){({find:openFind,wm:openWm,hf:openHf,marks:toggleMarks,quickShow:toggleQuickShow,read:enterReading,eye:toggleEye,help:()=>openHelp(),ocr:()=>edAct('ocrCur'),open:openFile,new:openNew,append:()=>$('#fAppend').click(),blank:()=>addBlank(),print:doPrint,save:quickSave,saveas:()=>openExport(),lock:openLock,settings:()=>openSettings('quick'),spell:toggleSpell})[id]?.()}
+function runFn(id){({scan:openScan,find:openFind,wm:openWm,hf:openHf,marks:toggleMarks,quickShow:toggleQuickShow,read:enterReading,eye:toggleEye,help:()=>openHelp(),ocr:()=>edAct('ocrCur'),open:openFile,new:openNew,append:()=>$('#fAppend').click(),blank:()=>addBlank(),print:doPrint,save:quickSave,saveas:()=>openExport(),lock:openLock,settings:()=>openSettings('quick'),spell:toggleSpell})[id]?.()}
 
 /* ---------- interface language ----------
    The page is written in Ukrainian. For English or Russian, i18n/<lang>.js supplies pairs «Ukrainian text» → translation.
@@ -2280,7 +2294,7 @@ const TAURI=window.__TAURI__?.core?.invoke?window.__TAURI__.core:null;
 const CHANGES=[
   ['1.6.2','2026-12-13',['Вставка підпису з фото: у невисокому вікні (зокрема в програмі для Windows) кнопок «Застосувати» й «Далі» не було видно, і вставити підпис не вдавалося. Тепер вони завжди внизу панелі, а решта панелі прокручується.','Програма для Windows: оновитися можна й з незбереженими змінами. «Оновити й перезапустити» відкриває вікно: «Зберегти й продовжити», «Продовжити без збереження» або «Скасувати».','Програма для Windows: якщо закрити її з незбереженими змінами, вона спитає: «Зберегти», «Вийти без збереження» або «Скасувати».']],
   ['1.6.1','2026-12-13',['Програма для Windows: «Зберегти як» і вибір папки за замовчуванням тепер відкривають звичайні вікна Windows. Раніше вбудоване вікно не пускало в деякі папки (наприклад, Робочий стіл чи Завантаження) з повідомленням «Не вдалося відкрити цю папку… містить системні файли».']],
-  ['1.6.0','2026-12-12',['Бокова панель «Закладки» (значок закладки вгорі або K): зміст документа деревом, як в Adobe Reader. Клацання — перехід до розділу, стрілка — згорнути чи розгорнути. Можна додати закладку на поточну сторінку, перейменувати, видалити (Ctrl+Z повертає). Закладки зберігаються в PDF.','Колонтитули (вкладка «Редагувати» → «Колонтитули»): текст угорі й унизу кожної сторінки — ліворуч, по центру, праворуч; номер сторінки, кількість сторінок, дата, назва файлу; шрифт, розмір, колір, відступи, перший номер, без титульної сторінки. Номери перераховуються самі, коли сторінки видаляють чи переставляють.','Поля PDF-форми (заяви, анкети, бланки з полями): поля підсвічуються блакитним просто на сторінці — клацніть і пишіть, ставте галочки, вибирайте зі списку. Ctrl+Z відміняє. Під час збереження значення записуються в поля, тож файл лишається формою, яку можна дозаповнити в іншій програмі.','Анонімне збереження (у вікні «Зберегти як», увімкнене за замовчуванням): у PDF не записуються автор, назва програми, дати й службові метадані, а у фото всередині документа прибираються дані EXIF (камера, GPS, час зйомки). Якщо зняти галочку, можна вписати назву документа й автора.','Менший розмір файлу (у вікні «Зберегти як» для PDF): великі зображення, наприклад скани, зменшуються до 150 або 100 dpi й зберігаються як JPEG, а зайві службові об’єкти прибираються. Після збереження програма покаже, наскільки зменшився файл. «Як є» зберігає без втрати якості.','Пошук тексту (Ctrl+F або лупа вгорі): шукає в тексті PDF, у розпізнаному тексті сканів і в доданому тексті; збіги підсвічуються жовтим, поточний — помаранчевим. Enter — наступний, Shift+Enter — попередній, Esc — закрити. Великі й малі літери та пробіли не важливі.','Водяний знак (вкладка «Редагувати» → «Водяний знак»): напівпрозорий напис на кожній сторінці («КОПІЯ», «ЗРАЗОК»), шрифт, розмір, колір, прозорість, по діагоналі чи горизонтально. «Знайти й прибрати» знаходить у PDF водяні знаки — і позначені Acrobat чи Word, і звичайні написи на кшталт «ЗРАЗОК» під кутом чи напівпрозорі — і показує, якою стане сторінка; після цього документ редагується, підписується й зберігається як звичайний.','На телефоні панель закладок закривається дотиком поза нею.']],
+  ['1.6.0','2026-12-12',['Бокова панель «Закладки» (значок закладки вгорі або K): зміст документа деревом, як в Adobe Reader. Клацання — перехід до розділу, стрілка — згорнути чи розгорнути. Можна додати закладку на поточну сторінку, перейменувати, видалити (Ctrl+Z повертає). Закладки зберігаються в PDF.','Колонтитули (вкладка «Редагувати» → «Колонтитули»): текст угорі й унизу кожної сторінки — ліворуч, по центру, праворуч; номер сторінки, кількість сторінок, дата, назва файлу; шрифт, розмір, колір, відступи, перший номер, без титульної сторінки. Номери перераховуються самі, коли сторінки видаляють чи переставляють.','Поля PDF-форми (заяви, анкети, бланки з полями): поля підсвічуються блакитним просто на сторінці — клацніть і пишіть, ставте галочки, вибирайте зі списку. Ctrl+Z відміняє. Під час збереження значення записуються в поля, тож файл лишається формою, яку можна дозаповнити в іншій програмі.','Анонімне збереження (у вікні «Зберегти як», увімкнене за замовчуванням): у PDF не записуються автор, назва програми, дати й службові метадані, а у фото всередині документа прибираються дані EXIF (камера, GPS, час зйомки). Якщо зняти галочку, можна вписати назву документа й автора.','Менший розмір файлу (у вікні «Зберегти як» для PDF): великі зображення, наприклад скани, зменшуються до 150 або 100 dpi й зберігаються як JPEG, а зайві службові об’єкти прибираються. Після збереження програма покаже, наскільки зменшився файл. «Як є» зберігає без втрати якості.','Пошук тексту (Ctrl+F або лупа вгорі): шукає в тексті PDF, у розпізнаному тексті сканів і в доданому тексті; збіги підсвічуються жовтим, поточний — помаранчевим. Enter — наступний, Shift+Enter — попередній, Esc — закрити. Великі й малі літери та пробіли не важливі.','Покращити скан (вкладка «Редагувати»): вирівнює перекошену сторінку, прибирає темні краї від сканера й робить фон білим; можна зробити сторінку сірою або чорно-білою, як ксерокопія. Праворуч видно, якою стане сторінка. Ctrl+Z повертає як було.','Водяний знак (вкладка «Редагувати» → «Водяний знак»): напівпрозорий напис на кожній сторінці («КОПІЯ», «ЗРАЗОК»), шрифт, розмір, колір, прозорість, по діагоналі чи горизонтально. «Знайти й прибрати» знаходить у PDF водяні знаки — і позначені Acrobat чи Word, і звичайні написи на кшталт «ЗРАЗОК» під кутом чи напівпрозорі — і показує, якою стане сторінка; після цього документ редагується, підписується й зберігається як звичайний.','На телефоні панель закладок закривається дотиком поза нею.']],
   ['1.5.1','2026-12-12',['Програма для Windows: подвійне клацання по PDF у провіднику тепер відкриває цей файл (раніше програма запускалася порожньою). Якщо програма вже відкрита, файл відкривається в тому самому вікні; «Зберегти» (Ctrl+S) записує зміни в той самий файл.']],
   ['1.5.0','2026-12-12',['Програма для Windows: інсталятор `.exe` (без прав адміністратора) і `.msi`; працює без інтернету — бібліотеки, розпізнавання тексту й шрифти всередині.','Іконка програми (червона «PDF» з олівцем); вона ж — значок вкладки браузера.','Перевірка орфографії (F7): помилки в доданому тексті підкреслюються, правим клацанням — варіанти виправлення, «Мій словник», «Пропустити». Типово українська, англійська й російська; ще 19 мов зі списку і свої словники Hunspell (`.dic` + `.aff`, `.oxt`). У програмі для Windows три типові словники вже всередині.','Мова інтерфейсу: українська, англійська або російська (Налаштування → «Мова й правопис»); перемикається без перезавантаження.','Шрифти: Times New Roman, Arial, Calibri, Cambria, Courier New, Georgia, Verdana, Tahoma, Segoe UI, Trebuchet MS, Palatino Linotype (якщо шрифту на пристрої немає — його заміняє вільний шрифт тієї самої ширини) і 17 нових вбудованих шрифтів з кирилицею: Carlito, Cousine, PT Sans, Noto Sans/Serif, Ubuntu, Fira Sans, Lora, EB Garamond, Rubik, Raleway, IBM Plex Sans/Serif, Source Serif 4, Oswald, Pacifico, Bad Script. Новий текст — Times New Roman.','Допомога → «Версії програми» і `docs/FEATURES.md`: що вміє веб-версія, програма для Windows і артефакт Claude (основне й додаткове).','Програма для Windows оновлюється сама до останньої версії: під час запуску й раз на добу перевіряє GitHub Releases, кнопка «Оновити й перезапустити» завантажує інсталятор, перевіряє його підпис і перезапускає програму. Якщо є незбережені зміни, спершу просить зберегти.','Кнопка «Завантажити для Windows»: на стартовому екрані (на комп’ютері з Windows) і в Допомозі → «Версії програми»; одразу завантажує інсталятор останньої версії.','Налаштування: вкладка «Вигляд» тепер «Інтерфейс».']],
   ['1.4.0','2026-12-12',['Режим читання: сторінка на весь екран, гортання стрілками, коліщатком, свайпом; розворот на дві сторінки.','Навігація сторінками: стрілки й перехід на номер сторінки.',"М'який режим для очей: теплі або темні сторінки, вмикання за розкладом.",'Розділ «Допомога»: інструкція, кнопки, клавіші, перевірка оновлень.','Вкладка «Файл»: відкрити, створити документ, зберегти в той самий файл, зберегти як (тип, назва, папка).','Папка для збереження за замовчуванням (Chrome, Edge).','Порядок значків швидкого доступу — перетягуванням мишею.','Текст на кнопках більше не вилазить за межі.']],
@@ -2462,6 +2476,69 @@ $('#sQ').addEventListener('input',()=>{clearTimeout(sTimer);sTimer=setTimeout(ru
 $('#sQ').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(sHits.length&&$('#sN').textContent!=='…')stepHit(e.shiftKey?-1:1);else{clearTimeout(sTimer);runFind()}}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeFind()}});
 $('#sbar').addEventListener('click',e=>{const a=e.target.closest('[data-s]')?.dataset.s;if(a==='close')closeFind();else if(a)stepHit(a==='next'?1:-1)});
 $('#bFind').addEventListener('click',openFind);
+/* ---------- «Покращити скан» ----------
+   The page is rendered at 200 dpi and cleaned: the skew is found by the projection profile of the dark pixels
+   (the angle where text rows give the sharpest peaks), dark scanner edges are whitened, and the colours are
+   levelled (white paper), turned grey, or made black and white with a local threshold like a photocopy.
+   The result is a new image page in a new document entry, so undo works and added objects stay where they were. */
+function scanSkew(L,W,H){
+  const step=Math.max(1,Math.round(Math.max(W,H)/900)),pts=[];let sum=0,n=0;
+  for(let y=0;y<H;y+=step)for(let x=0;x<W;x+=step){sum+=L[y*W+x];n++}
+  const thr=Math.min(150,sum/n*.6);
+  for(let y=0;y<H;y+=step)for(let x=0;x<W;x+=step)if(L[y*W+x]<thr)pts.push(x,y);
+  if(pts.length<200)return 0;
+  const k=Math.max(1,Math.floor(pts.length/2/60000))*2;
+  const score=a=>{const s=Math.sin(a),c=Math.cos(a),bins=new Map();for(let i=0;i<pts.length;i+=k){const b=Math.round((pts[i+1]*c-pts[i]*s)/step);bins.set(b,(bins.get(b)||0)+1)}let t=0;for(const v of bins.values())t+=v*v;return t};
+  let best=0,bs=-1;for(let d=-6;d<=6.001;d+=.25){const v=score(d*Math.PI/180);if(v>bs){bs=v;best=d}}
+  const c0=best;for(let d=c0-.25;d<=c0+.25;d+=.05){const v=score(d*Math.PI/180);if(v>bs){bs=v;best=d}}
+  return Math.abs(best)<.1?0:best;
+}
+function scanFix(src,o){
+  const W=src.width,H=src.height,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});
+  const lum=id=>{const d=id.data,L=new Uint8Array(W*H);for(let i=0,j=0;i<L.length;i++,j+=4)L[i]=(d[j]*77+d[j+1]*150+d[j+2]*29)>>8;return L};
+  /* dark scanner edges first, while they are still straight: rows and columns from the border that are mostly dark */
+  const c0=document.createElement('canvas');c0.width=W;c0.height=H;const x0c=c0.getContext('2d',{willReadFrequently:true});x0c.drawImage(src,0,0);
+  const s0=x0c.getImageData(0,0,W,H);let L=lum(s0);
+  if(o.edge){const d0=s0.data,rowD=y=>{let n=0;for(let i=0;i<W;i++)if(L[y*W+i]<90)n++;return n/W},colD=i=>{let n=0;for(let y=0;y<H;y++)if(L[y*W+i]<90)n++;return n/H};
+    const white=(xa,ya,xb,yb)=>{for(let y=ya;y<yb;y++)for(let i=xa;i<xb;i++){const j=(y*W+i)*4;d0[j]=d0[j+1]=d0[j+2]=255;L[y*W+i]=255}};
+    const mh=Math.round(H*.15),mw=Math.round(W*.15),pad=k=>k?k+Math.round(Math.min(W,H)*.004):0;let t=0,b=0,l=0,rr=0;
+    while(t<mh&&rowD(t)>.4)t++;while(b<mh&&rowD(H-1-b)>.4)b++;while(l<mw&&colD(l)>.4)l++;while(rr<mw&&colD(W-1-rr)>.4)rr++;
+    white(0,0,W,pad(t));white(0,H-pad(b),W,H);white(0,0,pad(l),H);white(W-pad(rr),0,W,H);x0c.putImageData(s0,0,0)}
+  const ang=o.desk?scanSkew(L,W,H):0;
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);x.save();x.translate(W/2,H/2);x.rotate(-ang*Math.PI/180);x.drawImage(c0,-W/2,-H/2);x.restore();
+  const id=x.getImageData(0,0,W,H),d=id.data;L=lum(id);
+  if(o.mode==='clean'||o.mode==='gray'){const hist=new Uint32Array(256);for(const v of L)hist[v]++;const q=f=>{let s=0;const n=f*L.length;for(let i=0;i<256;i++){s+=hist[i];if(s>=n)return i}return 255};
+    const bp=Math.min(q(.02),80),wp=Math.max(q(.9),bp+60),k=255/(wp-bp);
+    for(let i=0,j=0;i<L.length;i++,j+=4){if(o.mode==='gray'){const v=Math.max(0,Math.min(255,(L[i]-bp)*k));d[j]=d[j+1]=d[j+2]=v}else for(let m=0;m<3;m++)d[j+m]=Math.max(0,Math.min(255,(d[j+m]-bp)*k))}}
+  let bits=null;
+  if(o.mode==='bw'){const I=new Float64Array((W+1)*(H+1));for(let y=0;y<H;y++){let s=0;for(let xx=0;xx<W;xx++){s+=L[y*W+xx];I[(y+1)*(W+1)+xx+1]=I[y*(W+1)+xx+1]+s}}
+    const R=Math.max(4,Math.round(Math.min(W,H)/60)),rb=Math.ceil(W/8);bits=new Uint8Array(rb*H);
+    for(let y=0;y<H;y++){const y0=Math.max(0,y-R),y1=Math.min(H,y+R+1);for(let xx=0;xx<W;xx++){const x0=Math.max(0,xx-R),x1=Math.min(W,xx+R+1);
+      const m=(I[y1*(W+1)+x1]-I[y0*(W+1)+x1]-I[y1*(W+1)+x0]+I[y0*(W+1)+x0])/((y1-y0)*(x1-x0)),v=L[y*W+xx],blk=v<m*.85&&v<190,j=(y*W+xx)*4;
+      d[j]=d[j+1]=d[j+2]=blk?0:255;if(!blk)bits[y*rb+(xx>>3)]|=128>>(xx&7)}}}
+  x.putImageData(id,0,0);return{c,ang,bits};
+}
+let scTok=0;
+function openScan(){if(!state.pages.length){toast('Спершу відкрийте документ');return}endEdit();$('#scx').hidden=false;$('#scx [data-sx=go]').focus();scPreview()}
+const scOpts=()=>({desk:$('#scDesk').checked,edge:$('#scEdge').checked,mode:$('#scMode').value});
+async function scPreview(){const tok=++scTok,p=pageById(curPage()),{w}=dims(p),src=await renderPageCanvas(p,300/w);if(tok!==scTok)return;
+  const a=$('#scA');a.width=src.width;a.height=src.height;a.getContext('2d').drawImage(src,0,0);
+  const big=await renderPageCanvas(p,90/72);if(tok!==scTok)return;const {c,ang}=scanFix(big,scOpts()),b=$('#scB');b.width=src.width;b.height=src.height;b.getContext('2d').drawImage(c,0,0,b.width,b.height);
+  $('#scAng').textContent=$('#scDesk').checked?(ang?' — '+T('нахил {0}°').replace('{0}',ang.toFixed(1).replace('.',',')):' — '+T('рівно')):''}
+$('#scx').addEventListener('change',scPreview);
+$('#scx').addEventListener('click',async e=>{const a=e.target.closest('[data-sx]')?.dataset.sx;if(!a&&e.target.id!=='scx')return;
+  if(a!=='go'){$('#scx').hidden=true;scTok++;return}
+  $('#scx').hidden=true;const o=scOpts(),list=$('#scx input[name=scPg]:checked').value==='all'?state.pages.slice():[pageById(curPage())];
+  const {PDFDocument,pushGraphicsState,popGraphicsState,concatTransformationMatrix,drawObject}=PL;
+  try{const out=await PDFDocument.create({updateMetadata:false}),made=[];
+    for(const [n,p] of list.entries()){busy(true,`Покращую сторінку ${n+1} з ${list.length}…`);const {w,h:hh}=dims(p),src=await renderPageCanvas(p,200/72),{c,bits}=scanFix(src,o),page=out.addPage([w,hh]);
+      let ref;if(bits)ref=out.context.register(out.context.flateStream(bits,{Type:'XObject',Subtype:'Image',Width:c.width,Height:c.height,ColorSpace:'DeviceGray',BitsPerComponent:1}));
+      else ref=(await out.embedJpg(new Uint8Array(await (await new Promise(r=>c.toBlob(r,'image/jpeg',.85))).arrayBuffer()))).ref;
+      const nm=page.node.newXObject('Im',ref);page.pushOperators(pushGraphicsState(),concatTransformationMatrix(w,0,0,hh,0,0),drawObject(nm),popGraphicsState());made.push([p,w,hh])}
+    busy(true,'Записую файл…');const bytes=await out.save(),pdf=await PJ.getDocument({data:bytes.slice()}).promise,d=docs.push({bytes,pdf})-1;
+    snap();made.forEach(([p,w,hh],i)=>Object.assign(p,{d,i,rot:0,base:0,x0:0,y0:0,W:w,H:hh,lines:null}));cache.clear();hiCache.clear();rebuild();
+    toast(list.length>1?`Покращено сторінок: ${list.length}. Ctrl+Z — повернути`:'Сторінку покращено. Ctrl+Z — повернути',5000)}
+  catch(err){console.error(err);toast('Не вдалося обробити сторінку: '+(err.message||err),6000)}finally{busy(false)}});
 function renderHelp(){requestAnimationFrame(()=>$(`#helpm [data-ht="${helpTab}"]`)?.scrollIntoView({block:'nearest',inline:'nearest'}));$$('#helpm [data-ht]').forEach(b=>{b.setAttribute('aria-selected',b.dataset.ht===helpTab);b.tabIndex=b.dataset.ht===helpTab?0:-1});$('#hVer').textContent='версія '+APP_VERSION;$('#helpBody').innerHTML=helpHtml(helpTab);$('#helpBody').scrollTop=0}
 function openHelp(tab){endEdit();if(tab)helpTab=tab;$('#helpm').hidden=false;renderHelp();$(`#helpm [data-ht="${helpTab}"]`).focus()}
 function closeHelp(){$('#helpm').hidden=true;$('#bHelp').focus()}
@@ -2823,7 +2900,7 @@ addEventListener('keydown',e=>{
   if(!$('#helpm').hidden){if(e.key==='Escape'||e.key==='F1'){e.preventDefault();closeHelp()}return}
   if(e.key==='F1'){e.preventDefault();if(!anyModal()){if(reading)exitReading();openHelp()}return}
   if(e.key==='F7'){e.preventDefault();if(!anyModal())toggleSpell();return}
-  for(const id of ['#setm','#lockm','#pwm','#newm','#svm','#hfm','#wmm','#wmx','#updm'])if(!$(id).hidden){if(e.key==='Escape'){if(id==='#svm')afterSave=null;if(id==='#pwm')pwDone(null);else $(id).hidden=true}return}
+  for(const id of ['#setm','#lockm','#pwm','#newm','#svm','#hfm','#wmm','#wmx','#updm','#scx'])if(!$(id).hidden){if(e.key==='Escape'){if(id==='#svm')afterSave=null;if(id==='#pwm')pwDone(null);else $(id).hidden=true}return}
   if(!$('#prm').hidden){if(e.key==='Escape')$('#prm').hidden=true;return}
   if(!$('#exm').hidden){if(e.key==='Escape'){$('#exm').hidden=true;afterSave=null}return}
   if(!$('#crm').hidden){if(e.key==='Escape')closeCrop();else if(e.key==='Enter'&&C){e.preventDefault();applyCrop()}return}
