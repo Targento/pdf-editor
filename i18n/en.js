@@ -1025,5 +1025,13 @@ self.PDFED_I18N.en = {
 "Автор (необов’язково)": "Author (optional)",
 "Анонімно: без автора, назви програми й дат у файлі": "Anonymous: no author, program name or dates in the file",
 "Назва документа (необов’язково)": "Document title (optional)",
-"Анонімне збереження (у вікні «Зберегти як», увімкнене за замовчуванням): у PDF не записуються автор, назва програми, дати й службові метадані, а у фото всередині документа прибираються дані EXIF (камера, GPS, час зйомки). Якщо зняти галочку, можна вписати назву документа й автора.": "Anonymous saving (in the “Save as” window, on by default): the PDF gets no author, program name, dates or service metadata, and photos inside the document lose their EXIF data (camera, GPS, time taken). Untick it to enter a document title and author."
+"Анонімне збереження (у вікні «Зберегти як», увімкнене за замовчуванням): у PDF не записуються автор, назва програми, дати й службові метадані, а у фото всередині документа прибираються дані EXIF (камера, GPS, час зйомки). Якщо зняти галочку, можна вписати назву документа й автора.": "Anonymous saving (in the “Save as” window, on by default): the PDF gets no author, program name, dates or service metadata, and photos inside the document lose their EXIF data (camera, GPS, time taken). Untick it to enter a document title and author.",
+"МБ": "MB",
+"Менший — зображення до 150 dpi": "Smaller — pictures up to 150 dpi",
+"Найменший — зображення до 100 dpi": "Smallest — pictures up to 100 dpi",
+"Розмір файлу": "File size",
+"Стискаю зображення {0} з {1}…": "Compressing picture {0} of {1}…",
+"Як є — без втрати якості": "As is — no loss of quality",
+"Менший розмір файлу (у вікні «Зберегти як» для PDF): великі зображення, наприклад скани, зменшуються до 150 або 100 dpi й зберігаються як JPEG, а зайві службові об’єкти прибираються. Після збереження програма покаже, наскільки зменшився файл. «Як є» зберігає без втрати якості.": "Smaller file (in the “Save as” window, for PDF): large pictures such as scans are scaled down to 150 or 100 dpi and stored as JPEG, and unused service objects are removed. After saving the program shows how much smaller the file got. “As is” saves with no loss of quality.",
+"Збережено. Розмір файлу: {0} → {1}": "Saved. File size: {0} → {1}"
 };
