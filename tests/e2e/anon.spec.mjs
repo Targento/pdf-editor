@@ -1,5 +1,9 @@
 import { test, expect, openPdf, download } from '../fixtures.mjs';
 import { PDFDocument, PDFName, StandardFonts } from 'pdf-lib';
+import { execFileSync } from 'node:child_process';
+import { writeFileSync } from 'node:fs';
+
+const hasQpdf = (() => { try { execFileSync('qpdf', ['--version']); return true; } catch { return false; } })();
 
 // A PDF that tells a lot about who made it: author, program, XMP, page PieceInfo, a comment with its author,
 // and a photo whose JPEG carries an EXIF segment with GPS.
@@ -31,6 +35,7 @@ test('anonymous saving (default): nothing about the author, the program, dates o
   await expect(app.locator('#exAnon')).toBeChecked();
   const { data } = await download(app, () => app.locator('#exGo').click());
   const s = data.toString('latin1');
+  if (hasQpdf) { const f = test.info().outputPath('anon.pdf'); writeFileSync(f, data); execFileSync('qpdf', ['--check', f]); } // the cleaned JPEG and dictionaries are valid (CI has qpdf)
   for (const bad of ['Secret Person', 'SecretScanner', 'Secret title', 'GPS-SECRET', 'pdf-lib', '/Producer', '/Author', '/CreationDate', '/Metadata', '/PieceInfo'])
     expect(s, bad).not.toContain(bad);
   const out = await PDFDocument.load(data, { updateMetadata: false }); // (load would write its own producer otherwise)
