@@ -1,6 +1,6 @@
 {
   "name": "pdf-editor",
-  "version": "1.6.2",
+  "version": "1.7.0",
   "private": true,
   "description": "Браузерний редактор PDF: підпис зі скану, текст, OCR, малювання, експорт, захист паролем",
   "type": "module",
