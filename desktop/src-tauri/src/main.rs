@@ -211,6 +211,22 @@ fn forget_folder(app: tauri::AppHandle) {
 fn free_path(base: String, ext: String, state: tauri::State<'_, Mutex<Opened>>) -> Result<String, String> {
     let mut o = state.lock().unwrap();
     let dir = o.folder.clone().ok_or("папку для збереження не вибрано")?;
+    free_in(&mut o, &dir, &base, &ext)
+}
+
+/// Наступна частина стиснутого документа поруч із першою: та сама папка, вільна назва (і дозвіл туди писати).
+/// `of` — шлях, який щойно повернули save_dialog чи free_path; інших папок ця команда не відкриває.
+#[tauri::command]
+fn sibling_path(of: String, base: String, ext: String, state: tauri::State<'_, Mutex<Opened>>) -> Result<String, String> {
+    let mut o = state.lock().unwrap();
+    if !o.allowed.contains(&of) {
+        return Err("цей файл не вибирали".into());
+    }
+    let dir = Path::new(&of).parent().ok_or("немає папки")?.to_path_buf();
+    free_in(&mut o, &dir, &base, &ext)
+}
+
+fn free_in(o: &mut Opened, dir: &Path, base: &str, ext: &str) -> Result<String, String> {
     if !dir.is_dir() {
         return Err("папки для збереження вже немає".into());
     }
@@ -369,6 +385,7 @@ fn main() {
             read_file,
             write_file,
             save_dialog,
+            sibling_path,
             pick_folder,
             save_folder,
             forget_folder,
