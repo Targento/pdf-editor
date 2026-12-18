@@ -19,7 +19,9 @@ async function makeSkewedScan(app) {
 }
 // what the page on screen looks like: tilt of its text rows (projection profile, as a check of its own),
 // share of dark pixels in the left strip, paper brightness near the bottom
-const measure = app => app.evaluate(() => {
+const measure = async app => {
+  await expect(app.locator('.pg canvas').first()).toBeVisible(); // the picture comes a moment after the page frame
+  return app.evaluate(() => {
   const c = document.querySelector('.pg canvas'), W = c.width, H = c.height, d = c.getContext('2d').getImageData(0, 0, W, H).data, L = new Uint8Array(W * H);
   for (let i = 0, j = 0; i < L.length; i++, j += 4) L[i] = (d[j] * 77 + d[j + 1] * 150 + d[j + 2] * 29) >> 8;
   const ew = Math.round(W * .03); let edge = 0; for (let y = 0; y < H; y++) for (let x = 0; x < ew; x++) if (L[y * W + x] < 90) edge++;
@@ -30,6 +32,7 @@ const measure = app => app.evaluate(() => {
     let t = 0; for (const v of bins.values()) t += v * v; if (t > bs) { bs = t; best = a; } }
   return { ang: best, edge: edge / (H * ew), paper: L[Math.round(H * .97) * W + Math.round(W * .5)] };
 });
+};
 const settle = app => app.waitForTimeout(400); // the page picture is redrawn after a change
 
 test('«Покращити скан»: straightens a 3° page, whitens the dark edge, black and white; Ctrl+Z brings it back', async ({ app }) => {

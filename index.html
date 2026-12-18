@@ -766,8 +766,8 @@ html.i18n-wait body{visibility:hidden}
 <input type="file" id="fSig" accept="image/*" hidden>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js" integrity="sha384-weMABwrltA6jWR8DDe9Jp5blk+tZQh7ugpCsF3JwSA53WZM9/14PjS5LAJNHNjAI" crossorigin="anonymous"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" integrity="sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e" crossorigin="anonymous"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js" integrity="sha384-SnzOobpRMLXZ52iJvZm/C0fYw0OQemTXzTjIsdsfMcrCtCEe9qgzxTd3RSklO5x2" crossorigin="anonymous"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/pdf.min.mjs" integrity="sha384-z/XbAtvhBXJoK+yvYimnFuTCF6/2wTCDSIFD09/HtIfwFtvDKOMdAe5Z3wOChkmW" crossorigin="anonymous"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/pdf.worker.min.mjs" integrity="sha384-vbNBYP03jHFPlgtK4qSXtazEmGfmpTWlSsfq9OiU20MroW/Q9TbaEXiM7PpeWg+6" crossorigin="anonymous"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" integrity="sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG" crossorigin="anonymous"></script>
 <script>
 (()=>{
@@ -775,9 +775,14 @@ html.i18n-wait body{visibility:hidden}
 try{const L=JSON.parse(localStorage.getItem('pdfed.prefs.v1')||'{}').lang;if(L==='en'||L==='ru'){document.documentElement.classList.add('i18n-wait');setTimeout(()=>document.documentElement.classList.remove('i18n-wait'),2500)}}catch{}
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const NS='http://www.w3.org/2000/svg';
-const PL=window.PDFLib,PJ=window.pdfjsLib;
+const PL=window.PDFLib;
+/* pdf.js and its worker are ES modules: they run after this script, so openDoc() waits for them. PJ is set before any PDF is open */
+let PJ=null;
+const pjReady=Promise.all([...document.querySelectorAll('script[type=module][src*="pdfjs-dist"]')].map(s=>new Promise(r=>{s.addEventListener('load',r);s.addEventListener('error',r)})))
+  .then(()=>{if(window.pdfjsLib&&window.pdfjsWorker)PJ=window.pdfjsLib;return !!PJ});
+const LIB_ERR='Не вдалося завантажити бібліотеки PDF. Перевірте інтернет і оновіть сторінку.';
 /* the only way to open a PDF: without isEvalSupported:false a crafted font runs its own code here (CVE-2024-4367) */
-const openDoc=o=>PJ.getDocument({...o,isEvalSupported:false}).promise;
+const openDoc=async o=>{if(!await pjReady)throw new Error(LIB_ERR);return PJ.getDocument({...o,isEvalSupported:false}).promise};
 const uid=()=>Math.random().toString(36).slice(2,10);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -3208,7 +3213,7 @@ addEventListener('keydown',e=>{
 document.fonts.addEventListener?.('loadingdone',()=>{for(const o of state.objs)if(o.t==='text'&&o!==editing?.o){measure(o);fillEl(o,elOf(o.id))}});
 document.fonts.load('16px "Tinos"').catch(()=>{});
 $$('#exm, #bgm, #crm').forEach(m=>m.addEventListener('pointerdown',e=>{if(e.target===m&&m.id==='exm')m.hidden=true}));
-if(!PL||!PJ){toast('Не вдалося завантажити бібліотеки PDF. Перевірте інтернет і оновіть сторінку.',10000)}
+pjReady.then(ok=>{if(!PL||!ok)toast(LIB_ERR,10000)});
 rebuild();
 })();
 </script>
