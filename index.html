@@ -1241,8 +1241,8 @@ function renderProps(){
    +(o.t==='text'?fld('Текст',`<textarea data-k="text" rows="3">${esc(o.text)}</textarea>`):'')
    +(o.t==='img'?`<div class="stackb"><button class="btn pri" data-act="bg">Прибрати фон…</button><button class="btn" data-act="crop">Обрізати / повернути…</button><div class="row" style="margin:0"><button class="btn" data-act="flip">Віддзеркалити</button><button class="btn" data-act="orig">Оригінал</button></div><button class="btn" data-act="tolib">Зберегти в «Мої підписи»</button></div>`:'')
    +fields(o.t,o)
-   +fld(`Поворот <output id="rv">${Math.round(o.r||0)}°</output>`,`<input type="range" data-k="r" min="-180" max="180" step="1" value="${o.r||0}">`)
-   +fld('Прозорість',`<input type="range" data-k="op" min="0.05" max="1" step="0.05" value="${o.op??1}">`)
+   +fld(`Поворот <output id="rv">${Math.round(o.r||0)}°</output>`,`<input type="range" data-k="r" min="-180" max="180" step="1" value="${Number(o.r)||0}">`)
+   +fld('Прозорість',`<input type="range" data-k="op" min="0.05" max="1" step="0.05" value="${Number(o.op??1)}">`)
    +`<div class="grid4"><button class="btn" data-act="front" title="На передній план">Наверх</button><button class="btn" data-act="up">Вище</button><button class="btn" data-act="down">Нижче</button><button class="btn" data-act="back" title="На задній план">Вниз</button></div>`
    +`<div class="row"><button class="btn" data-act="dup">Дублювати</button><button class="btn danger" data-act="del">Видалити</button></div>`;
 }
@@ -3263,7 +3263,7 @@ function renderMarks(){
   if($('#marks').hidden)return;const t=$('#marks .mkt'),ms=marksOf(),cur=state.pages.length?curPage():null;
   if(!ms.length){t.innerHTML=`<p class="mke">${state.pages.length?'У документі немає закладок. Кнопка вгорі додає закладку на поточну сторінку.':'Відкрийте документ: тут з’явиться його зміст.'}</p>`;return}
   const row=(m,lv)=>{const kids=m.kids||[],open=m.open!==false,ok=!!(m.p&&pageById(m.p));
-    return `<div class="mkr${ok&&m.p===cur?' cur':''}" role="treeitem" data-mid="${m.id}" style="--lv:${lv}"${kids.length?` aria-expanded="${open}"`:''}>`
+    return `<div class="mkr${ok&&m.p===cur?' cur':''}" role="treeitem" data-mid="${esc(m.id)}" style="--lv:${lv}"${kids.length?` aria-expanded="${open}"`:''}>`
       +(kids.length?`<button class="mkw" data-mk="tog" tabindex="-1" title="${open?'Згорнути':'Розгорнути'}" aria-label="${open?'Згорнути':'Розгорнути'}">${mkSvg('tog')}</button>`:'<span class="mkw"></span>')
       +`<button class="mkg" data-mk="go" data-noi18n ${ok?'':'disabled'} title="${esc(m.title)}">${esc(m.title)}</button>`
       +`<span class="mka"><button data-mk="ren" title="Перейменувати" aria-label="Перейменувати">${mkSvg('ren')}</button><button data-mk="del" title="Видалити закладку" aria-label="Видалити закладку">${mkSvg('del')}</button></span></div>`
