@@ -1169,18 +1169,29 @@ const loadSets=()=>idb('readonly',s=>s.get('sets')).then(v=>{if(!Array.isArray(v
   sets=v.filter(s=>s&&typeof s.id==='string').map(s=>{const o={id:s.id};for(const k in SET0)o[k]=typeof s[k]===typeof SET0[k]?s[k]:SET0[k];o.sig=goodUrl(o.sig);o.stamp=goodUrl(o.stamp);return o});if(tool==='sign'&&!sel)renderProps()}).catch(()=>{});
 /* objects drawn small in a dialog, the same way as on the page */
 function mini(host,objs,k,ox=0,oy=0){host.textContent='';const z0=z;z=k;for(const o of objs){const el=makeEl({...o,id:'pv',x:o.x+ox,y:o.y+oy});delete el.dataset.id;el.style.outline='none';host.append(el)}z=z0}
-/* a row of pictures from the library to choose from */
-function pickHtml(cur,extra){return extra+sigs.map(s=>`<button type="button" class="checker" data-pick="${esc(s.url)}" aria-pressed="${s.url===cur}" aria-label="Вибрати зображення"><img src="${esc(s.url)}" alt=""></button>`).join('')+(cur&&!sigs.some(s=>s.url===cur)?`<button type="button" class="checker" data-pick="${esc(cur)}" aria-pressed="true" aria-label="Вибрати зображення"><img src="${esc(cur)}" alt=""></button>`:'')}
+/* a row of pictures from the library to choose from. Names and pictures come from storage, so these lists are built from
+   nodes, never as HTML text; a button holds only its number in picks */
+const picks=new Map();
+function pickRow(host,cur,none){const L=['',...sigs.map(s=>s.url)];if(cur&&!L.includes(cur))L.push(cur);picks.set(host,L);host.textContent='';
+  L.forEach((u,i)=>{const b=document.createElement('button');b.type='button';b.dataset.pick=i;b.setAttribute('aria-pressed',u===cur);
+    if(u){b.className='checker';b.setAttribute('aria-label',T('Вибрати зображення'));const m=new Image();m.alt='';m.src=u;b.append(m)}else b.textContent=none;host.append(b)})}
+const picked=b=>picks.get(b.parentElement)[+b.dataset.pick]||'';
+const setIcon=d=>{const g=document.createElementNS(NS,'svg'),p=document.createElementNS(NS,'path');g.setAttribute('class','i');g.setAttribute('viewBox','0 0 24 24');p.setAttribute('d',d);g.append(p);return g};
+function listSets(){const host=$('#props .setl');if(!host)return;
+  for(const s of sets){const row=document.createElement('div'),mk=(k,cls,t)=>{const b=document.createElement('button');b.className=cls;b.dataset[k]=s.id;b.title=t;row.append(b);return b};
+    mk('set','btn',T('Поставити цей набір')).textContent=s.name;
+    let b=mk('sedit','ib',T('Змінити набір'));b.setAttribute('aria-label',b.title);b.append(setIcon('m4 20 1-4L16 5l3 3L8 19z'));
+    b=mk('setdel','ib',T('Видалити набір'));b.setAttribute('aria-label',b.title);b.append(setIcon('M6 6l12 12M18 6 6 18'));host.append(row)}}
 let fsE=null,fsTok=0;
 function openSet(id){const S=sets.find(x=>x.id===id);fsE={...SET0,sw:prefs.sigW,sig:sigs[0]?.url||'',...structuredClone(S||{})};
   for(const el of $$('#fsm [data-fk]'))if(el.type==='checkbox')el.checked=!!fsE[el.dataset.fk];else el.value=fsE[el.dataset.fk];
   fsPicks();$('#fsm').hidden=false;$('#fsm [data-fk=name]').focus();fsPreview()}
-function fsPicks(){const none=v=>`<button type="button" data-pick="" aria-pressed="${!v}">Без</button>`;$('#fsSig').innerHTML=pickHtml(fsE.sig,none(fsE.sig));$('#fsStamp').innerHTML=pickHtml(fsE.stamp,none(fsE.stamp))}
+function fsPicks(){pickRow($('#fsSig'),fsE.sig,T('Без'));pickRow($('#fsStamp'),fsE.stamp,T('Без'))}
 function fsRead(){for(const el of $$('#fsm [data-fk]')){const k=el.dataset.fk;if(el.type==='checkbox')fsE[k]=el.checked;else if(el.type==='number'){const v=parseFloat(el.value);fsE[k]=isFinite(v)?clamp(v,+el.min,+el.max):SET0[k]}else fsE[k]=el.value}}
 async function fsPreview(){const tok=++fsTok;fsRead();const L=await setParts(fsE);if(tok!==fsTok)return;const h=$('#fsPv'),k=Math.min(1.4,(h.clientWidth-24)/L.W,(h.clientHeight-16)/L.H);mini(h,L.out,k,(h.clientWidth/k-L.W)/2,(h.clientHeight/k-L.H)/2)}
 $('#fsm').addEventListener('input',fsPreview);
 $('#fsm').addEventListener('click',async e=>{const b=e.target.closest('[data-pick]');
-  if(b){fsE[b.closest('#fsSig')?'sig':'stamp']=b.dataset.pick;fsPicks();fsPreview();return}
+  if(b){fsE[b.closest('#fsSig')?'sig':'stamp']=picked(b);fsPicks();fsPreview();return}
   const a=e.target.closest('[data-fs]')?.dataset.fs;if(!a&&e.target.id!=='fsm')return;
   if(a!=='save'){$('#fsm').hidden=true;return}
   fsRead();if(!fsE.sig&&!fsE.stamp&&!fsE.post.trim()&&!fsE.fio.trim()){toast('Додайте в набір підпис, печатку, посаду чи ПІБ');return}
@@ -1213,7 +1224,7 @@ function signPanel(){
   <button class="btn pri wide" data-act="sigscan">Додати скан підпису…</button>
   <p class="hint">Найкраще: синя ручка на чистому білому аркуші, фото без тіні, підпис крупно.</p>
   <h3>Набори</h3><p class="hint">Посада, підпис, печатка, ПІБ і дата одним клацанням.</p>
-  <div class="setl">${sets.map(s=>`<div><button class="btn" data-set="${esc(s.id)}" title="Поставити цей набір">${esc(s.name)}</button><button class="ib" data-sedit="${esc(s.id)}" title="Змінити набір" aria-label="Змінити набір"><svg class="i" viewBox="0 0 24 24"><path d="m4 20 1-4L16 5l3 3L8 19z"/></svg></button><button class="ib" data-setdel="${esc(s.id)}" title="Видалити набір" aria-label="Видалити набір"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>`).join('')}</div>
+  <div class="setl"></div>
   <button class="btn wide" data-act="setnew">Новий набір…</button>
   <h3>Або намалюйте мишкою чи пальцем</h3><canvas id="pad" width="700" height="280"></canvas>
   <div class="row" style="align-items:center"><input type="color" id="padC" value="#1d2f8c" aria-label="Колір чорнила"><button class="btn" data-act="padclr">Очистити</button><button class="btn" data-act="padsave">Зберегти</button></div>`;
@@ -1224,7 +1235,7 @@ function renderProps(){
   if(!o&&areaSel){P.innerHTML=AREA;return}
   if(!o&&(tool==='edit'||tool==='area'||(mode==='edit'&&tool==='select'))){P.innerHTML=editPanel();return}
   if(!o&&tool==='erase'){P.innerHTML='<h2>Гумка</h2><p class="hint">Клацніть або проведіть по малюнку пером, лінії, стрілці, маркеру чи фігурі, щоб стерти їх. Підписи, зображення й текст гумка не чіпає. Ctrl+Z повертає стерте.</p>';return}
-  if(!o){P.innerHTML=tool==='sign'?signPanel():defs[tool]?`<h2>${TOOLN[tool]}</h2><p class="hint">Налаштування для нових об'єктів.</p>${fields(tool,defs[tool])}`:HELP;bindPad();return}
+  if(!o){P.innerHTML=tool==='sign'?signPanel():defs[tool]?`<h2>${TOOLN[tool]}</h2><p class="hint">Налаштування для нових об'єктів.</p>${fields(tool,defs[tool])}`:HELP;bindPad();listSets();return}
   P.innerHTML=`<h2>${o.kind?TOOLN[o.kind]:NAMES[o.t]}</h2><p class="hint">${o.t==='text'?'Двічі клацніть текст на сторінці або редагуйте тут.':o.t==='img'?'Тягніть кути, щоб змінити розмір; Shift вимикає пропорції.':'Тягніть за маркери, щоб змінити розмір.'}</p>`
    +(o.g?'<p class="hint">Це частина набору: усі частини рухаються, копіюються й видаляються разом.</p><button class="btn wide" data-act="ungroup" style="margin-bottom:12px">Розділити набір</button>':'')
    +(o.t==='text'?fld('Текст',`<textarea data-k="text" rows="3">${esc(o.text)}</textarea>`):'')
@@ -2983,7 +2994,7 @@ const viPages=V=>state.pages.filter((p,k)=>!(V.sf&&k===0)&&!(V.sl&&k===state.pag
 function viSync(){const V=state.vi;if(!V&&!state.objs.some(o=>o.vi))return;state.objs=state.objs.filter(o=>!o.vi);if(!V)return;
   for(const p of viPages(V))viParts(V,p).forEach((o,j)=>state.objs.push({...o,id:`vi-${p.id}-${j}`,vi:1,p:p.id}))}
 let viE=null;
-function viPicks(){$('#viPick').innerHTML=pickHtml(viE.url,`<button type="button" data-pick="" aria-pressed="${!viE.url}">Текстом</button>`);$('#viTxtF').hidden=!!viE.url}
+function viPicks(){pickRow($('#viPick'),viE.url,T('Текстом'));$('#viTxtF').hidden=!!viE.url}
 function openVi(){if(!state.pages.length){toast('Спершу відкрийте документ');return}endEdit();
   /* the picture itself stays out of state (undo copies state as text): it is found again by its id */
   const V=state.vi,im=V?.img&&imgs.get(V.img);viE={...VI0,dateT:today(),...structuredClone(V||{}),url:V?(im?[...urlCache].find(([,i])=>i===V.img)?.[0]||im.cur.toDataURL('image/png'):''):sigs[0]?.url||''};
@@ -2996,7 +3007,7 @@ let viTok=0;
 async function viPreview(){const tok=++viTok;viRead();viE.img=viE.url?await urlImg(viE.url):null;await Promise.all(['Marck Script','Times New Roman'].map(f=>document.fonts.load(fontStr({font:f},20)).catch(()=>{})));
   if(tok!==viTok)return;const h=$('#viPv'),p=pageById(curPage()),d=dims(p),k=h.clientWidth/d.w;mini(h,viParts(viE,p),k,0,h.clientHeight/k-d.h)}
 $('#vim').addEventListener('input',e=>{if(e.target.id!=='viPadC')viPreview()});
-$('#vim').addEventListener('click',async e=>{const b=e.target.closest('[data-pick]');if(b){viE.url=b.dataset.pick;viPicks();viPreview();return}
+$('#vim').addEventListener('click',async e=>{const b=e.target.closest('[data-pick]');if(b){viE.url=picked(b);viPicks();viPreview();return}
   const a=e.target.closest('[data-vi]')?.dataset.vi;if(!a&&e.target.id!=='vim')return;const pad=$('#viPad');
   if(a==='padclr'){pad.getContext('2d').clearRect(0,0,pad.width,pad.height);return}
   if(a==='padsave'){const t=trimCanvas(pad);if(!t){toast('Спершу намалюйте підпис у полі');return}saveSig(t);pad.getContext('2d').clearRect(0,0,pad.width,pad.height);viE.url=sigs[0].url;$('#viDraw').open=false;viPicks();viPreview();return}

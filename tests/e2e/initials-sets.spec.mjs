@@ -96,3 +96,19 @@ test('signature set: made once, placed with one click, moves as one, survives a 
   await expect(parts).toHaveCount(4);
   expect((await PDFDocument.load(await saved(app))).getPageCount()).toBe(1);
 });
+
+test('signature set: a name with HTML in it stays plain text', async ({ app }) => {
+  const bad = '<img src=x onerror="window.__hit=1">"\'';
+  await app.locator('#ribbon [data-tool=sign]').click();
+  await app.locator('#props [data-act=setnew]').click();
+  await app.locator('#fsm [data-fk=name]').fill(bad);
+  await app.locator('#fsm [data-fk=fio]').fill('Тест');
+  await app.locator('#fsm [data-fs=save]').click();
+  await expect(app.locator('#props [data-set]')).toHaveText(bad);
+  await app.locator('#props [data-sedit]').click();
+  await expect(app.locator('#fsm [data-fk=name]')).toHaveValue(bad);
+  await app.locator('#fsm [data-fs=cancel]').first().click();
+  await app.locator('#props [data-setdel]').click();
+  await expect(app.locator('#props [data-set]')).toHaveCount(0);
+  expect(await app.evaluate(() => window.__hit)).toBeUndefined();
+});
