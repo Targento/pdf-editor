@@ -45,6 +45,11 @@ catch (e) { fail('translations: ' + (e.stderr || e.stdout || e.message).toString
 // 2d. PDFs are opened only through openDoc(), which forbids pdf.js to generate code (CVE-2024-4367)
 if ((html.match(/getDocument/g) || []).length !== 1 || !html.includes('return PJ.getDocument({...o,isEvalSupported:false}).promise};')) fail('index.html: open PDFs only with openDoc(), it turns off code generation in pdf.js');
 
+// 2e. after a release the deploy refreshes the cache of the very address the page reads for updates
+const feedRef = html.match(/const UPDATE_URL=`https:\/\/cdn\.jsdelivr\.net\/gh\/\$\{REPO\}@([\w.-]+)\/version\.json`/)?.[1];
+const purged = (await readFile('.github/workflows/deploy.yml', 'utf8')).match(/FEED: gh\/\$\{\{ github\.repository \}\}@([\w.-]+)\/version\.json/)?.[1];
+if (!feedRef || feedRef !== purged) fail(`deploy.yml refreshes the update feed @${purged}, but index.html reads @${feedRef}`);
+
 // 3. versions agree everywhere
 const vj = JSON.parse(await readFile('version.json', 'utf8'));
 const pj = JSON.parse(await readFile('package.json', 'utf8'));

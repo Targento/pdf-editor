@@ -113,4 +113,17 @@ jobs:
           npx playwright test --project=chromium --grep @smoke
       - name: Refresh the update feed cache
         if: matrix.env == 'prod'
-        run: curl -fsS "https://purge.jsdelivr.net/gh/${{ github.repository }}@latest/version.json" || true
+        env:
+          PROD: ${{ needs.build.outputs.prod_ref }}
+          FEED: gh/${{ github.repository }}@main/version.json # the address the page reads: UPDATE_URL in index.html
+        run: |
+          v=$(node -p "require('./version.json').version")
+          # main may already hold a version that is not released yet: do not announce it before prod has it
+          if [ "$PROD" != "v$v" ]; then echo "Prod is ${PROD:-empty}, main is $v: the feed is left as it is"; exit 0; fi
+          for i in 1 2 3 4 5; do
+            curl -fsS "https://purge.jsdelivr.net/$FEED" >/dev/null || true
+            sleep 10
+            got=$(curl -fsS "https://cdn.jsdelivr.net/$FEED" | node -p "JSON.parse(require('fs').readFileSync(0, 'utf8')).version" || true)
+            if [ "$got" = "$v" ]; then echo "The update feed says $v"; exit 0; fi
+          done
+          echo "::warning::The update feed still says ${got:-nothing}, not $v: users will hear about the update later (the cache lives up to 12 hours)"
