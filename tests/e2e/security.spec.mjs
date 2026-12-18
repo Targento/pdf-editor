@@ -1,6 +1,9 @@
 import { test, expect, openPdf } from '../fixtures.mjs';
 import { makeEvilPdf } from '../evil-pdf.mjs';
 
+// Firefox reports the broken font of the attack file itself
+test.use({ expectedConsole: /downloadable font: / });
+
 test('code hidden in a PDF font does not run', async ({ app }) => {
   // the same file does run its code when pdf.js may generate code: proves that the test file is a real attack.
   // pdf.js keeps this switch per document, so the check cannot leak into the app itself

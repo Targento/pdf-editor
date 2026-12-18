@@ -21,11 +21,13 @@ const MINI_DICTS = {
 };
 
 export const test = base.extend({
+  // console messages a test expects (a RegExp); uncaught page errors always fail the test
+  expectedConsole: [null, { option: true }],
   // page with console-error collection; fails the test on uncaught page errors
-  app: async ({ page }, use) => {
+  app: async ({ page, expectedConsole }, use) => {
     const errors = [];
     page.on('pageerror', e => errors.push(String(e)));
-    page.on('console', m => { if (m.type() === 'error' && !/favicon|Failed to load resource/.test(m.text())) errors.push(m.text()); });
+    page.on('console', m => { if (m.type() === 'error' && !/favicon|Failed to load resource/.test(m.text()) && !expectedConsole?.test(m.text())) errors.push(m.text()); });
     // native file dialogs cannot be driven headless: tests use the download path unless a test mocks the pickers
     await page.addInitScript(() => { if (!window.__keepPickers) { delete window.showSaveFilePicker; delete window.showOpenFilePicker; } });
     // never reach the real update server from tests
