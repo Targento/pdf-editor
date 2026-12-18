@@ -377,7 +377,16 @@ body.reading #toast{bottom:84px}
 .hfg input{width:100%;min-width:0;min-height:38px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-size:15px}
 .hfins{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:14px}.hfins>span{font-size:13px;color:var(--mute);margin-right:2px}.hfins .btn{min-height:32px;padding:0 10px;font-size:13px}
 .hfo{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px 10px;margin-bottom:10px}.hfo .f{margin:0}
-.obj.hf,.obj.wm{pointer-events:none}
+.obj.hf,.obj.wm,.obj.vi{pointer-events:none}
+.obj.grp{outline:1px dashed var(--acc)}
+/* initials and signature set dialogs */
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin:0 0 12px}
+.pick button{height:62px;border:1px solid var(--line);border-radius:8px;padding:5px;display:grid;place-items:center;font-size:13px;background-color:var(--panel)}
+.pick button[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}.pick button.checker{background-color:transparent}
+.pick img{max-width:100%;max-height:50px}
+.pvbox{position:relative;border:1px solid var(--line);border-radius:10px;background:#fff;overflow:hidden;margin-bottom:12px;pointer-events:none}
+.setl{display:grid;gap:6px;margin:8px 0}.setl>div{display:flex;gap:6px}.setl .btn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;justify-content:flex-start}
+#viPad{width:100%;aspect-ratio:4/1;border:1px dashed var(--line);border-radius:8px;background:#fff;touch-action:none;cursor:crosshair;display:block;margin:8px 0}
 .wmpv{display:grid;place-items:center;height:150px;border:1px solid var(--line);border-radius:10px;background:#fff;overflow:hidden;margin-bottom:12px}
 .wmpv span{white-space:nowrap;line-height:1}
 .wmxg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:start;margin-bottom:10px}
@@ -385,6 +394,8 @@ body.reading #toast{bottom:84px}
 .wmxp{display:flex;gap:8px}.wmxp figure{margin:0;text-align:center;font-size:12px;color:var(--mute)}
 .wmxp canvas{display:block;width:130px;height:auto;border:1px solid var(--line);border-radius:6px;background:#fff;margin-bottom:4px}
 @media(max-width:600px){.wmxg{grid-template-columns:1fr}}
+.wsp{display:flex;gap:10px;margin-bottom:12px}.wsp figure{flex:1;min-width:0;margin:0;text-align:center;font-size:12px;color:var(--mute)}
+.wsp canvas{display:block;max-width:100%;max-height:46vh;margin:0 auto 4px;border:1px solid var(--line);border-radius:6px;background:#fff}#wsA{cursor:crosshair}
 .wmrm{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}.wmrm h3{font-size:15px;margin:0 0 4px}
 @media(max-width:560px){.hfg{grid-template-columns:minmax(0,1fr)}.hfg>b{display:none}.hfg>span{margin-top:6px}}
 .ln{position:absolute;outline:1px dashed rgba(29,111,242,.6);background:rgba(29,111,242,.05);cursor:text;border-radius:2px}
@@ -645,6 +656,48 @@ html.i18n-wait body{visibility:hidden}
     <div class="row" style="justify-content:flex-end;flex-wrap:wrap"><button class="btn" data-hf="remove" style="margin-right:auto">Прибрати колонтитули</button><button class="btn" data-hf="cancel">Скасувати</button><button class="btn pri" data-hf="apply">Застосувати</button></div>
   </div>
 </div>
+<div id="vim" class="modal" hidden>
+  <div class="ecard" role="dialog" aria-modal="true" aria-labelledby="viT" style="width:min(640px,100%)">
+    <div class="shead"><h2 id="viT">Ініціали й дата на кожній сторінці</h2><button class="ib" data-vi="cancel" aria-label="Закрити"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <p class="hint">Виберіть ініціали чи підпис: вони стануть унизу сторінок разом із датою.</p>
+    <div class="pick" id="viPick"></div>
+    <label class="f" id="viTxtF"><span>Ініціали текстом</span><input type="text" data-vk="txt" maxlength="40" spellcheck="false" placeholder="Наприклад: І. П."></label>
+    <details id="viDraw" style="margin-bottom:12px"><summary>Намалювати ініціали мишкою чи пальцем</summary><canvas id="viPad" width="800" height="200"></canvas>
+      <div class="row" style="align-items:center;margin:0"><input type="color" id="viPadC" value="#1d2f8c" aria-label="Колір чорнила"><button class="btn" data-vi="padclr">Очистити</button><button class="btn" data-vi="padsave">Зберегти</button></div></details>
+    <div class="hfo">
+      <label class="chk" style="align-self:end;min-height:44px"><input type="checkbox" data-vk="date"><span>Ставити дату</span></label>
+      <label class="f"><span>Дата</span><input type="text" data-vk="dateT" maxlength="30" spellcheck="false"></label>
+      <div class="f" style="grid-column:span 2"><span>Місце внизу сторінки</span><div class="seg" role="radiogroup" aria-label="Місце внизу сторінки" style="margin:0">
+        <label><input type="radio" name="vip" value="l"><span>Ліворуч</span></label><label><input type="radio" name="vip" value="c"><span>По центру</span></label><label><input type="radio" name="vip" value="r"><span>Праворуч</span></label></div></div></div>
+    <div class="hfo">
+      <label class="f"><span>Висота, мм</span><input type="number" data-vk="h" min="3" max="40" step="1"></label>
+      <label class="f"><span>Відступ знизу, мм</span><input type="number" data-vk="mb" min="0" max="100" step="1"></label>
+      <label class="f"><span>Відступ збоку, мм</span><input type="number" data-vk="mx" min="0" max="100" step="1"></label></div>
+    <div class="row wrap" style="margin-bottom:12px"><label class="chk"><input type="checkbox" data-vk="sf"><span>Не ставити на першій сторінці</span></label><label class="chk"><input type="checkbox" data-vk="sl"><span>Не ставити на останній (там повний підпис)</span></label></div>
+    <div class="pvbox" id="viPv" aria-hidden="true" style="height:110px"></div>
+    <div class="row" style="justify-content:flex-end;flex-wrap:wrap"><button class="btn" data-vi="off" style="margin-right:auto">Прибрати ініціали</button><button class="btn" data-vi="cancel">Скасувати</button><button class="btn pri" data-vi="apply">Застосувати</button></div>
+  </div>
+</div>
+<div id="fsm" class="modal" hidden>
+  <div class="ecard" role="dialog" aria-modal="true" aria-labelledby="fsT" style="width:min(640px,100%)">
+    <div class="shead"><h2 id="fsT">Набір для підпису</h2><button class="ib" data-fs="cancel" aria-label="Закрити"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <p class="hint">Посада, підпис, печатка, ПІБ і дата стають на сторінку одним клацанням. Набір зберігається лише в цьому браузері на цьому пристрої.</p>
+    <label class="f"><span>Назва набору</span><input type="text" data-fk="name" maxlength="60" spellcheck="false" placeholder="Наприклад: Директор ТОВ"></label>
+    <h3>Підпис</h3><div class="pick" id="fsSig"></div>
+    <h3>Печатка</h3><div class="pick" id="fsStamp"></div>
+    <p class="hint">Зображення беруться з «Мої підписи». Печатку додайте туди так само, як скан підпису.</p>
+    <div class="hfo">
+      <label class="f"><span>Посада</span><textarea data-fk="post" rows="2" maxlength="200" spellcheck="false"></textarea></label>
+      <label class="f"><span>ПІБ</span><textarea data-fk="fio" rows="2" maxlength="100" spellcheck="false"></textarea></label></div>
+    <div class="hfo">
+      <label class="f"><span>Ширина підпису, мм</span><input type="number" data-fk="sw" min="10" max="150" step="1"></label>
+      <label class="f"><span>Ширина печатки, мм</span><input type="number" data-fk="dw" min="10" max="100" step="1"></label>
+      <label class="f"><span>Розмір тексту, pt</span><input type="number" data-fk="size" min="6" max="30" step="1"></label>
+      <label class="chk" style="align-self:end;min-height:44px"><input type="checkbox" data-fk="date"><span>Ставити поточну дату</span></label></div>
+    <div class="pvbox" id="fsPv" aria-hidden="true" style="height:170px"></div>
+    <div class="row" style="justify-content:flex-end"><button class="btn" data-fs="cancel">Скасувати</button><button class="btn pri" data-fs="save">Зберегти набір</button></div>
+  </div>
+</div>
 <div id="wmm" class="modal" hidden>
   <div class="ecard" role="dialog" aria-modal="true" aria-labelledby="wmT" style="width:min(560px,100%)">
     <div class="shead"><h2 id="wmT">Водяний знак</h2><button class="ib" data-wm="cancel" aria-label="Закрити"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
@@ -662,7 +715,7 @@ html.i18n-wait body{visibility:hidden}
     <label class="chk" style="margin-bottom:14px"><input type="checkbox" data-wk="bold"> Жирний</label>
     <div class="row" style="justify-content:flex-end;flex-wrap:wrap"><button class="btn" data-wm="off" style="margin-right:auto">Прибрати мій знак</button><button class="btn" data-wm="cancel">Скасувати</button><button class="btn pri" data-wm="apply">Застосувати</button></div>
     <div class="wmrm"><h3>Прибрати водяні знаки з PDF</h3><p class="hint">Програма знайде написи на кшталт «ЗРАЗОК» чи «КОПІЯ» та водяні знаки, які поставили Acrobat, Word та інші програми, і покаже, що можна прибрати. Після цього з документом працюєте як зі звичайним.</p>
-      <button class="btn" data-wm="strip">Знайти й прибрати</button></div>
+      <div class="row wrap" style="margin:0"><button class="btn" data-wm="strip">Знайти й прибрати</button><button class="btn" data-wm="scan">Прибрати зі скану…</button></div></div>
   </div>
 </div>
 <div id="wmx" class="modal" hidden>
@@ -671,8 +724,19 @@ html.i18n-wait body{visibility:hidden}
     <p class="hint">Позначте, що прибрати. Праворуч видно, якою стане сторінка.</p>
     <div class="wmxg"><div class="wmxl" id="wmxL"></div>
       <div class="wmxp" aria-hidden="true"><figure><canvas id="wmxA"></canvas>Зараз</figure><figure><canvas id="wmxB"></canvas>Після</figure></div></div>
-    <p class="hint">Знак, що є частиною скану чи фото, так не прибрати: накрийте його «Замазкою».</p>
+    <p class="hint">Знак, що є частиною скану чи фото, прибирає інша кнопка: «Водяний знак» → «Прибрати зі скану…».</p>
     <div class="row" style="justify-content:flex-end"><button class="btn" data-wx="cancel">Скасувати</button><button class="btn pri" data-wx="go">Прибрати</button></div>
+  </div>
+</div>
+<div id="wsx" class="modal" hidden>
+  <div class="ecard" role="dialog" aria-modal="true" aria-labelledby="wsT" style="width:min(720px,100%)">
+    <div class="shead"><h2 id="wsT">Прибрати водяний знак зі скану</h2><button class="ib" data-ws="cancel" aria-label="Закрити"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <p class="hint" id="wsMsg" aria-live="polite"></p>
+    <div class="wsp"><figure><canvas id="wsA"></canvas>Зараз: клацніть знак, щоб указати його колір</figure><figure><canvas id="wsB"></canvas>Після</figure></div>
+    <label class="f"><span>Сила</span><input type="range" id="wsK" min="2" max="30" step="1" value="10"></label>
+    <div class="seg" role="radiogroup" aria-label="Сторінки"><label><input type="radio" name="wsPg" value="cur" checked><span>Поточна сторінка</span></label><label><input type="radio" name="wsPg" value="all"><span>Усі сторінки</span></label></div>
+    <p class="hint">Сторінка стає зображенням 200 dpi; сторінки, де знака немає, не змінюються. Усе обробляється на цьому пристрої. Перевірте текст під знаком: дрібні й бліді літери можуть посвітлішати. Ctrl+Z повертає як було.</p>
+    <div class="row" style="justify-content:flex-end"><button class="btn" data-ws="cancel">Скасувати</button><button class="btn pri" data-ws="go">Прибрати</button></div>
   </div>
 </div>
 <div id="scx" class="modal" hidden>
@@ -818,6 +882,7 @@ function redo(){endEdit();if(!redoS.length)return;undoS.push(JSON.stringify(stat
 /* ---------- helpers ---------- */
 const pageById=id=>state.pages.find(p=>p.id===id);
 const objById=id=>state.objs.find(o=>o.id===id);
+const auto=o=>!!(o.hf||o.wm||o.vi);/* made by a dialog on every page (header and footer, watermark, initials), not by hand */
 const elOf=id=>document.querySelector(`.obj[data-id="${id}"]`);
 const layerOf=pid=>document.querySelector(`.pw[data-id="${pid}"] .layer`);
 const tot=p=>(p.base+p.rot)%360;
@@ -883,7 +948,7 @@ async function drawPage(wrap){
   }
   const now=wrap.querySelector('.pg');if(!now)return;now.querySelector('canvas')?.remove();now.prepend(c);
 }
-function rebuild(){hfSync();wmSync();buildPages();renderProps();updUndo();updNav();renderMarks();$('#info').textContent=state.pages.length?`${docName} · ${state.pages.length} стор.`:''}
+function rebuild(){hfSync();wmSync();viSync();buildPages();renderProps();updUndo();updNav();renderMarks();$('#info').textContent=state.pages.length?`${docName} · ${state.pages.length} стор.`:''}
 function pageAct(pid,a){
   const i=state.pages.findIndex(p=>p.id===pid);if(i<0)return;const p=state.pages[i];const L=state.pages;snap();
   if(a==='up'&&i>0)[L[i-1],L[i]]=[L[i],L[i-1]];
@@ -905,7 +970,7 @@ function renderObjs(){
   if(areaSel){const l=layerOf(areaSel.pid);if(l){const d=document.createElement('div');d.className='area';l.append(d);placeArea(d)}}
 }
 function placeArea(d){const s=areaSel;Object.assign(d.style,{left:s.x*z+'px',top:s.y*z+'px',width:s.w*z+'px',height:s.h*z+'px'})}
-function makeEl(o){const el=document.createElement('div');el.className='obj t-'+o.t+(o.hf?' hf':'')+(o.wm?' wm':'');el.dataset.id=o.id;fillEl(o,el);if(o.id===sel){el.classList.add('sel');addHandles(el,o)}return el}
+function makeEl(o){const el=document.createElement('div');el.className='obj t-'+o.t+(o.hf?' hf':'')+(o.wm?' wm':'')+(o.vi?' vi':'');el.dataset.id=o.id;fillEl(o,el);if(o.id===sel){el.classList.add('sel');addHandles(el,o)}return el}
 function fillEl(o,el){
   if(!el)return;
   el.style.cssText=`left:${o.x*z}px;top:${o.y*z}px;width:${o.w*z}px;height:${o.h*z}px;transform:rotate(${o.r||0}deg);opacity:${o.op??1}`;
@@ -926,20 +991,23 @@ function select(id){
   if(sel===id)return;endEdit();sel=id;
   $$('.obj .hd').forEach(h=>h.remove());$$('.obj.sel').forEach(x=>x.classList.remove('sel'));
   const el=id&&elOf(id),o=id&&objById(id);if(el&&o){el.classList.add('sel');addHandles(el,o)}
-  renderProps();
+  markGrp();renderProps();
 }
 function newObj(o){state.objs.push(o);layerOf(o.p)?.append(makeEl(o));return o}
+/* the parts of a signature set (same g, same page) */
+const mates=o=>o.g?state.objs.filter(x=>x.g===o.g&&x.p===o.p):[o];
+function markGrp(){$$('.obj.grp').forEach(e=>e.classList.remove('grp'));const o=sel&&objById(sel);if(o?.g)for(const m of mates(o))if(m!==o)elOf(m.id)?.classList.add('grp')}
 function placeImg(id,pid,pt,mw,mh){
   const e=imgs.get(id),p=pageById(pid);if(!p)return;const d=dims(p);let w=e.cur.width,h=e.cur.height;const k=Math.min(mw/w,mh/h);w*=k;h*=k;const c=pt||{x:d.w/2,y:d.h/2};
   snap();const o=newObj({id:uid(),p:pid,t:'img',img:id,x:c.x-w/2,y:c.y-h/2,w,h,r:0,op:1,flip:false});setTool('select');select(o.id);
 }
-function startPlace(id,mw,mh){if(!state.pages.length){toast('Спершу відкрийте PDF або створіть сторінку');return}setTool('select');placing={id,mw,mh};$('#stage').classList.add('placing');toast('Клацніть на сторінці там, де має стояти підпис (Esc — скасувати)',4500)}
+function startPlace(id,mw,mh,set){if(!state.pages.length){toast('Спершу відкрийте PDF або створіть сторінку');return}setTool('select');placing={id,mw,mh,set};$('#stage').classList.add('placing');toast('Клацніть на сторінці там, де має стояти підпис (Esc — скасувати)',4500)}
 function cancelPlace(){if(placing)$('#toast').classList.remove('on');placing=null;$('#stage').classList.remove('placing')}
 function reorder(o,how){snap();const L=state.objs.filter(x=>x.p===o.p),i=L.indexOf(o);L.splice(i,1);
   if(how==='front')L.push(o);else if(how==='back')L.unshift(o);else if(how==='up')L.splice(Math.min(L.length,i+1),0,o);else L.splice(Math.max(0,i-1),0,o);
   state.objs=state.objs.filter(x=>x.p!==o.p).concat(L);renderObjs()}
-function dup(){const o=sel&&objById(sel);if(!o)return;snap();const n={...structuredClone(o),id:uid(),x:o.x+12,y:o.y+12};newObj(n);select(n.id)}
-function delSel(){const o=sel&&objById(sel);if(!o)return;snap();state.objs=state.objs.filter(x=>x!==o);elOf(o.id)?.remove();sel=null;renderProps()}
+function dup(){const o=sel&&objById(sel);if(!o)return;snap();const g=o.g&&uid();let s;for(const m of mates(o)){const n={...structuredClone(m),id:uid(),x:m.x+12,y:m.y+12};if(g)n.g=g;newObj(n);if(m===o)s=n.id}select(s)}
+function delSel(){const o=sel&&objById(sel);if(!o)return;snap();const L=mates(o);state.objs=state.objs.filter(x=>!L.includes(x));for(const m of L)elOf(m.id)?.remove();sel=null;renderProps()}
 
 /* ---------- pointer on pages ---------- */
 const pagesEl=$('#pages');
@@ -948,7 +1016,7 @@ pagesEl.addEventListener('pointerdown',e=>{
   if(e.button>0)return;const layer=e.target.closest('.layer');if(!layer||e.target.closest('.ff'))return;
   if(e.target.closest('.obj.editing'))return;
   const pid=layer.closest('.pw').dataset.id,pt=toPt(layer,e);
-  if(placing){e.preventDefault();const P=placing;cancelPlace();placeImg(P.id,pid,pt,P.mw,P.mh);return}
+  if(placing){e.preventDefault();const P=placing;cancelPlace();if(P.set)putSet(P.set,pid,pt);else placeImg(P.id,pid,pt,P.mw,P.mh);return}
   const h=e.target.closest('.hd'),oe=e.target.closest('.obj'),o=oe&&objById(oe.dataset.id);
   if(h&&o){startResize(o,h.dataset.h,e);return}
   if(tool==='area'){select(null);startArea(layer,pid,pt,e);return}
@@ -967,8 +1035,8 @@ pagesEl.addEventListener('pointerdown',e=>{
   startBox(layer,pid,pt,e);
 });
 pagesEl.addEventListener('dblclick',e=>{const oe=e.target.closest('.obj');if(!oe)return;const o=objById(oe.dataset.id);if(!o)return;if(o.t==='text')startEdit(o.id);else if(o.t==='img')openBg(o.img,o)});
-function startMove(o,e){const el=elOf(o.id),pre=JSON.stringify(state),sx=e.clientX,sy=e.clientY,x0=o.x,y0=o.y;let mv=false;
-  drag(e,ev=>{const dx=(ev.clientX-sx)/z,dy=(ev.clientY-sy)/z;if(!mv&&Math.hypot(dx,dy)*z<3)return;mv=true;o.x=x0+dx;o.y=y0+dy;fillEl(o,el)},()=>{if(mv)snapPre(pre)})}
+function startMove(o,e){const L=mates(o).map(m=>[m,elOf(m.id),m.x,m.y]),pre=JSON.stringify(state),sx=e.clientX,sy=e.clientY;let mv=false;
+  drag(e,ev=>{const dx=(ev.clientX-sx)/z,dy=(ev.clientY-sy)/z;if(!mv&&Math.hypot(dx,dy)*z<3)return;mv=true;for(const [m,el,x0,y0] of L){m.x=x0+dx;m.y=y0+dy;fillEl(m,el)}},()=>{if(mv)snapPre(pre)})}
 function startResize(o,hs,e){
   const el=elOf(o.id),pre=JSON.stringify(state);
   if(hs==='rot'){const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
@@ -1065,14 +1133,60 @@ function saveSig(c){const k=Math.min(1,900/Math.max(c.width,c.height)),n=documen
 async function placeLib(sid){const s=sigs.find(x=>x.id===sid);if(!s)return;let id=libCache.get(sid);if(!id){const c=await toCanvas(s.url);id=await storeImg(c,c,0,0,false);libCache.set(sid,id)}startPlace(id,...sigBox())}
 function delSig(sid){sigs=sigs.filter(s=>s.id!==sid);persist();renderProps();toast('Підпис видалено з бібліотеки')}
 function trimCanvas(c){const x=c.getContext('2d'),{width:W,height:H}=c,a=x.getImageData(0,0,W,H).data;let x0=W,y0=H,x1=-1,y1=-1;for(let y=0;y<H;y++)for(let X=0;X<W;X++)if(a[(y*W+X)*4+3]>10){if(X<x0)x0=X;if(X>x1)x1=X;if(y<y0)y0=y;if(y>y1)y1=y}if(x1<0)return null;const p=4;x0=Math.max(0,x0-p);y0=Math.max(0,y0-p);x1=Math.min(W-1,x1+p);y1=Math.min(H-1,y1+p);const n=document.createElement('canvas');n.width=x1-x0+1;n.height=y1-y0+1;n.getContext('2d').drawImage(c,x0,y0,n.width,n.height,0,0,n.width,n.height);return n}
-function bindPad(){
-  const c=$('#pad');if(!c)return;const x=c.getContext('2d');let last=null;
+function bindPad(c=$('#pad'),ink='#padC'){
+  if(!c)return;const x=c.getContext('2d');let last=null;
   const pos=e=>{const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*c.width/r.width,y:(e.clientY-r.top)*c.height/r.height}};
-  c.onpointerdown=e=>{e.preventDefault();try{c.setPointerCapture(e.pointerId)}catch{}last=pos(e);x.lineCap='round';x.lineJoin='round';x.lineWidth=5;x.strokeStyle=x.fillStyle=$('#padC').value;x.beginPath();x.arc(last.x,last.y,2.5,0,7);x.fill()};
+  c.onpointerdown=e=>{e.preventDefault();try{c.setPointerCapture(e.pointerId)}catch{}last=pos(e);x.lineCap='round';x.lineJoin='round';x.lineWidth=5;x.strokeStyle=x.fillStyle=$(ink).value;x.beginPath();x.arc(last.x,last.y,2.5,0,7);x.fill()};
   c.onpointermove=e=>{if(!last)return;const evs=e.getCoalescedEvents?.()||[];for(const ev of (evs.length?evs:[e])){const p=pos(ev);x.beginPath();x.moveTo(last.x,last.y);x.lineTo(p.x,p.y);x.stroke();last=p}};
   c.onpointerup=c.onpointercancel=()=>{last=null};
 }
 async function savePad(){const c=$('#pad');if(!c)return;const t=trimCanvas(c);if(!t){toast('Спершу намалюйте підпис у полі');return}saveSig(t);const id=await storeImg(t,t,0,0,false);c.getContext('2d').clearRect(0,0,c.width,c.height);startPlace(id,...sigBox())}
+
+/* ---------- signature sets: position, signature, stamp, name and date placed at once ----------
+   Kept in IndexedDB (key 'sets'): [{id,name,sig,stamp (PNG data URLs, copies: deleting a picture from «Мої підписи» does not
+   break a set),post,fio,date,sw,dw (mm),size (pt)}]. On the page the parts are ordinary objects with a common g (see mates). */
+let sets=[];const urlCache=new Map(),SET0={name:'',sig:'',stamp:'',post:'',fio:'',date:true,sw:45,dw:40,size:12};
+const goodUrl=u=>typeof u==='string'&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(u)?u:'';
+async function urlImg(u){let id=urlCache.get(u);if(!id){const c=await toCanvas(u);id=await storeImg(c,c,0,0,false);urlCache.set(u,id)}return id}
+async function keepSets(){try{await idb('readwrite',s=>s.put(sets,'sets'));return true}catch(err){console.warn('sets',err);toast('Не вдалося зберегти набір: сховище браузера недоступне');return false}}
+/* the parts around (0,0): the post on the left, the signature with the stamp under it, the name on the right, the date below */
+async function setParts(S,date=today()){
+  const out=[],pad=8,H=S.size*1.25,txt=(text,x,bottom)=>{const o={t:'text',text,font:'Times New Roman',size:S.size,color:'#000000',bold:false,italic:false,under:false,align:'left',bgOn:false,bgC:'#ffffff',r:0,op:1,x,y:0};measure(o);o.y=bottom-o.h;out.push(o);return o};
+  await document.fonts.load(fontStr({font:'Times New Roman'},S.size)).catch(()=>{});
+  let x=0;const post=S.post.trim(),fio=S.fio.trim();if(post)x=txt(post,0,0).w+pad;
+  const pic=async(u,mm)=>{const id=await urlImg(u),c=imgs.get(id).cur,w=mm*MM;return{t:'img',img:id,w,h:w*c.height/c.width,r:0,op:1,flip:false}};
+  const sg=S.sig?await pic(S.sig,S.sw):null,st=S.stamp?await pic(S.stamp,S.dw):null,w=Math.max(sg?.w||0,st?sg?sg.w:st.w:0),mid=-(sg?sg.h/2:H/2)+H*.25;
+  if(st){st.x=x+w/2-st.w/2;if(st.x<0){x-=st.x;st.x=0}st.y=mid-st.h/2;out.push(st)}
+  if(sg){sg.x=x+w/2-sg.w/2;sg.y=mid-sg.h/2;out.push(sg)}
+  if(w)x+=w+pad;if(fio)txt(fio,x,0);if(S.date&&date)txt(date,0,H*1.4);
+  const x0=Math.min(...out.map(o=>o.x)),y0=Math.min(...out.map(o=>o.y));let W=1,HH=1;for(const o of out){o.x-=x0;o.y-=y0;W=Math.max(W,o.x+o.w);HH=Math.max(HH,o.y+o.h)}
+  return{out:out.map(o=>({...o})),W,H:HH}}
+async function startSet(id){const S=sets.find(x=>x.id===id);if(!S)return;try{startPlace(null,0,0,await setParts(S))}catch(err){console.error(err);toast('Не вдалося поставити набір: '+(err.message||err),6000)}}
+function putSet(L,pid,pt){const p=pageById(pid);if(!p||!L.out.length)return;const d=dims(p),x=clamp(pt.x-L.W/2,0,Math.max(0,d.w-L.W)),y=clamp(pt.y-L.H/2,0,Math.max(0,d.h-L.H)),g=uid();
+  snap();let last;for(const o of L.out)last=newObj({...o,id:uid(),p:pid,g,x:o.x+x,y:o.y+y});setTool('select');select(last.id)}
+async function delSet(id){sets=sets.filter(s=>s.id!==id);await keepSets();renderProps();toast('Набір видалено')}
+const loadSets=()=>idb('readonly',s=>s.get('sets')).then(v=>{if(!Array.isArray(v))return;
+  sets=v.filter(s=>s&&typeof s.id==='string').map(s=>{const o={id:s.id};for(const k in SET0)o[k]=typeof s[k]===typeof SET0[k]?s[k]:SET0[k];o.sig=goodUrl(o.sig);o.stamp=goodUrl(o.stamp);return o});if(tool==='sign'&&!sel)renderProps()}).catch(()=>{});
+/* objects drawn small in a dialog, the same way as on the page */
+function mini(host,objs,k,ox=0,oy=0){host.textContent='';const z0=z;z=k;for(const o of objs){const el=makeEl({...o,id:'pv',x:o.x+ox,y:o.y+oy});delete el.dataset.id;el.style.outline='none';host.append(el)}z=z0}
+/* a row of pictures from the library to choose from */
+function pickHtml(cur,extra){return extra+sigs.map(s=>`<button type="button" class="checker" data-pick="${esc(s.url)}" aria-pressed="${s.url===cur}" aria-label="Вибрати зображення"><img src="${esc(s.url)}" alt=""></button>`).join('')+(cur&&!sigs.some(s=>s.url===cur)?`<button type="button" class="checker" data-pick="${esc(cur)}" aria-pressed="true" aria-label="Вибрати зображення"><img src="${esc(cur)}" alt=""></button>`:'')}
+let fsE=null,fsTok=0;
+function openSet(id){const S=sets.find(x=>x.id===id);fsE={...SET0,sw:prefs.sigW,sig:sigs[0]?.url||'',...structuredClone(S||{})};
+  for(const el of $$('#fsm [data-fk]'))if(el.type==='checkbox')el.checked=!!fsE[el.dataset.fk];else el.value=fsE[el.dataset.fk];
+  fsPicks();$('#fsm').hidden=false;$('#fsm [data-fk=name]').focus();fsPreview()}
+function fsPicks(){const none=v=>`<button type="button" data-pick="" aria-pressed="${!v}">Без</button>`;$('#fsSig').innerHTML=pickHtml(fsE.sig,none(fsE.sig));$('#fsStamp').innerHTML=pickHtml(fsE.stamp,none(fsE.stamp))}
+function fsRead(){for(const el of $$('#fsm [data-fk]')){const k=el.dataset.fk;if(el.type==='checkbox')fsE[k]=el.checked;else if(el.type==='number'){const v=parseFloat(el.value);fsE[k]=isFinite(v)?clamp(v,+el.min,+el.max):SET0[k]}else fsE[k]=el.value}}
+async function fsPreview(){const tok=++fsTok;fsRead();const L=await setParts(fsE);if(tok!==fsTok)return;const h=$('#fsPv'),k=Math.min(1.4,(h.clientWidth-24)/L.W,(h.clientHeight-16)/L.H);mini(h,L.out,k,(h.clientWidth/k-L.W)/2,(h.clientHeight/k-L.H)/2)}
+$('#fsm').addEventListener('input',fsPreview);
+$('#fsm').addEventListener('click',async e=>{const b=e.target.closest('[data-pick]');
+  if(b){fsE[b.closest('#fsSig')?'sig':'stamp']=b.dataset.pick;fsPicks();fsPreview();return}
+  const a=e.target.closest('[data-fs]')?.dataset.fs;if(!a&&e.target.id!=='fsm')return;
+  if(a!=='save'){$('#fsm').hidden=true;return}
+  fsRead();if(!fsE.sig&&!fsE.stamp&&!fsE.post.trim()&&!fsE.fio.trim()){toast('Додайте в набір підпис, печатку, посаду чи ПІБ');return}
+  fsE.name=fsE.name.trim()||fsE.post.trim().split('\n')[0]||fsE.fio.trim().split('\n')[0]||T('Набір');
+  const i=sets.findIndex(s=>s.id===fsE.id);if(i>=0)sets[i]=fsE;else sets.push(fsE={...fsE,id:uid()});
+  $('#fsm').hidden=true;if(await keepSets())toast('Набір збережено. Клацніть його, а потім місце на сторінці.',5000);if(tool==='sign'&&!sel)renderProps()});
 
 /* ---------- properties panel ---------- */
 const P=$('#props');
@@ -1098,6 +1212,9 @@ function signPanel(){
   ${sigs.length?'':'<p class="hint">Тут поки порожньо. Додайте скан або намалюйте підпис нижче.</p>'}
   <button class="btn pri wide" data-act="sigscan">Додати скан підпису…</button>
   <p class="hint">Найкраще: синя ручка на чистому білому аркуші, фото без тіні, підпис крупно.</p>
+  <h3>Набори</h3><p class="hint">Посада, підпис, печатка, ПІБ і дата одним клацанням.</p>
+  <div class="setl">${sets.map(s=>`<div><button class="btn" data-set="${esc(s.id)}" title="Поставити цей набір">${esc(s.name)}</button><button class="ib" data-sedit="${esc(s.id)}" title="Змінити набір" aria-label="Змінити набір"><svg class="i" viewBox="0 0 24 24"><path d="m4 20 1-4L16 5l3 3L8 19z"/></svg></button><button class="ib" data-setdel="${esc(s.id)}" title="Видалити набір" aria-label="Видалити набір"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>`).join('')}</div>
+  <button class="btn wide" data-act="setnew">Новий набір…</button>
   <h3>Або намалюйте мишкою чи пальцем</h3><canvas id="pad" width="700" height="280"></canvas>
   <div class="row" style="align-items:center"><input type="color" id="padC" value="#1d2f8c" aria-label="Колір чорнила"><button class="btn" data-act="padclr">Очистити</button><button class="btn" data-act="padsave">Зберегти</button></div>`;
 }
@@ -1109,6 +1226,7 @@ function renderProps(){
   if(!o&&tool==='erase'){P.innerHTML='<h2>Гумка</h2><p class="hint">Клацніть або проведіть по малюнку пером, лінії, стрілці, маркеру чи фігурі, щоб стерти їх. Підписи, зображення й текст гумка не чіпає. Ctrl+Z повертає стерте.</p>';return}
   if(!o){P.innerHTML=tool==='sign'?signPanel():defs[tool]?`<h2>${TOOLN[tool]}</h2><p class="hint">Налаштування для нових об'єктів.</p>${fields(tool,defs[tool])}`:HELP;bindPad();return}
   P.innerHTML=`<h2>${o.kind?TOOLN[o.kind]:NAMES[o.t]}</h2><p class="hint">${o.t==='text'?'Двічі клацніть текст на сторінці або редагуйте тут.':o.t==='img'?'Тягніть кути, щоб змінити розмір; Shift вимикає пропорції.':'Тягніть за маркери, щоб змінити розмір.'}</p>`
+   +(o.g?'<p class="hint">Це частина набору: усі частини рухаються, копіюються й видаляються разом.</p><button class="btn wide" data-act="ungroup" style="margin-bottom:12px">Розділити набір</button>':'')
    +(o.t==='text'?fld('Текст',`<textarea data-k="text" rows="3">${esc(o.text)}</textarea>`):'')
    +(o.t==='img'?`<div class="stackb"><button class="btn pri" data-act="bg">Прибрати фон…</button><button class="btn" data-act="crop">Обрізати / повернути…</button><div class="row" style="margin:0"><button class="btn" data-act="flip">Віддзеркалити</button><button class="btn" data-act="orig">Оригінал</button></div><button class="btn" data-act="tolib">Зберегти в «Мої підписи»</button></div>`:'')
    +fields(o.t,o)
@@ -1132,15 +1250,18 @@ P.addEventListener('click',e=>{
   const hr=e.target.closest('[data-run]');if(hr){runFn(hr.dataset.run);return}
   const ed=e.target.closest('[data-ed]');if(ed){edAct(ed.dataset.ed);return}
   const ar=e.target.closest('[data-area]');if(ar){areaAct(ar.dataset.area);return}
-  const b=e.target.closest('[data-act],[data-sig],[data-sdel]');if(!b)return;
+  const b=e.target.closest('[data-act],[data-sig],[data-sdel],[data-set],[data-sedit],[data-setdel]');if(!b)return;
+  if(b.dataset.set){startSet(b.dataset.set);return}if(b.dataset.sedit){openSet(b.dataset.sedit);return}if(b.dataset.setdel){delSet(b.dataset.setdel);return}
   if(b.dataset.sig){placeLib(b.dataset.sig);return}if(b.dataset.sdel){delSig(b.dataset.sdel);return}
   const o=sel&&objById(sel),a=b.dataset.act;
   if(a==='del')delSel();else if(a==='dup')dup();else if(['front','back','up','down'].includes(a)){if(o)reorder(o,a)}
+  else if(a==='ungroup'&&o){snap();for(const m of mates(o))delete m.g;markGrp();renderProps();toast('Набір розділено: тепер кожна частина окремо')}
   else if(a==='flip'&&o){snap();o.flip=!o.flip;fillEl(o,elOf(o.id))}
   else if(a==='orig'&&o){const r=imgs.get(o.img).root;if(r!==o.img){snap();swapImg(o,r);fillEl(o,elOf(o.id))}}
   else if(a==='bg'&&o)openBg(o.img,o);
   else if(a==='crop'&&o)openCrop(imgs.get(o.img).cur,{o:o.id});
   else if(a==='tolib'&&o)saveSig(imgs.get(o.img).cur);
+  else if(a==='setnew')openSet();
   else if(a==='sigscan')$('#fSig').click();
   else if(a==='padclr'){const c=$('#pad');c.getContext('2d').clearRect(0,0,c.width,c.height)}
   else if(a==='padsave')savePad();
@@ -1323,7 +1444,7 @@ async function buildPdf(list=state.pages,meta){
     else page=out.addPage([p.W,p.H]);
     const T=tot(p);page.setRotation(degrees(T));const PM=pageMatrix(p,T);
     for(const o of state.objs.filter(o=>o.p===p.id)){
-      const key=o.t==='img'&&!o.flip&&(o.op??1)>=1?o.img:null;let im=key&&embedded.get(key);
+      const key=o.t==='img'?(!o.flip&&(o.op??1)>=1?o.img:null):o.t==='text'?JSON.stringify([o.text,o.font,o.size,o.color,o.bold,o.italic,o.under,o.align,o.bgOn,o.bgC,o.op,o.w,o.h]):null;let im=key&&embedded.get(key);
       if(!im){const {c,jpg}=raster(o),b=await new Promise(r=>c.toBlob(r,jpg?'image/jpeg':'image/png',.92)),buf=new Uint8Array(await b.arrayBuffer());im=jpg?await out.embedJpg(buf):await out.embedPng(buf);if(key)embedded.set(key,im)}
       const name=page.node.newXObject('Im',im.ref);
       page.pushOperators(pushGraphicsState(),concatTransformationMatrix(...mul(PM,objMatrix(o))),drawObject(name),popGraphicsState());
@@ -1694,7 +1815,7 @@ function edAct(a){
   if(!findQ){for(const p of state.pages)for(const l of p.lines||[])l.hit=false;renderObjs();if(m)m.textContent='Введіть текст для пошуку';return}
   const re=new RegExp(escRe(findQ),'gi'),has=s=>{re.lastIndex=0;return re.test(s)};
   if(a==='find'){let n=0;for(const p of state.pages)for(const l of p.lines||[]){l.hit=!l.done&&p.linesRot===tot(p)&&has(l.text);if(l.hit)n++}
-    n+=state.objs.filter(o=>o.t==='text'&&!o.hf&&!o.wm&&has(o.text)).length;
+    n+=state.objs.filter(o=>o.t==='text'&&!auto(o)&&has(o.text)).length;
     if(tool!=='edit'){tool='edit';$$('#tools [data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool==='edit'));pagesEl.dataset.tool='edit'}
     renderObjs();if(m)m.textContent=n?`Знайдено: ${n}`:state.pages.some(p=>p.lines)?'Нічого не знайдено':'Спершу розпізнайте текст';
     $('.ln.hit')?.scrollIntoView({block:'center'});return}
@@ -1703,7 +1824,7 @@ function edAct(a){
 async function replaceAll(re,r,has){
   let n=0,done=false;const sn=()=>{if(!done){snap();done=true}};
   for(const p of state.pages)if(p.lines&&p.linesRot===tot(p))for(let i=0;i<p.lines.length;i++){const l=p.lines[i];if(!l.done&&has(l.text)){sn();re.lastIndex=0;await convertLine(p.id,i,l.text.replace(re,r),true);n++}}
-  for(const o of state.objs)if(o.t==='text'&&!o.hf&&!o.wm&&has(o.text)){sn();re.lastIndex=0;o.text=o.text.replace(re,r);measure(o);n++}
+  for(const o of state.objs)if(o.t==='text'&&!auto(o)&&has(o.text)){sn();re.lastIndex=0;o.text=o.text.replace(re,r);measure(o);n++}
   renderObjs();return n;
 }
 
@@ -2026,6 +2147,7 @@ const IC={
   wm:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/><path d="M9 15a3 3 0 0 0 3 3"/>',
   scan:'<path d="M4 7V4h3M17 4h3v3M20 17v3h-3M7 20H4v-3"/><path d="M8 15l3-6 2 4 1-2 2 4"/>',hf:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 8h18M3 16h18M7 5.5h4M13 18.5h4"/>',
   marks:'<path d="M6 3h12v18l-6-4-6 4z"/>',compare:'<rect x="3" y="4" width="7" height="16" rx="1"/><rect x="14" y="4" width="7" height="16" rx="1"/><path d="M5.5 9h2M5.5 13h2M16.5 9h2M16.5 13h2"/>',find:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  vi:'<path d="M6 3h12v18H6z"/><path d="M9 17c1 0 1.5-3 2.5-3s0 3 1 3 1.5-2 2.5-2M9 7h6M9 10h6"/>',
   sign:'<path d="M3 17c2-1 3-6 5-6s0 6 2 6 3-8 5-8-1 8 2 8c1 0 2-1 4-2"/><path d="M3 21h18"/>',
   text:'<path d="M5 5h14M12 5v14M9 19h6"/>',
   img:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>',
@@ -2056,7 +2178,7 @@ const IC={
   settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>'};
 const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>';
 const FN={
-  select:{l:'Вибір',t:'Вибір і переміщення (V)',tool:1},sign:{l:'Підпис',t:'Мої підписи (S)',tool:1,sig:1},
+  select:{l:'Вибір',t:'Вибір і переміщення (V)',tool:1},sign:{l:'Підпис',t:'Мої підписи (S)',tool:1,sig:1},vi:{l:'Ініціали',t:'Ініціали й дата внизу кожної сторінки'},
   text:{l:'Текст',t:'Новий текст (T)',tool:1},img:{l:'Зображення',t:'Вставити зображення (I)',tool:1},white:{l:'Замазка',t:'Замазка: накрити текст PDF (W)',tool:1},
   ocr:{l:'Розпізнати',t:'Розпізнати текст поточної сторінки',sig:1},edit:{l:'Змінити текст',t:'Змінити текст документа: клацніть рядок (D)',tool:1},area:{l:'Область',t:'Виділити область: вирізати, стерти, копіювати (A)',tool:1},
   pen:{l:'Перо',t:'Малювати від руки (P)',tool:1},hl:{l:'Маркер',t:'Маркер (H)',tool:1},line:{l:'Лінія',t:'Пряма лінія; Shift — кроком 15° (L)',tool:1},arrow:{l:'Стрілка',t:'Стрілка; Shift — кроком 15° (G)',tool:1},
@@ -2065,7 +2187,7 @@ const FN={
   print:{l:'Друк',t:'Друк (Ctrl+P)'},save:{l:'Зберегти',t:'Зберегти PDF (Ctrl+S); відкритий з диска файл перезаписується'},saveas:{l:'Зберегти як…',t:'Зберегти як: папка, назва, тип файлу (Ctrl+Shift+S)'},compress:{l:'Стиснути',t:'Стиснути PDF: до потрібного розміру для пошти й чатів ШІ або просто менший файл'},lock:{l:'Захистити',t:'Захистити PDF паролем або PIN-кодом'},
   spell:{l:'Орфографія',t:'Перевірка орфографії: підкреслювати помилки (F7)'},read:{l:'Читати',t:'Режим читання: гортання сторінок (B)'},eye:{l:'Для очей',t:"М'який режим для очей (N)"},
   help:{l:'Допомога',t:'Допомога: інструкція, версія, оновлення (F1)'},marks:{l:'Закладки',t:'Закладки: зміст документа (K)'},find:{l:'Пошук',t:'Пошук тексту в документі (Ctrl+F)'},compare:{l:'Порівняти',t:'Порівняти з іншою версією PDF: що додано, прибрано, змінено'},wm:{l:'Водяний знак',t:'Водяний знак: додати напис на кожну сторінку або прибрати водяні знаки з PDF'},scan:{l:'Покращити скан',t:'Покращити скан: вирівняти, прибрати темні краї, чорно-біле'},hf:{l:'Колонтитули',t:'Верхній і нижній колонтитули: номери сторінок, дата, текст на кожній сторінці'},settings:{l:'Налаштування',t:'Налаштування'}};
-const TABS={file:['open','new','save','saveas','compress','print','lock','append','blank','marks','find','compare'],add:['select','sign','text','img','white'],edit:['select','ocr','edit','area','white','text','img','spell','scan','hf','wm'],draw:['select','pen','hl','line','arrow','rect','ellipse','erase']};
+const TABS={file:['open','new','save','saveas','compress','print','lock','append','blank','marks','find','compare'],add:['select','sign','vi','text','img','white'],edit:['select','ocr','edit','area','white','text','img','spell','scan','hf','wm'],draw:['select','pen','hl','line','arrow','rect','ellipse','erase']};
 const TABN={file:'Файл',add:'Додати й підписати',edit:'Редагувати',draw:'Малювання'};
 const QK='pdfed.quick.v1',QDEF=['select','sign','text','pen','white','ocr','print'];
 let quick=null;try{quick=JSON.parse(localStorage.getItem(QK)||'null')}catch{}
@@ -2087,7 +2209,7 @@ function syncPressed(){$$('#tools [data-tool],#ribbon [data-tool]').forEach(b=>b
 function saveQuick(){try{localStorage.setItem(QK,JSON.stringify(quick))}catch{toast('Не вдалося зберегти: сховище браузера недоступне')}renderQuick();renderRibbon();if(!$('#setm').hidden&&setTab==='quick')renderSettings()}
 const fnId=x=>Object.keys(FN).find(k=>k===x);
 function toggleQuick(raw,quiet){const id=fnId(raw);if(!id)return;quick=quick.includes(id)?quick.filter(x=>x!==id):[...quick,id];saveQuick();if(!quiet)toast(quick.includes(id)?`«${FN[id].l}» додано до швидкого доступу`:`«${FN[id].l}» прибрано зі швидкого доступу`)}
-function runFn(id){({compare:()=>{if(!state.pages.length){toast('Спершу відкрийте документ');return}$('#fCmp').value='';$('#fCmp').click()},scan:openScan,find:openFind,wm:openWm,hf:openHf,marks:toggleMarks,quickShow:toggleQuickShow,read:enterReading,eye:toggleEye,help:()=>openHelp(),ocr:()=>edAct('ocrCur'),open:openFile,new:openNew,append:()=>$('#fAppend').click(),blank:()=>addBlank(),print:doPrint,save:quickSave,saveas:()=>openExport(),compress:openCompress,lock:openLock,settings:()=>openSettings('quick'),spell:toggleSpell})[id]?.()}
+function runFn(id){({compare:()=>{if(!state.pages.length){toast('Спершу відкрийте документ');return}$('#fCmp').value='';$('#fCmp').click()},scan:openScan,find:openFind,vi:openVi,wm:openWm,hf:openHf,marks:toggleMarks,quickShow:toggleQuickShow,read:enterReading,eye:toggleEye,help:()=>openHelp(),ocr:()=>edAct('ocrCur'),open:openFile,new:openNew,append:()=>$('#fAppend').click(),blank:()=>addBlank(),print:doPrint,save:quickSave,saveas:()=>openExport(),compress:openCompress,lock:openLock,settings:()=>openSettings('quick'),spell:toggleSpell})[id]?.()}
 
 /* ---------- interface language ----------
    The page is written in Ukrainian. For English or Russian, i18n/<lang>.js supplies pairs «Ukrainian text» → translation.
@@ -2210,7 +2332,7 @@ function scanSpell(){clearTimeout(spellT);spellT=setTimeout(async()=>{
   /* dictionaries load only once there is text to check: opening and signing a PDF costs nothing */
   if(prefs.spellOn&&!spellStarted&&state.objs.some(o=>o.t==='text')){spellStarted=true;spellSync();return}
   if(!prefs.spellOn||!spellLoaded.size){paintSpell();return}
-  const need=new Set();for(const o of state.objs)if(o.t==='text'&&!o.hf&&!o.wm)for(const m of o.text.matchAll(WORD_RE))if(!spellSkip(m[0])&&!spellCache.has(m[0]))need.add(m[0]);
+  const need=new Set();for(const o of state.objs)if(o.t==='text'&&!auto(o))for(const m of o.text.matchAll(WORD_RE))if(!spellSkip(m[0])&&!spellCache.has(m[0]))need.add(m[0]);
   if(need.size){const words=[...need];try{const r=await spellCall({op:'check',words});words.forEach((w,i)=>spellCache.set(w,!!r.ok[i]))}catch(err){console.warn('spell check',err)}}
   paintSpell()},250)}
 function paintSpell(){
@@ -2489,6 +2611,7 @@ const EDITIONS=[
   ['Основне: однаково всюди',[
     ['Відкрити PDF чи зображення, створити документ','+','+','+'],
     ['Підпис зі скану з прибиранням фону, бібліотека підписів','+','+','+'],
+    ['Ініціали й дата на кожній сторінці; набори «посада, підпис, печатка, ПІБ, дата»','+','+','+'],
     ['Текст, зображення, замазка, малювання','+','+','+'],
     ['Сторінки: переставити, повернути, додати, видалити, зібрати з кількох PDF','+','+','+'],
     ['Збереження в PDF, PDF без прихованого вмісту, PNG, JPG, Word, TXT','+','+','+'],
@@ -2540,6 +2663,8 @@ function helpHtml(t){
     return `<p>Покрокові сценарії для типових задач. Натисніть на назву, щоб розгорнути.</p>`+
     pb('Підписати документ своїм підписом (перший раз)',['«Файл» → «Відкрити» (Ctrl+O) і виберіть PDF (або перетягніть файл у вікно).','На вкладці «Додати й підписати» натисніть «Підпис» → «Додати скан підпису…».','Виберіть фото чи скан підпису на білому папері. Рамкою виділіть сам підпис (її можна збільшувати, зменшувати й повертати) і натисніть «Далі».','У вікні «Прибрати фон» натисніть «Підпис / печатка на папері». Залишки фону доправте паличкою чи гумкою; повзунок «Чутливість» регулює силу. Натисніть «Застосувати».','Підпис з’явиться в бібліотеці. Клацніть його, а потім місце на сторінці.','Підправте розмір і положення за ручки рамки. Збережіть: «Зберегти як…» → PDF.'],'Підпис зберігається в бібліотеці цього браузера, тож наступного разу достатньо відкрити документ і клацнути підпис. Підпис можна й намалювати мишкою чи пальцем на тій самій панелі.',true)+
     pb('Підписати наступний документ (30 секунд)',['Відкрийте PDF.','Натисніть <kbd>S</kbd> або «Підпис» і виберіть підпис з бібліотеки.','Клацніть у місці підпису, підправте розмір.','<kbd>Ctrl</kbd>+<kbd>S</kbd> — файл збережеться з суфіксом «-редаговано».'])+
+    pb('Завізувати кожну сторінку: ініціали й дата',['Вкладка «Додати й підписати» → «Ініціали».','Виберіть зображення з «Мої підписи», намалюйте ініціали або напишіть їх текстом.','Виберіть місце внизу сторінки, висоту й відступи. За потреби пропустіть першу чи останню сторінку.','«Застосувати». Щоб змінити чи прибрати ініціали, відкрийте «Ініціали» ще раз.'],'На нових сторінках ініціали з’являються самі.')+
+    pb('Поставити посаду, підпис, печатку, ПІБ і дату одним клацанням',['Натисніть «Підпис» → «Новий набір…».','Виберіть підпис і печатку з «Мої підписи», напишіть посаду й ПІБ. Унизу видно, як це виглядатиме.','«Зберегти набір». Далі клацніть набір на панелі, а потім місце на сторінці.','Набір рухається як одне ціле. Щоб пересунути одну частину, натисніть «Розділити набір» на панелі праворуч.'],'Наборів може бути кілька, наприклад для різних посад. Дата ставиться поточна.')+
     pb('Додати дату, ПІБ чи примітку',['Натисніть «Текст» (<kbd>T</kbd>) і клацніть на сторінці.','Введіть текст. На панелі праворуч оберіть шрифт, розмір, колір, жирність.','Двічі клацніть текст, щоб змінити його пізніше.'],'Типові шрифт і розмір для нового тексту задаються в Налаштування → Інструменти.')+
     pb('Вибрати шрифт: Times New Roman, Arial та інші',['Виберіть текст на сторінці.','На панелі праворуч відкрийте список «Шрифт».','«Шрифти комп’ютера» — Times New Roman, Arial, Calibri, Cambria, Courier New, Georgia, Verdana, Tahoma, Segoe UI та інші. Якщо якогось шрифту на пристрої немає, біля назви написано, який схожий шрифт стане замість нього: такої самої ширини, тож рядки не з’їдуть.','«Вбудовані» шрифти однакові на будь-якому пристрої: Tinos, Arimo, PT Serif, PT Sans, Noto, Roboto, Open Sans, Montserrat, Ubuntu, Fira Sans, Lora та інші, усі з кирилицею.'],'Шрифт потрапляє в PDF як є, тож файл виглядає однаково всюди.')+
     pb('Перевірити орфографію',['Перевірка ввімкнена одразу: слово з помилкою в доданому тексті підкреслюється червоною хвилястою лінією.','Клацніть слово правою кнопкою: варіанти виправлення, «Додати до мого словника» чи «Пропустити це слово».','<kbd>F7</kbd> або вкладка «Редагувати» → «Орфографія» вмикає й вимикає перевірку.','Мови перевірки й свої словники — у Налаштування → Мова й правопис.'],'Підкреслення видно лише на екрані: у збережений файл і на друк воно не потрапляє.')+
@@ -2550,6 +2675,7 @@ function helpHtml(t){
     pb('Позначити, підкреслити, намалювати',['Вкладка «Малювання».','Перо (<kbd>P</kbd>), маркер (<kbd>H</kbd>), лінія (<kbd>L</kbd>), стрілка (<kbd>G</kbd>), рамка (<kbd>R</kbd>), еліпс (<kbd>E</kbd>).','Shift під час малювання лінії чи стрілки тримає кут кроком 15°.','Гумка (<kbd>X</kbd>) стирає малюнки й фігури; підписи й текст не чіпає.'])+
     pb('Заповнити PDF-форму',['Відкрийте PDF із полями (заява, анкета, бланк). Поля підсвітяться блакитним.','Клацніть у поле й пишіть; <kbd>Tab</kbd> — до наступного поля.','Галочки й перемикачі ставляться клацанням, списки — вибором.','Поверх поля можна поставити підпис: він лягає над полем.','Збережіть (<kbd>Ctrl</kbd>+<kbd>S</kbd>): значення запишуться в поля, і файл лишиться формою.']),
     pb('Додати або прибрати водяний знак',['Вкладка «Редагувати» → «Водяний знак».','Щоб додати: напишіть текст («КОПІЯ», «ЗРАЗОК», «ЧЕРНЕТКА»), виберіть шрифт, розмір, колір, прозорість і напрям, «Застосувати». Знак з’явиться на всіх сторінках.','Щоб змінити чи прибрати свій знак, відкрийте «Водяний знак» ще раз.','Щоб прибрати водяний знак, який уже є в документі (наприклад, «ЗРАЗОК»), натисніть «Знайти й прибрати», позначте знайдене — видно, якою стане сторінка, — і «Прибрати». Далі з документом працюєте як зі звичайним: редагуєте, підписуєте, зберігаєте.'],'Прибираються написи й знаки, які лежать у PDF окремо від тексту. Якщо знак — частина скану чи фото, накрийте його «Замазкою».')+
+    pb('Прибрати водяний знак зі скану чи фото',['Вкладка «Редагувати» → «Водяний знак» → «Прибрати зі скану…».','Програма сама шукає знак за кольором. Якщо знайшла не те, клацніть знак на лівій картинці.','Повзунком «Сила» доберіть результат: праворуч видно, якою стане сторінка.','Виберіть поточну чи всі сторінки й натисніть «Прибрати».'],'Найкраще прибираються світлі знаки великими літерами. Сторінка стає зображенням, тож текст на ній треба буде розпізнати.')+
     pb('Пронумерувати сторінки, додати колонтитули',['Вкладка «Редагувати» → «Колонтитули».','У полях «Верхній» і «Нижній» (ліворуч, по центру, праворуч) напишіть текст. Кнопки «Вставити» додають номер сторінки, кількість сторінок, дату чи назву файлу.','Виберіть шрифт, розмір, колір і відступи від краю. «Перший номер» — з якого числа почати; «Не ставити на першій сторінці» — для титульної.','«Застосувати». Щоб змінити чи прибрати колонтитули, відкрийте «Колонтитули» ще раз.'],'Номери самі перераховуються, коли ви видаляєте, переставляєте чи додаєте сторінки. Наприклад, «Сторінка {стор} з {усього}» дасть «Сторінка 3 з 12».')+
     pb('Закладки: зміст документа',['Натисніть значок закладки вгорі або <kbd>K</kbd>: ліворуч відкриється зміст документа. Ще одне натискання закриває його.','Клацніть назву розділу, щоб перейти до нього. Стрілка ліворуч від назви згортає й розгортає вкладені розділи.','Кнопка «+» над списком додає закладку на сторінку, яку видно зараз. Олівець або подвійне клацання — перейменувати, кошик — видалити.','Закладки зберігаються разом із PDF: Adobe Reader, браузери й інші програми покажуть їх у своїй панелі.'],'Якщо в документі вже є зміст, панель відкривається сама. Закладки сторінок, які ви видалили, стають сірими й у збережений файл не потрапляють.')+
     pb('Відкрити, створити, зберегти',['Вкладка «Файл» → «Відкрити» (Ctrl+O) або перетягніть файл у вікно.','«Створити» — новий порожній документ: формат аркуша, орієнтація, кількість сторінок і назва.','«Зберегти» (Ctrl+S): у Chrome та Edge відкритий з диска PDF перезаписується тим самим файлом (перший раз програма перепитає). В інших браузерах і в Claude відкриється «Зберегти як».','«Зберегти як…» (Ctrl+Shift+S): тип файлу, сторінки, назва; у Chrome та Edge — ще й вибір папки.','Папка за замовчуванням (Chrome, Edge): у вікні «Зберегти як» чи в Налаштування → Документ і файли натисніть «Вибрати папку за замовчуванням…». Далі оберіть: «Питати щоразу» — вікно збереження відкривається одразу в цій папці; «Одразу в цю папку» — файл зберігається без вікна, а якщо назва зайнята, додається номер. Браузер може один раз попросити дозвіл на запис у папку.','У Claude, Firefox і Safari сторінка не має доступу до папок: файл іде в папку завантажень браузера. Її змінюють у налаштуваннях браузера (розділ «Завантаження»).'],'Крапка ● біля назви документа вгорі означає, що є незбережені зміни.')+
@@ -2622,7 +2748,7 @@ async function pageText(p){
       if(txCache.size>400)txCache.delete(txCache.keys().next().value);txCache.set(k,it)}
     parts.push(...it)}
   if(p.lines&&p.linesRot===tot(p))for(const l of p.lines)if(!l.done)parts.push({s:l.text,eol:true,o:[l.x,l.y+l.h],u:[l.w,0],v:[0,-l.h]});
-  for(const o of state.objs)if(o.p===p.id&&o.t==='text'&&!o.hf&&!o.wm)parts.push({s:o.text.replace(/\n/g,' '),eol:true,o:[o.x,o.y+o.h],u:[o.w,0],v:[0,-o.h]});
+  for(const o of state.objs)if(o.p===p.id&&o.t==='text'&&!auto(o))parts.push({s:o.text.replace(/\n/g,' '),eol:true,o:[o.x,o.y+o.h],u:[o.w,0],v:[0,-o.h]});
   return parts;
 }
 function openFind(){if(!state.pages.length){toast('Спершу відкрийте документ');return}if(reading)exitReading();$('#sbar').hidden=false;const q=$('#sQ');q.focus();q.select();if(q.value)runFind()}
@@ -2693,6 +2819,18 @@ function scanFix(src,o){
       d[j]=d[j+1]=d[j+2]=blk?0:255;if(!blk)bits[y*rb+(xx>>3)]|=128>>(xx&7)}}}
   x.putImageData(id,0,0);return{c,ang,bits};
 }
+/* pages → pictures at 200 dpi: fix(canvas) gives {c, bits (1-bit data) or nothing} or null to leave the page as it is.
+   All changed pages go into one new docs entry; returns how many changed */
+async function picPages(list,label,fix){
+  const {PDFDocument,pushGraphicsState,popGraphicsState,concatTransformationMatrix,drawObject}=PL,out=await PDFDocument.create({updateMetadata:false}),made=[];
+    for(const [n,p] of list.entries()){busy(true,label(n));const {w,h:hh}=dims(p),r=fix(await renderPageCanvas(p,200/72));if(!r)continue;const {c,bits}=r,page=out.addPage([w,hh]);
+      let ref;if(bits)ref=out.context.register(out.context.flateStream(bits,{Type:'XObject',Subtype:'Image',Width:c.width,Height:c.height,ColorSpace:'DeviceGray',BitsPerComponent:1}));
+      else ref=(await out.embedJpg(new Uint8Array(await (await new Promise(r=>c.toBlob(r,'image/jpeg',.85))).arrayBuffer()))).ref;
+      const nm=page.node.newXObject('Im',ref);page.pushOperators(pushGraphicsState(),concatTransformationMatrix(w,0,0,hh,0,0),drawObject(nm),popGraphicsState());made.push([p,w,hh])}
+    if(!made.length)return 0;
+    busy(true,'Записую файл…');const bytes=await out.save(),pdf=await openDoc({data:bytes.slice()}),d=docs.push({bytes,pdf})-1;
+    snap();made.forEach(([p,w,hh],i)=>Object.assign(p,{d,i,rot:0,base:0,x0:0,y0:0,W:w,H:hh,lines:null}));cache.clear();hiCache.clear();rebuild();
+  return made.length}
 let scTok=0;
 function openScan(){if(!state.pages.length){toast('Спершу відкрийте документ');return}endEdit();$('#scx').hidden=false;$('#scx [data-sx=go]').focus();scPreview()}
 const scOpts=()=>({desk:$('#scDesk').checked,edge:$('#scEdge').checked,mode:$('#scMode').value});
@@ -2704,14 +2842,7 @@ $('#scx').addEventListener('change',scPreview);
 $('#scx').addEventListener('click',async e=>{const a=e.target.closest('[data-sx]')?.dataset.sx;if(!a&&e.target.id!=='scx')return;
   if(a!=='go'){$('#scx').hidden=true;scTok++;return}
   $('#scx').hidden=true;const o=scOpts(),list=$('#scx input[name=scPg]:checked').value==='all'?state.pages.slice():[pageById(curPage())];
-  const {PDFDocument,pushGraphicsState,popGraphicsState,concatTransformationMatrix,drawObject}=PL;
-  try{const out=await PDFDocument.create({updateMetadata:false}),made=[];
-    for(const [n,p] of list.entries()){busy(true,`Покращую сторінку ${n+1} з ${list.length}…`);const {w,h:hh}=dims(p),src=await renderPageCanvas(p,200/72),{c,bits}=scanFix(src,o),page=out.addPage([w,hh]);
-      let ref;if(bits)ref=out.context.register(out.context.flateStream(bits,{Type:'XObject',Subtype:'Image',Width:c.width,Height:c.height,ColorSpace:'DeviceGray',BitsPerComponent:1}));
-      else ref=(await out.embedJpg(new Uint8Array(await (await new Promise(r=>c.toBlob(r,'image/jpeg',.85))).arrayBuffer()))).ref;
-      const nm=page.node.newXObject('Im',ref);page.pushOperators(pushGraphicsState(),concatTransformationMatrix(w,0,0,hh,0,0),drawObject(nm),popGraphicsState());made.push([p,w,hh])}
-    busy(true,'Записую файл…');const bytes=await out.save(),pdf=await openDoc({data:bytes.slice()}),d=docs.push({bytes,pdf})-1;
-    snap();made.forEach(([p,w,hh],i)=>Object.assign(p,{d,i,rot:0,base:0,x0:0,y0:0,W:w,H:hh,lines:null}));cache.clear();hiCache.clear();rebuild();
+  try{await picPages(list,n=>`Покращую сторінку ${n+1} з ${list.length}…`,src=>scanFix(src,o));
     toast(list.length>1?`Покращено сторінок: ${list.length}. Ctrl+Z — повернути`:'Сторінку покращено. Ctrl+Z — повернути',5000)}
   catch(err){console.error(err);toast('Не вдалося обробити сторінку: '+(err.message||err),6000)}finally{busy(false)}});
 /* ---------- «Порівняти»: the open document against another version ----------
@@ -2837,6 +2968,44 @@ $('#hfm').addEventListener('click',e=>{
   else $('#hfm').hidden=true});
 $('#hfm').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&&e.target.type!=='checkbox'){e.preventDefault();$('#hfm [data-hf=apply]').click()}});
 
+/* ---------- initials and date on every page ----------
+   state.vi = {img (a picture) or txt, date, dateT, pos: l|c|r, h, mb, mx (mm), sf, sl: skip the first / the last page}.
+   Like the header and footer, viSync (on every rebuild) makes the objects marked vi: drawn and saved, not clickable. */
+const VI0={img:null,url:'',txt:'',date:true,dateT:'',pos:'r',h:8,mb:6,mx:10,sf:false,sl:false};
+function viParts(V,p){const {w,h}=dims(p),H=V.h*MM,out=[],gap=5,b=h-V.mb*MM;let x=0;
+  const txt=(text,font,size,color)=>{const o={t:'text',text,font,size,color,bold:false,italic:false,under:false,align:'left',bgOn:false,bgC:'#ffffff',r:0,op:1,x,y:0};measure(o);o.y=b-o.h;x+=o.w+gap;out.push(o)};
+  const im=V.img&&imgs.get(V.img);
+  if(im){const k=H/im.cur.height,o={t:'img',img:V.img,x,y:b-H,w:im.cur.width*k,h:H,r:0,op:1,flip:false};x+=o.w+gap;out.push(o)}
+  else if(V.txt)txt(V.txt,'Marck Script',Math.round(H/1.25),'#1d2f8c');
+  if(V.date&&V.dateT)txt(V.dateT,'Times New Roman',10,'#000000');
+  const W=x-gap,x0=V.pos==='l'?V.mx*MM:V.pos==='c'?(w-W)/2:w-V.mx*MM-W;for(const o of out)o.x+=x0;return out}
+const viPages=V=>state.pages.filter((p,k)=>!(V.sf&&k===0)&&!(V.sl&&k===state.pages.length-1));
+function viSync(){const V=state.vi;if(!V&&!state.objs.some(o=>o.vi))return;state.objs=state.objs.filter(o=>!o.vi);if(!V)return;
+  for(const p of viPages(V))viParts(V,p).forEach((o,j)=>state.objs.push({...o,id:`vi-${p.id}-${j}`,vi:1,p:p.id}))}
+let viE=null;
+function viPicks(){$('#viPick').innerHTML=pickHtml(viE.url,`<button type="button" data-pick="" aria-pressed="${!viE.url}">Текстом</button>`);$('#viTxtF').hidden=!!viE.url}
+function openVi(){if(!state.pages.length){toast('Спершу відкрийте документ');return}endEdit();
+  /* the picture itself stays out of state (undo copies state as text): it is found again by its id */
+  const V=state.vi,im=V?.img&&imgs.get(V.img);viE={...VI0,dateT:today(),...structuredClone(V||{}),url:V?(im?[...urlCache].find(([,i])=>i===V.img)?.[0]||im.cur.toDataURL('image/png'):''):sigs[0]?.url||''};
+  for(const el of $$('#vim [data-vk]'))if(el.type==='checkbox')el.checked=!!viE[el.dataset.vk];else el.value=viE[el.dataset.vk];
+  for(const r of $$('#vim input[name=vip]'))r.checked=r.value===viE.pos;
+  $('#viDraw').open=!sigs.length&&!state.vi;bindPad($('#viPad'),'#viPadC');$('#vim [data-vi=off]').hidden=!state.vi;viPicks();$('#vim').hidden=false;$('#vim [data-vi=apply]').focus();viPreview()}
+function viRead(){for(const el of $$('#vim [data-vk]')){const k=el.dataset.vk;if(el.type==='checkbox')viE[k]=el.checked;else if(el.type==='number'){const v=parseFloat(el.value);viE[k]=isFinite(v)?clamp(v,+el.min,+el.max):VI0[k]}else viE[k]=el.value.replace(/\s+/g,' ').trim()}
+  viE.pos=$('#vim input[name=vip]:checked')?.value||'r'}
+let viTok=0;
+async function viPreview(){const tok=++viTok;viRead();viE.img=viE.url?await urlImg(viE.url):null;await Promise.all(['Marck Script','Times New Roman'].map(f=>document.fonts.load(fontStr({font:f},20)).catch(()=>{})));
+  if(tok!==viTok)return;const h=$('#viPv'),p=pageById(curPage()),d=dims(p),k=h.clientWidth/d.w;mini(h,viParts(viE,p),k,0,h.clientHeight/k-d.h)}
+$('#vim').addEventListener('input',e=>{if(e.target.id!=='viPadC')viPreview()});
+$('#vim').addEventListener('click',async e=>{const b=e.target.closest('[data-pick]');if(b){viE.url=b.dataset.pick;viPicks();viPreview();return}
+  const a=e.target.closest('[data-vi]')?.dataset.vi;if(!a&&e.target.id!=='vim')return;const pad=$('#viPad');
+  if(a==='padclr'){pad.getContext('2d').clearRect(0,0,pad.width,pad.height);return}
+  if(a==='padsave'){const t=trimCanvas(pad);if(!t){toast('Спершу намалюйте підпис у полі');return}saveSig(t);pad.getContext('2d').clearRect(0,0,pad.width,pad.height);viE.url=sigs[0].url;$('#viDraw').open=false;viPicks();viPreview();return}
+  if(a==='apply'){await viPreview();if(!viE.img&&!viE.txt&&!(viE.date&&viE.dateT)){toast('Виберіть ініціали, напишіть їх текстом або ввімкніть дату');return}
+    const n=viPages(viE).length;if(!n){toast('Не лишилося сторінок: зніміть «Не ставити на першій» чи «на останній»');return}
+    $('#vim').hidden=true;snap();{const {url,...V}=viE;state.vi=V}rebuild();toast(`Ініціали й дата на сторінках: ${n}`)}
+  else if(a==='off'){$('#vim').hidden=true;snap();delete state.vi;rebuild();toast('Ініціали прибрано. Ctrl+Z — повернути')}
+  else $('#vim').hidden=true});
+
 /* ---------- watermark ----------
    state.wm = {text, font, size, color, op (%), r (deg), bold}. Like the header and footer, wmSync turns it into one
    text object per page (marked wm: drawn, saved and undone like text, not clickable), centred on the page.
@@ -2862,6 +3031,7 @@ $('#wmm').addEventListener('click',async e=>{const a=e.target.closest('[data-wm]
   if(a==='apply'){const W=wmRead();$('#wmm').hidden=true;snap();if(W.text){state.wm=W;rebuild();toast(`Водяний знак «${W.text}» на сторінках: ${state.pages.length}`)}else{delete state.wm;rebuild();toast('Водяний знак прибрано')}}
   else if(a==='off'){$('#wmm').hidden=true;snap();delete state.wm;rebuild();toast('Водяний знак прибрано. Ctrl+Z — повернути')}
   else if(a==='strip'){$('#wmm').hidden=true;await wmOpenFind()}
+  else if(a==='scan'){$('#wmm').hidden=true;openWs()}
   else $('#wmm').hidden=true});
 $('#wmm').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&&e.target.type!=='checkbox'&&e.target.type!=='radio'){e.preventDefault();$('#wmm [data-wm=apply]').click()}});
 
@@ -2980,7 +3150,7 @@ async function wmOpenFind(){
   busy(true,'Шукаю водяні знаки…');
   try{wmC=await wmFind()}catch(err){console.error(err);busy(false);toast('Не вдалося обробити PDF: '+(err.message||err),6000);return}
   busy(false);
-  if(!wmC.length){toast('Водяних знаків не знайдено. Знак, що є частиною скану, накрийте «Замазкою».',7000);return}
+  if(!wmC.length){toast('Водяних знаків не знайдено. Якщо знак є частиною скану, натисніть «Прибрати зі скану…».',7000);return}
   const L=$('#wmxL');L.textContent='';
   wmC.forEach((c,k)=>{const l=document.createElement('label'),i=document.createElement('input'),sp=document.createElement('span'),sub=document.createElement('span');
     l.className='chk';i.type='checkbox';i.dataset.c=k;i.checked=c.on;sp.textContent=c.text!==undefined?(c.text?`«${c.text}» — ${c.kind}`:c.kind[0].toUpperCase()+c.kind.slice(1)):c.label;
@@ -3001,6 +3171,61 @@ $('#wmx').addEventListener('click',async e=>{const a=e.target.closest('[data-wx]
   busy(false);snap();let n=0;for(const p of state.pages)if(remap.has(p.d)){p.d=remap.get(p.d);p.lines=null;n++}
   for(const [a,b] of remap){if(state.forms?.[a])state.forms[b]=state.forms[a];loadForms(b)}cache.clear();hiCache.clear();rebuild();
   toast(`Водяні знаки прибрано на сторінках: ${n}. Ctrl+Z — повернути`,5000)});
+
+/* ---------- a watermark that is part of a scan ----------
+   No AI and no upload: the mark is found by its colour. Every pixel is taken relative to the paper around it (so shadows
+   do not matter). Pixels of the mark lie in flat patches wider than a pen stroke: that tells «ЗРАЗОК» from text, stamps and
+   signatures. The commonest colour of such patches (or the one the user clicks) is the mark. Around them the colours are
+   stretched back: the mark's colour becomes paper, dark ink stays ink, and ink greyed by a mark on top gets its darkness back. */
+function wsRel(src){const W=src.width,H=src.height,id=src.getContext('2d',{willReadFrequently:true}).getImageData(0,0,W,H),d=id.data,T=Math.max(24,Math.round(W/20)),tw=Math.ceil(W/T),th=Math.ceil(H/T),G=new Float32Array(tw*th*3),hs=new Uint32Array(768);
+  /* paper of every tile: the 90th percentile of each channel; a tile with no paper in it (a photo) takes the page's */
+  for(let ty=0;ty<th;ty++)for(let tx=0;tx<tw;tx++){hs.fill(0);let n=0;for(let y=ty*T;y<Math.min(H,ty*T+T);y+=2)for(let x=tx*T;x<Math.min(W,tx*T+T);x+=2){const j=(y*W+x)*4;hs[d[j]]++;hs[256+d[j+1]]++;hs[512+d[j+2]]++;n++}
+    for(let c=0;c<3;c++){let s=0,v=255;for(;v>0;v--){s+=hs[c*256+v];if(s>=n*.1)break}G[(ty*tw+tx)*3+c]=v}}
+  const med=[0,1,2].map(c=>{const a=[];for(let i=c;i<G.length;i+=3)a.push(G[i]);a.sort((x,y)=>x-y);return Math.max(60,a[a.length>>1])});
+  for(let i=0;i<G.length;i+=3)if([0,1,2].some(c=>G[i+c]<med[c]*.82))for(let c=0;c<3;c++)G[i+c]=med[c];
+  const R=new Uint8ClampedArray(W*H*3),P=new Uint8Array(W*H*3);/* share of the paper, 0…200; and the paper itself */
+  for(let y=0;y<H;y++){const fy=clamp(y/T-.5,0,th-1),y0=fy|0,y1=Math.min(th-1,y0+1),ky=fy-y0;for(let x=0;x<W;x++){const fx=clamp(x/T-.5,0,tw-1),x0=fx|0,x1=Math.min(tw-1,x0+1),kx=fx-x0,i=y*W+x;
+    for(let c=0;c<3;c++){const a=G[(y0*tw+x0)*3+c],b=G[(y0*tw+x1)*3+c],e=G[(y1*tw+x0)*3+c],f=G[(y1*tw+x1)*3+c],p=(a+(b-a)*kx)*(1-ky)+(e+(f-e)*kx)*ky;P[i*3+c]=p;R[i*3+c]=d[i*4+c]/Math.max(1,p)*200}}}
+  return{W,H,id,R,P}}
+function wsMark(A,col){/* → {col, core: flat patches of the mark's colour, n: how many pixels} */
+  const {W,H,R}=A,r=Math.max(1,Math.round(W/8.27*.013)),near=(i,j,t)=>Math.abs(R[i*3]-R[j*3])<=t&&Math.abs(R[i*3+1]-R[j*3+1])<=t&&Math.abs(R[i*3+2]-R[j*3+2])<=t;
+  const off=[-r,r,-r*W,r*W,-r*W-r,-r*W+r,r*W-r,r*W+r],flat=i=>off.every(o=>near(i,i+o,16)),lum=i=>(R[i*3]*77+R[i*3+1]*150+R[i*3+2]*29)>>8,
+    body=i=>{const l=lum(i),mn=Math.min(R[i*3],R[i*3+1],R[i*3+2]);return l>60&&mn<186};/* not ink and not paper */
+  if(!col){const hist=new Map();let n=0;for(let y=r;y<H-r;y+=2)for(let x=r;x<W-r;x+=2){n++;const i=y*W+x;if(!body(i)||!flat(i))continue;const k=(R[i*3]>>3)<<10|(R[i*3+1]>>3)<<5|R[i*3+2]>>3,v=hist.get(k);if(v){v[0]++;v[1]+=R[i*3];v[2]+=R[i*3+1];v[3]+=R[i*3+2]}else hist.set(k,[1,R[i*3],R[i*3+1],R[i*3+2]])}
+    let best=null;for(const k of hist.keys()){const t=[0,0,0,0];for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(let c=-1;c<2;c++){const v=hist.get(k+a*1024+b*32+c);if(v)for(let m=0;m<4;m++)t[m]+=v[m]}if(!best||t[0]>best[0])best=t}
+    if(!best||best[0]<n*.002)return null;col=[1,2,3].map(m=>best[m]/best[0])}
+  const core=new Uint8Array(W*H);let n=0;for(let y=r;y<H-r;y++)for(let x=r;x<W-r;x++){const i=y*W+x;if(Math.abs(R[i*3]-col[0])<=14&&Math.abs(R[i*3+1]-col[1])<=14&&Math.abs(R[i*3+2]-col[2])<=14&&flat(i)){core[i]=1;n++}}
+  return{col,core,n:n/(W*H)}}
+function wsFix(src,col,power){
+  const A=wsRel(src),M=wsMark(A,col);if(!M||M.n<.0008)return null;const {W,H,id,R,P}=A,d=id.data,D=Math.round(W/8.27*.1);
+  /* zone: the mark with everything within 2.5 mm of it; side: on which sides of a pixel the mark is that near (1 left, 2 right, 4 up, 8 down) */
+  const zone=new Uint8Array(W*H),t=new Uint8Array(W*H),side=new Uint8Array(W*H);
+  for(let y=0;y<H;y++){let last=-1e9;for(let x=0;x<W;x++){const i=y*W+x;if(M.core[i])last=x;if(x-last<=D){t[i]=1;side[i]|=1}}last=1e9;for(let x=W-1;x>=0;x--){const i=y*W+x;if(M.core[i])last=x;if(last-x<=D){t[i]=1;side[i]|=2}}}
+  for(let x=0;x<W;x++){let last=-1e9,lc=-1e9;for(let y=0;y<H;y++){const i=y*W+x;if(t[i])last=y;if(M.core[i])lc=y;if(y-last<=D)zone[i]=1;if(y-lc<=D)side[i]|=4}last=lc=1e9;for(let y=H-1;y>=0;y--){const i=y*W+x;if(t[i])last=y;if(M.core[i])lc=y;if(last-y<=D)zone[i]=1;if(lc-y<=D)side[i]|=8}}
+  const inside=i=>(side[i]&3)===3||(side[i]&12)===12;/* the mark on both sides: the pixel is under it */
+  /* ink under a mark printed on top is greyer than ink elsewhere: its usual level under the mark (ii) and outside (io) */
+  const hi=new Uint32Array(256),ho=new Uint32Array(256);let ni=0,no=0;const lm=M.col[0]*.3+M.col[1]*.59+M.col[2]*.11;
+  for(let i=0;i<W*H;i++){const l=(R[i*3]*77+R[i*3+1]*150+R[i*3+2]*29)>>8;if(l>lm*.75)continue;if(!zone[i]){ho[l]++;no++}else if(inside(i)){hi[l]++;ni++}}
+  const q=(h,n)=>{let s=0;for(let v=0;v<256;v++){s+=h[v];if(s>=n*.2)return v}return 0},io=no>200?q(ho,no):0,ii=ni>200?q(hi,ni):0,grey=ii>io+16&&ii<lm-30;
+  const k=1-power/100,to=io/200;
+  for(let i=0;i<W*H;i++){if(!zone[i])continue;const ink=grey&&inside(i)?ii:io;for(let c=0;c<3;c++){const v=R[i*3+c];if(v<=ink){if(ink!==io)d[i*4+c]=P[i*3+c]*Math.min(to,v/200);continue}
+    d[i*4+c]=Math.min(255,P[i*3+c]*(to+(1-to)*clamp((v-ink)/(Math.max(ink+20,M.col[c]*k)-ink),0,1)))}}
+  const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').putImageData(id,0,0);return{c,col:M.col}}
+let wsTok=0,wsSrc=null,wsCol=null;
+async function openWs(){const p=pageById(curPage());wsCol=null;wsSrc=null;$('#wsMsg').textContent='';$('#wsK').value=10;$('#wsx').hidden=false;$('#wsx [data-ws=go]').disabled=true;const tok=++wsTok;
+  try{const c=await renderPageCanvas(p,110/72);if(tok!==wsTok)return;wsSrc=c;const a=$('#wsA');a.width=c.width;a.height=c.height;a.getContext('2d').drawImage(c,0,0);wsPreview()}catch(err){console.error(err);toast('Не вдалося обробити сторінку: '+(err.message||err),6000)}}
+function wsPreview(){if(!wsSrc)return;const r=wsFix(wsSrc,wsCol,+$('#wsK').value),b=$('#wsB');b.width=wsSrc.width;b.height=wsSrc.height;b.getContext('2d').drawImage(r?r.c:wsSrc,0,0);
+  $('#wsx [data-ws=go]').disabled=!r;$('#wsMsg').textContent=r?'Праворуч видно, якою стане сторінка. Якщо прибралося не те, клацніть знак ліворуч.':wsCol?'Тут знака не видно. Клацніть на товсту частину літери знака.':'Знак не знайдено автоматично. Клацніть його на лівій картинці.'}
+$('#wsK').addEventListener('input',()=>{const t=++wsTok;requestAnimationFrame(()=>{if(t===wsTok)wsPreview()})});
+$('#wsA').addEventListener('click',e=>{if(!wsSrc)return;const r=e.currentTarget.getBoundingClientRect(),A=wsRel(wsSrc),x=clamp(Math.round((e.clientX-r.left)/r.width*A.W),1,A.W-2),y=clamp(Math.round((e.clientY-r.top)/r.height*A.H),1,A.H-2),s=[0,0,0];
+  for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(let c=0;c<3;c++)s[c]+=A.R[((y+a)*A.W+x+b)*3+c]/9;
+  if(Math.min(...s)>190){toast('Це папір. Клацніть сам водяний знак.');return}if(s[0]*.3+s[1]*.59+s[2]*.11<50){toast('Це текст. Клацніть сам водяний знак.');return}wsCol=s;wsPreview()});
+$('#wsx').addEventListener('click',async e=>{const a=e.target.closest('[data-ws]')?.dataset.ws;if(!a&&e.target.id!=='wsx')return;
+  if(a!=='go'){$('#wsx').hidden=true;wsTok++;return}
+  const k=+$('#wsK').value,col=wsCol||wsFix(wsSrc,null,k)?.col,list=$('#wsx input[name=wsPg]:checked').value==='all'?state.pages.slice():[pageById(curPage())];if(!col)return;$('#wsx').hidden=true;
+  try{const n=await picPages(list,n=>`Прибираю знак: сторінка ${n+1} з ${list.length}…`,src=>wsFix(src,col,k));
+    toast(n?`Водяний знак прибрано на сторінках: ${n}. Ctrl+Z — повернути`:'Такого знака на сторінках не знайдено',5000)}
+  catch(err){console.error(err);toast('Не вдалося обробити сторінку: '+(err.message||err),6000)}finally{busy(false)}});
 
 /* ---------- «Закладки»: the PDF outline ----------
    state.marks = [{id, title, p: page id or null, t: top of the target in PDF points or null, open, kids:[…]}].
@@ -3137,7 +3362,7 @@ async function dropDraft(){if(!dHas&&!dSaved.docs.length)return;dHas=false;dSave
   try{await idb('readwrite',s=>{for(const k of ['draft','draft.docs','draft.imgs'])s.delete(k)})}catch(err){console.warn('draft',err)}}
 async function keepDraft(){
   if(dBusy)return;if(prefs.draft===false||!isDirty()){if(dHas)dropDraft();return}if(dEdit===editN)return;dBusy=true;
-  try{const e=editN,ids=new Set();for(const o of state.objs)if(o.img){ids.add(o.img);const m=imgs.get(o.img);if(m?.root)ids.add(m.root)}
+  try{const e=editN,ids=new Set();for(const i of [...state.objs.map(o=>o.img),state.vi?.img])if(i){ids.add(i);const m=imgs.get(i);if(m?.root)ids.add(m.root)}
     const newI=[];for(const id of ids){const m=imgs.get(id);if(!m||dSaved.imgs.has(id))continue;newI.push({id,orig:m.orig===m.cur?null:await blobOf(m.orig),cur:await blobOf(m.cur),ox:m.ox,oy:m.oy,jpg:m.jpg,root:m.root})}
     const newD=docs.some((x,i)=>dSaved.docs[i]!==x.bytes);
     await idb('readwrite',s=>{
@@ -3163,7 +3388,7 @@ $('#eDraftGo').onclick=async()=>{busy(true,'Відновлюю чернетку�
     editN++;savedN=-1;dSaved.docs=docs.map(x=>x.bytes);dEdit=editN;dHas=true;$('#eDraft').hidden=true;
     if(prefs.zoomFit)fitZoom();rebuild();updTitle();$('#stage').scrollTop=0;toast('Чернетку відновлено. Збережіть документ, коли закінчите.',5000)}
   catch(err){console.error(err);toast('Не вдалося відновити чернетку: '+(err.message||err),6000)}finally{busy(false)}};
-offerDraft();
+offerDraft();loadSets();
 $('#bUndo').onclick=undo;$('#bRedo').onclick=redo;$('#bSave').onclick=()=>openExport();$('#bPrint').onclick=doPrint;
 $('#bZi').onclick=()=>setZoom(z*1.2);$('#bZo').onclick=()=>setZoom(z/1.2);$('#bZf').onclick=()=>{fitZoom();setZoom(z)};
 $('#fOpen').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(isPdf(f))await loadPdf(f,false);else await addImageFile(f)};
@@ -3185,7 +3410,7 @@ addEventListener('keydown',e=>{
   if(!$('#helpm').hidden){if(e.key==='Escape'||e.key==='F1'){e.preventDefault();closeHelp()}return}
   if(e.key==='F1'){e.preventDefault();if(!anyModal()){if(reading)exitReading();openHelp()}return}
   if(e.key==='F7'){e.preventDefault();if(!anyModal())toggleSpell();return}
-  for(const id of ['#setm','#lockm','#pwm','#newm','#svm','#hfm','#wmm','#wmx','#updm','#scx','#cpm'])if(!$(id).hidden){if(e.key==='Escape'){if(id==='#svm')afterSave=null;if(id==='#pwm')pwDone(null);else $(id).hidden=true}return}
+  for(const id of ['#setm','#lockm','#pwm','#newm','#svm','#hfm','#vim','#fsm','#wmm','#wmx','#updm','#scx','#wsx','#cpm'])if(!$(id).hidden){if(e.key==='Escape'){if(id==='#svm')afterSave=null;if(id==='#pwm')pwDone(null);else $(id).hidden=true}return}
   if(!$('#prm').hidden){if(e.key==='Escape')$('#prm').hidden=true;return}
   if(!$('#exm').hidden){if(e.key==='Escape'){$('#exm').hidden=true;afterSave=null}return}
   if(!$('#crm').hidden){if(e.key==='Escape')closeCrop();else if(e.key==='Enter'&&C){e.preventDefault();applyCrop()}return}
@@ -3201,9 +3426,9 @@ addEventListener('keydown',e=>{
   else if(mod&&k==='s'){e.preventDefault();if(e.shiftKey)openExport();else save()}
   else if(mod&&k==='o'){e.preventDefault();openFile()}
   else if(mod&&k==='d'){e.preventDefault();dup()}
-  else if(mod&&(k==='c'||k==='x')&&sel){const o=objById(sel);if(o){clip={o:structuredClone(o),k:1};if(k==='x')delSel();toast(k==='x'?'Вирізано. Ctrl+V — вставити':'Скопійовано. Ctrl+V — вставити')}}
+  else if(mod&&(k==='c'||k==='x')&&sel){const o=objById(sel);if(o){clip={o:structuredClone(o),k:1};delete clip.o.g;if(k==='x')delSel();toast(k==='x'?'Вирізано. Ctrl+V — вставити':'Скопійовано. Ctrl+V — вставити')}}
   else if((k==='delete'||k==='backspace')&&sel){e.preventDefault();delSel()}
-  else if(sel&&k.startsWith('arrow')){e.preventDefault();const o=objById(sel),s=e.shiftKey?10:1;snap();if(k==='arrowleft')o.x-=s;if(k==='arrowright')o.x+=s;if(k==='arrowup')o.y-=s;if(k==='arrowdown')o.y+=s;fillEl(o,elOf(o.id))}
+  else if(sel&&k.startsWith('arrow')){e.preventDefault();const o=objById(sel),s=e.shiftKey?10:1;snap();for(const m of mates(o)){if(k==='arrowleft')m.x-=s;if(k==='arrowright')m.x+=s;if(k==='arrowup')m.y-=s;if(k==='arrowdown')m.y+=s;fillEl(m,elOf(m.id))}}
   else if(k==='escape'){if(placing)cancelPlace();else if(areaSel){areaSel=null;renderObjs();renderProps()}else select(null)}
   else if(!mod&&!e.altKey&&k==='q'){toggleQuickShow()}
   else if(!mod&&!e.altKey&&k==='b'){enterReading()}
