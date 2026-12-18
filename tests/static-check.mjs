@@ -42,6 +42,9 @@ for (const id of ['uk', 'en', 'ru']) if (!new RegExp(`\\b${id}:\\['[^']+','dicti
 try { execFileSync(process.execPath, ['scripts/i18n-keys.mjs', '--check'], { stdio: 'pipe' }); }
 catch (e) { fail('translations: ' + (e.stderr || e.stdout || e.message).toString().trim()); }
 
+// 2d. PDFs are opened only through openDoc(), which forbids pdf.js to generate code (CVE-2024-4367)
+if ((html.match(/getDocument/g) || []).length !== 1 || !html.includes('const openDoc=o=>PJ.getDocument({...o,isEvalSupported:false}).promise;')) fail('index.html: open PDFs only with openDoc(), it turns off code generation in pdf.js');
+
 // 3. versions agree everywhere
 const vj = JSON.parse(await readFile('version.json', 'utf8'));
 const pj = JSON.parse(await readFile('package.json', 'utf8'));

@@ -18,7 +18,7 @@
 
 ## Як влаштовано код
 
-- `index.html` — один файл. Ключові місця: реєстр функцій `FN`, `TABS`, `IC` (кнопки, швидкий доступ, Допомога будуються з них); `prefs` (`pdfed.prefs.v1` у localStorage); `buildPages`/`drawPage` (показ); `buildPdf`/`encryptPdf`/`makeDocx` (експорт); `helpHtml` (Допомога); `checkUpdate` (оновлення).
+- `index.html` — один файл. Ключові місця: реєстр функцій `FN`, `TABS`, `IC` (кнопки, швидкий доступ, Допомога будуються з них); `prefs` (`pdfed.prefs.v1` у localStorage); `openDoc` (єдиний спосіб відкрити PDF у pdf.js); `buildPages`/`drawPage` (показ); `buildPdf`/`encryptPdf`/`makeDocx` (експорт); `helpHtml` (Допомога); `checkUpdate` (оновлення).
 - Тести: `tests/static-check.mjs` (без браузера), `tests/e2e/*.spec.mjs` (Playwright). Тести з тегом `@smoke` ганяються й проти живих staging і проду.
 
 ## Перевірка перед PR

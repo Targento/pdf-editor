@@ -776,6 +776,8 @@ try{const L=JSON.parse(localStorage.getItem('pdfed.prefs.v1')||'{}').lang;if(L==
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const NS='http://www.w3.org/2000/svg';
 const PL=window.PDFLib,PJ=window.pdfjsLib;
+/* the only way to open a PDF: without isEvalSupported:false a crafted font runs its own code here (CVE-2024-4367) */
+const openDoc=o=>PJ.getDocument({...o,isEvalSupported:false}).promise;
 const uid=()=>Math.random().toString(36).slice(2,10);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -828,7 +830,7 @@ async function loadPdf(file,append){
   busy(true,'Відкриваю '+file.name+'…');
   try{
     let bytes=new Uint8Array(await file.arrayBuffer()),pdf,pw;
-    for(;;){try{pdf=await PJ.getDocument({data:bytes.slice(),password:pw}).promise;break}
+    for(;;){try{pdf=await openDoc({data:bytes.slice(),password:pw});break}
       catch(err){if(err?.name!=='PasswordException')throw err;busy(false);pw=await askPw(file.name,err.code===2);if(pw==null)return;busy(true,'Відкриваю '+file.name+'…')}}
     const ol=await readOutline(pdf);/* before a protected file is turned into pictures: the page numbers stay the same */
     if(pw!=null||(await pdf.getMetadata().catch(()=>null))?.info?.EncryptFilterName){
@@ -836,7 +838,7 @@ async function loadPdf(file,append){
       const out=await PL.PDFDocument.create();
       for(let i=1;i<=pdf.numPages;i++){busy(true,`Розшифровую сторінку ${i} з ${pdf.numPages}…`);const pg=await pdf.getPage(i),v=pg.getViewport({scale:1}),c=await renderPdfPage(pdf,i,200),
         im=await out.embedJpg(new Uint8Array(await (await new Promise(r=>c.toBlob(r,'image/jpeg',.92))).arrayBuffer())),page=out.addPage([v.width,v.height]);page.drawImage(im,{x:0,y:0,width:v.width,height:v.height})}
-      pdf.destroy();bytes=await out.save();pdf=await PJ.getDocument({data:bytes.slice()}).promise;
+      pdf.destroy();bytes=await out.save();pdf=await openDoc({data:bytes.slice()});
       toast('Файл був захищений. Сторінки відкрито як зображення; текст можна розпізнати на вкладці «Редагувати».',7000)}
     const d=docs.push({bytes,pdf})-1,pages=[];loadForms(d);
     for(let i=0;i<pdf.numPages;i++){const pg=await pdf.getPage(i+1),v=pg.view;pages.push({id:uid(),d,i,rot:0,base:pg.rotate||0,x0:v[0],y0:v[1],W:v[2]-v[0],H:v[3]-v[1]})}
@@ -1884,7 +1886,7 @@ async function exportCore(f,list,dpi,target,setOk){
     if(f==='txt'||f==='docx'){await ensureText(list);busy(true,'Складаю документ…');
       if(f==='txt')await saveBlob(new Blob(['﻿'+list.map(p=>pageParas(p).join('\r\n\r\n')).join('\r\n\r\n\f\r\n\r\n')],{type:'text/plain;charset=utf-8'}),base+'.txt');
       else await saveBlob(await makeDocx(list,'text'),base+'.docx');return}
-    const pdf=await PJ.getDocument({data:await buildPdf(list)}).promise,out=[];
+    const pdf=await openDoc({data:await buildPdf(list)}),out=[];
     for(let i=1;i<=pdf.numPages;i++){busy(true,`Зображення сторінки ${i} з ${pdf.numPages}…`);const c=await renderPdfPage(pdf,i,dpi);out.push({c,blob:await new Promise(r=>c.toBlob(r,f==='png'?'image/png':'image/jpeg',f==='pdfflat'?.92:.9))})}
     if(f==='pdfflat'){busy(true,'Складаю PDF…');const doc=await PL.PDFDocument.create({updateMetadata:false});docMeta(doc,target.meta);
       for(const [i,x] of out.entries()){const im=await doc.embedJpg(new Uint8Array(await x.blob.arrayBuffer())),pg=(await pdf.getPage(i+1)).getViewport({scale:1}),page=doc.addPage([pg.width,pg.height]);page.drawImage(im,{x:0,y:0,width:pg.width,height:pg.height})}
@@ -1966,7 +1968,7 @@ async function doPrint(){
   endEdit();if(!state.pages.length){toast('Немає сторінок для друку');return}
   busy(true,'Готую документ до друку…');const urls=[];let fr=null;
   try{
-    const pdf=await PJ.getDocument({data:await buildPdf()}).promise;
+    const pdf=await openDoc({data:await buildPdf()});
     for(let i=1;i<=pdf.numPages;i++){busy(true,`Готую сторінку ${i} з ${pdf.numPages} до друку…`);const c=await renderPdfPage(pdf,i,prefs.printDpi);urls.push(URL.createObjectURL(await new Promise(r=>c.toBlob(r,'image/jpeg',.92))))}
     const v=(await pdf.getPage(1)).getViewport({scale:1});
     fr=document.createElement('iframe');fr.setAttribute('aria-hidden','true');fr.tabIndex=-1;fr.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';document.body.append(fr);
@@ -2701,7 +2703,7 @@ $('#scx').addEventListener('click',async e=>{const a=e.target.closest('[data-sx]
       let ref;if(bits)ref=out.context.register(out.context.flateStream(bits,{Type:'XObject',Subtype:'Image',Width:c.width,Height:c.height,ColorSpace:'DeviceGray',BitsPerComponent:1}));
       else ref=(await out.embedJpg(new Uint8Array(await (await new Promise(r=>c.toBlob(r,'image/jpeg',.85))).arrayBuffer()))).ref;
       const nm=page.node.newXObject('Im',ref);page.pushOperators(pushGraphicsState(),concatTransformationMatrix(w,0,0,hh,0,0),drawObject(nm),popGraphicsState());made.push([p,w,hh])}
-    busy(true,'Записую файл…');const bytes=await out.save(),pdf=await PJ.getDocument({data:bytes.slice()}).promise,d=docs.push({bytes,pdf})-1;
+    busy(true,'Записую файл…');const bytes=await out.save(),pdf=await openDoc({data:bytes.slice()}),d=docs.push({bytes,pdf})-1;
     snap();made.forEach(([p,w,hh],i)=>Object.assign(p,{d,i,rot:0,base:0,x0:0,y0:0,W:w,H:hh,lines:null}));cache.clear();hiCache.clear();rebuild();
     toast(list.length>1?`Покращено сторінок: ${list.length}. Ctrl+Z — повернути`:'Сторінку покращено. Ctrl+Z — повернути',5000)}
   catch(err){console.error(err);toast('Не вдалося обробити сторінку: '+(err.message||err),6000)}finally{busy(false)}});
@@ -2726,7 +2728,7 @@ function myers(a,b,maxD=4000){
   return null;
 }
 $('#fCmp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;busy(true,'Порівнюю…');let pdf;
-  try{pdf=await PJ.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;
+  try{pdf=await openDoc({data:new Uint8Array(await f.arrayBuffer())});
     const old=[];for(let i=1;i<=pdf.numPages;i++){busy(true,`Читаю ${f.name}: сторінка ${i} з ${pdf.numPages}…`);const tc=await (await pdf.getPage(i)).getTextContent();
       for(const t of tc.items)for(const m of (t.str||'').matchAll(/\S+/g))old.push({w:normW(m[0]),raw:m[0],page:i})}
     const cur=[];for(const [n,p] of state.pages.entries()){busy(true,`Читаю сторінку ${n+1} з ${state.pages.length}…`);cur.push(...splitWords(await pageText(p),p.id))}
@@ -2982,13 +2984,13 @@ async function wmDraw(cv,pdf,i){const pg=await pdf.getPage(i+1),v=pg.getViewport
 async function wmPreview2(){const tok=++wmTok,sel=wmSel(),c=sel[0]||wmC[0];$('#wmx [data-wx=go]').disabled=!sel.length;
   try{await wmDraw($('#wmxA'),docs[c.d].pdf,c.page);if(tok!==wmTok)return;
     const b=(await wmApply(sel,c.d)).get(c.d);if(tok!==wmTok)return;
-    const pdf=b?await PJ.getDocument({data:b}).promise:docs[c.d].pdf;await wmDraw($('#wmxB'),pdf,c.page);if(b)pdf.destroy()}catch(err){console.warn('watermark preview',err)}}
+    const pdf=b?await openDoc({data:b}):docs[c.d].pdf;await wmDraw($('#wmxB'),pdf,c.page);if(b)pdf.destroy()}catch(err){console.warn('watermark preview',err)}}
 $('#wmx').addEventListener('change',wmPreview2);
 $('#wmx').addEventListener('click',async e=>{const a=e.target.closest('[data-wx]')?.dataset.wx;if(!a&&e.target.id!=='wmx')return;
   if(a!=='go'){$('#wmx').hidden=true;return}
   const sel=wmSel();if(!sel.length)return;$('#wmx').hidden=true;busy(true,'Прибираю водяні знаки…');let out;
   try{out=await wmApply(sel)}catch(err){console.error(err);busy(false);toast('Не вдалося обробити PDF: '+(err.message||err),6000);return}
-  const remap=new Map();for(const [d,bytes] of out){const pdf=await PJ.getDocument({data:bytes.slice()}).promise;remap.set(d,docs.push({bytes,pdf})-1)}
+  const remap=new Map();for(const [d,bytes] of out){const pdf=await openDoc({data:bytes.slice()});remap.set(d,docs.push({bytes,pdf})-1)}
   busy(false);snap();let n=0;for(const p of state.pages)if(remap.has(p.d)){p.d=remap.get(p.d);p.lines=null;n++}
   for(const [a,b] of remap){if(state.forms?.[a])state.forms[b]=state.forms[a];loadForms(b)}cache.clear();hiCache.clear();rebuild();
   toast(`Водяні знаки прибрано на сторінках: ${n}. Ctrl+Z — повернути`,5000)});
@@ -3147,7 +3149,7 @@ $('#eDraftGo').onclick=async()=>{busy(true,'Відновлюю чернетку�
   try{let m,ds,is;await idb('readonly',s=>{const a=s.get(DK),b=s.get('draft.docs'),c=s.get('draft.imgs');a.onsuccess=()=>m=a.result;b.onsuccess=()=>ds=b.result;c.onsuccess=()=>is=c.result});
     if(!m)throw new Error(T('чернетки вже немає'));
     for(const x of docs.splice(0))x.pdf?.destroy?.();
-    for(const bytes of ds||[]){const pdf=await PJ.getDocument({data:bytes.slice()}).promise;const d=docs.push({bytes,pdf})-1;await loadForms(d)}
+    for(const bytes of ds||[]){const pdf=await openDoc({data:bytes.slice()});const d=docs.push({bytes,pdf})-1;await loadForms(d)}
     const toC=async b=>b?await toCanvas(b,1e5):null;
     for(const x of is||[]){const cur=await toC(x.cur),orig=x.orig?await toC(x.orig):cur;imgs.set(x.id,{orig,cur,ox:x.ox,oy:x.oy,jpg:x.jpg,root:x.root||x.id,url:URL.createObjectURL(x.cur)});dSaved.imgs.add(x.id)}
     state=JSON.parse(m.state);docName=m.name||'документ';undoS=[];redoS=[];sel=null;fileH=null;cache.clear();txCache.clear();
