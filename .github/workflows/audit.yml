@@ -1,0 +1,33 @@
+name: Library audit
+
+# Compares every library that reaches the user (CDN scripts, their modules, Rust crates of the Windows program)
+# with the OSV vulnerability database. Weekly, because a library becomes vulnerable without any change here;
+# on pull requests; and before every release (release.yml), which stops if something is found.
+on:
+  schedule:
+    - cron: '41 5 * * 1'
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  libs:
+    name: Known vulnerabilities
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: '${{ inputs.ref }}' }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Crates of the Windows program
+        run: cargo tree --manifest-path desktop/src-tauri/Cargo.toml --target x86_64-pc-windows-msvc --edges normal --prefix none > "$RUNNER_TEMP/crates.txt"
+      - name: Ask osv.dev
+        run: node scripts/audit-libs.mjs --list --crates "$RUNNER_TEMP/crates.txt"

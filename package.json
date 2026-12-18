@@ -13,6 +13,7 @@
     "test": "playwright test",
     "test:smoke": "playwright test --grep @smoke",
     "build": "node scripts/build-site.mjs",
+    "audit:libs": "node scripts/audit-libs.mjs",
     "bump": "node scripts/bump.mjs"
   },
   "devDependencies": {

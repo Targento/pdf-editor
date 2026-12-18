@@ -1,0 +1,32 @@
+[
+  {
+    "id": "GHSA-wgrm-67xf-hhpq",
+    "package": "pdfjs-dist",
+    "version": "3.11.174",
+    "reason": "Код зі шрифтів не виконується: PDF відкриваються тільки через openDoc з isEvalSupported:false. За цим стежать tests/static-check.mjs і tests/e2e/security.spec.mjs. Прибрати після переходу на pdf.js 4.2.67+."
+  },
+  {
+    "id": "GHSA-r5fr-rjxr-66jc",
+    "package": "lodash",
+    "version": "4.17.21",
+    "reason": "Є лише у «Прибрати фон нейромережею» (@imgly/background-removal 1.4.5); вона бере з lodash тільки memoize, а вразлива _.template не викликається."
+  },
+  {
+    "id": "GHSA-xxjr-mmjv-4gpg",
+    "package": "lodash",
+    "version": "4.17.21",
+    "reason": "Є лише у «Прибрати фон нейромережею» (@imgly/background-removal 1.4.5); вона бере з lodash тільки memoize, а вразливі _.unset, _.omit, _.pullAt не викликаються."
+  },
+  {
+    "id": "GHSA-m95q-7qp3-xv42",
+    "package": "zod",
+    "version": "3.21.4",
+    "reason": "Є лише у «Прибрати фон нейромережею» (@imgly/background-removal 1.4.5); zod перевіряє лише наші власні налаштування, перевірки email там немає."
+  },
+  {
+    "id": "GHSA-mrhx-c7xc-m3w5",
+    "package": "zod",
+    "version": "3.21.4",
+    "reason": "Є лише у «Прибрати фон нейромережею» (@imgly/background-removal 1.4.5); zod перевіряє лише наші власні налаштування, масивів у них немає."
+  }
+]

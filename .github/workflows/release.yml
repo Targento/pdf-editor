@@ -30,6 +30,12 @@ jobs:
     with:
       ref: ${{ github.ref }}
 
+  libs:
+    needs: guard
+    uses: ./.github/workflows/audit.yml
+    with:
+      ref: ${{ github.ref }}
+
   desktop:
     needs: guard
     uses: ./.github/workflows/desktop.yml
@@ -38,7 +44,7 @@ jobs:
       ref: ${{ github.ref }}
 
   publish:
-    needs: [test, desktop]
+    needs: [test, libs, desktop]
     runs-on: ubuntu-latest
     permissions:
       contents: write
