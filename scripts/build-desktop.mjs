@@ -40,10 +40,11 @@ mkdirSync(OUT, { recursive: true });
 let html = readFileSync(join(ROOT, 'index.html'), 'utf8');
 
 // 1. <script src="CDN" integrity="..."> → local copy, same integrity check in the app
-for (const m of [...html.matchAll(/<script src="(https:\/\/[^"]+)" integrity="([^"]+)" crossorigin="anonymous"><\/script>/g)]) {
-  const rel = new URL(m[1]).pathname.replace(/^\/ajax\/libs\//, '').replace(/^\/npm\//, '');
-  const local = await vendor(m[1], rel, m[2]);
-  html = html.replace(m[0], `<script src="${local}" integrity="${m[2]}"></script>`);
+for (const m of [...html.matchAll(/<script( type="module")? src="(https:\/\/[^"]+)" integrity="([^"]+)" crossorigin="anonymous"><\/script>/g)]) {
+  const rel = new URL(m[2]).pathname.replace(/^\/ajax\/libs\//, '').replace(/^\/npm\//, '')
+    .replace(/\.mjs$/, '.js'); // modules run only with a JavaScript MIME type, and .js has it everywhere
+  const local = await vendor(m[2], rel, m[3]);
+  html = html.replace(m[0], `<script${m[1] || ''} src="${local}" integrity="${m[3]}"></script>`);
 }
 
 // 2. OCR engine: main script, worker and the WebAssembly core
