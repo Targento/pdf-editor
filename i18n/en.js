@@ -1233,5 +1233,10 @@ self.PDFED_I18N.en = {
 "Такого знака на сторінках не знайдено": "No such mark found on the pages",
 "Тут знака не видно. Клацніть на товсту частину літери знака.": "No mark seen here. Click a thick part of a letter of the mark.",
 "Це папір. Клацніть сам водяний знак.": "This is paper. Click the watermark itself.",
-"Це текст. Клацніть сам водяний знак.": "This is text. Click the watermark itself."
+"Це текст. Клацніть сам водяний знак.": "This is text. Click the watermark itself.",
+"«Ініціали» (вкладка «Додати й підписати»): ініціали чи підпис і дата внизу кожної сторінки, з вибором місця, розміру й пропуском першої або останньої сторінки.": "“Initials” (“Add & sign” tab): initials or a signature and the date at the bottom of every page, with a choice of place and size, and the first or last page can be skipped.",
+"Набори для підпису: посада, підпис, печатка, ПІБ і дата стають на сторінку одним клацанням і рухаються як одне ціле.": "Signature sets: position, signature, stamp, name and date go on the page in one click and move as one.",
+"«Водяний знак» → «Прибрати зі скану…»: прибирає знак, що є частиною скану чи фото, з попереднім переглядом. Обробка на пристрої, без ШІ-сервісів.": "“Watermark” → “Remove from a scan…”: removes a mark that is part of a scan or photo, with a preview. Processed on the device, without AI services.",
+"Однаковий текст на багатьох сторінках (дата, колонтитули, водяний знак) записується у файл один раз: PDF менший.": "The same text on many pages (date, headers and footers, watermark) is written to the file once: the PDF is smaller.",
+"Веб-версія повідомляє про оновлення одразу після випуску; раніше повідомлення могло запізнюватися до 12 годин.": "The web version reports an update right after a release; before, the message could be up to 12 hours late."
 };
