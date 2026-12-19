@@ -11,7 +11,7 @@
 | Файл | Коли | Що робить |
 |---|---|---|
 | `ci.yml` | кожен PR і push; викликається з Deploy і Release | статичні перевірки (`npm run check`), запис у CHANGELOG для PR, e2e у Chromium, Firefox і мобільному профілі, перевірка зашифрованих PDF через `qpdf` |
-| `deploy.yml` | push у `main`, виклик з Release, вручну | збирає сайт: корінь = прод (останній тег), `/staging/` = `main`; викладає в GitHub Pages; smoke-тести живих адрес; оновлює кеш стрічки оновлень jsDelivr |
+| `deploy.yml` | push у `main`, виклик з Release, вручну | збирає сайт: корінь = прод (останній тег), `/staging/` = `main`; викладає в GitHub Pages; перевірка, що живі адреси віддають саме цю версію, і smoke-тести; оновлює кеш стрічки оновлень jsDelivr |
 | `release.yml` | push тегу `vX.Y.Z` | тег має бути на `main` і збігатися з версією; повний CI; GitHub Release з архівом і нотатками з CHANGELOG; деплой проду |
 | `audit.yml` | щотижня, PR, виклик з Release | бібліотеки з CDN, їхні модулі й Rust-пакети програми для Windows звіряються з osv.dev; знайдена вразливість зупиняє реліз |
 | `codeql.yml` | PR, push, щотижня | аналіз безпеки JavaScript (лише для публічного репозиторію) |
@@ -22,7 +22,7 @@
 1. Переконатися, що в `CHANGELOG.md` → `[Unreleased]` описано всі зміни.
 2. Гілка `release/X.Y.Z`: `npm run bump -- X.Y.Z` (оновить `index.html`, `version.json`, `CHANGELOG.md`, `package.json`), PR, зелений CI, злиття.
 3. **З дозволу власника**: `git tag vX.Y.Z origin/main && git push origin vX.Y.Z`.
-4. Дочекатися зеленого Release. Прод: https://targento.github.io/pdf-editor/ — у Допомозі має бути нова версія.
+4. Дочекатися зеленого Release. Прод: https://targento.github.io/pdf-editor/ — у Допомозі має бути нова версія. Якщо smoke каже, що сайт віддає стару, запустити **Deploy** вручну з порожнім `prod_ref`.
 5. Claude оновлює артефакт (дзеркало) файлом `index.html` з тегу.
 
 Користувачі старої версії побачать червону крапку на «?» і повідомлення про оновлення (перевірка раз на добу через jsDelivr `@main/version.json`; Deploy оновлює цей кеш, щойно версія з `main` з'явилася в проді).
