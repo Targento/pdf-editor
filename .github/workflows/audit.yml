@@ -23,9 +23,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { ref: '${{ inputs.ref }}' }
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with: { node-version: 22 }
       - name: Crates of the Windows program
         run: cargo tree --manifest-path desktop/src-tauri/Cargo.toml --target x86_64-pc-windows-msvc --edges normal --prefix none > "$RUNNER_TEMP/crates.txt"
