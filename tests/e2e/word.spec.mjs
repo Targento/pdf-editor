@@ -73,7 +73,7 @@ test('pages of a Word document are added to an open PDF', async ({ app }) => {
 });
 
 test.describe('a hostile or unreadable file', () => {
-  test.use({ expectedConsole: /Content Security Policy|Refused to|evil\.example/ });
+  test.use({ expectedConsole: /Content[ -]Security[ -]Policy|Refused to|evil\.example/ });
   test('cannot reach the network or the editor', async ({ app }) => {
     // the route sees only requests that really leave the page: those stopped by the policy never get here
     const asked = []; await app.route(/evil\.example/, r => { asked.push(r.request().url()); return r.abort(); });
