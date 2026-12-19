@@ -40,6 +40,8 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       prod_ref: ${{ steps.refs.outputs.prod }}
+      prod_version: ${{ steps.site.outputs.prod }}
+      staging_version: ${{ steps.site.outputs.staging }}
     steps:
       - uses: actions/checkout@v7
         with: { ref: main, path: main, fetch-depth: 0 }
@@ -59,6 +61,7 @@ jobs:
         if: steps.refs.outputs.prod != ''
         run: git -C main worktree add ../prod "${{ steps.refs.outputs.prod }}"
       - name: Assemble site
+        id: site
         run: |
           if [ -d prod ]; then
             node main/scripts/build-site.mjs --src prod --out _site --channel prod --ref "${{ steps.refs.outputs.prod }}"
@@ -68,6 +71,9 @@ jobs:
           fi
           node main/scripts/build-site.mjs --src main --out _site/staging --channel staging --ref "main@${{ steps.refs.outputs.staging }}"
           touch _site/.nojekyll
+          ver() { [ ! -f "$1" ] || node -p "JSON.parse(require('fs').readFileSync('$1', 'utf8')).version"; }
+          echo "prod=$(ver _site/version.json)" >> "$GITHUB_OUTPUT"
+          echo "staging=$(ver _site/staging/version.json)" >> "$GITHUB_OUTPUT"
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v4
         with: { path: _site }
@@ -107,9 +113,18 @@ jobs:
       - name: Wait for Pages and run @smoke
         env:
           BASE_URL: ${{ needs.deploy.outputs.url }}${{ matrix.env == 'staging' && 'staging/' || '' }}
+          WANT: ${{ matrix.env == 'staging' && needs.build.outputs.staging_version || needs.build.outputs.prod_version }}
         run: |
           if [ "${{ matrix.env }}" = prod ] && [ -z "${{ needs.build.outputs.prod_ref }}" ]; then echo "No release yet — prod smoke skipped"; exit 0; fi
-          for i in $(seq 1 20); do curl -fsS "${BASE_URL}version.json" >/dev/null && break; sleep 6; done
+          # The site must serve this very version: for 1.9.0 Pages reported success and went on serving 1.8.3.
+          # The old copy may stay in the Pages cache for 10 minutes. Still old after that: run Deploy by hand.
+          for i in $(seq 1 48); do
+            got=$(curl -fsS "${BASE_URL}version.json" | node -p "JSON.parse(require('fs').readFileSync(0, 'utf8')).version" || true)
+            [ "$got" = "$WANT" ] && break
+            sleep 15
+          done
+          if [ "$got" != "$WANT" ]; then echo "::error::${BASE_URL} serves ${got:-nothing}, expected $WANT"; exit 1; fi
+          echo "${BASE_URL} serves $got"
           npx playwright test --project=chromium --grep @smoke
       - name: Refresh the update feed cache
         if: matrix.env == 'prod'
