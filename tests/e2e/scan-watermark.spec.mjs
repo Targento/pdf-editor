@@ -1,5 +1,9 @@
 import { test, expect, openPdf, download } from '../fixtures.mjs';
 import { PDFDocument } from 'pdf-lib';
+import { execFileSync } from 'node:child_process';
+import { writeFileSync } from 'node:fs';
+const hasQpdf = (() => { try { execFileSync('qpdf', ['--version']); return true; } catch { return false; } })();
+const checked = data => { if (hasQpdf) { const f = test.info().outputPath('saved.pdf'); writeFileSync(f, data); execFileSync('qpdf', ['--check', f]); } return data; };
 
 // «Scans» made in the page, never real documents: shaded paper, black text, a blue signature, a big diagonal mark.
 // over: the mark is printed on top of the text, half-transparent; col null: no mark.
@@ -64,7 +68,7 @@ test('scan watermark: all pages, those without the mark are left alone; nothing 
   await app.locator('#wsx [data-ws=go]').click();
   await expect(app.locator('#toast')).toContainText('прибрано на сторінках: 2');
   await app.keyboard.press('Control+Shift+s');
-  expect((await PDFDocument.load((await download(app, () => app.locator('#exGo').click())).data)).getPageCount()).toBe(3);
+  expect((await PDFDocument.load(checked((await download(app, () => app.locator('#exGo').click())).data))).getPageCount()).toBe(3);
   await shown(app, 1);
   await openDialog(app);
   await expect(app.locator('#wsMsg')).toContainText('не знайдено');

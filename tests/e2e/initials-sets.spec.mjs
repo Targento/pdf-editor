@@ -1,5 +1,9 @@
 import { test, expect, openPdf, makePdf, download } from '../fixtures.mjs';
 import { PDFDocument, PDFName, PDFRawStream } from 'pdf-lib';
+import { execFileSync } from 'node:child_process';
+import { writeFileSync } from 'node:fs';
+const hasQpdf = (() => { try { execFileSync('qpdf', ['--version']); return true; } catch { return false; } })();
+const checked = data => { if (hasQpdf) { const f = test.info().outputPath('saved.pdf'); writeFileSync(f, data); execFileSync('qpdf', ['--check', f]); } return data; };
 
 // a drawn scribble and a round «stamp»: never a real signature
 const addToLibrary = app => app.evaluate(async () => {
@@ -11,7 +15,7 @@ const addToLibrary = app => app.evaluate(async () => {
 const vi = app => app.locator('#pages .obj.vi');
 const openInitials = async app => { await app.locator('#ribbon [data-run=vi]').click(); await expect(app.locator('#vim')).toBeVisible(); };
 const apply = async app => { await app.locator('#vim [data-vi=apply]').click(); await expect(app.locator('#vim')).toBeHidden(); };
-const saved = async app => { await app.keyboard.press('Control+Shift+s'); return (await download(app, () => app.locator('#exGo').click())).data; };
+const saved = async app => { await app.keyboard.press('Control+Shift+s'); return checked((await download(app, () => app.locator('#exGo').click())).data); };
 
 test('initials: picture and date on every page but the last, follow page changes, removed and undone', async ({ app }) => {
   await addToLibrary(app);
