@@ -31,6 +31,7 @@
 ```
 index.html            вся програма (HTML + CSS + JS в одному файлі)
 tessdata/*.js         словники Tesseract (ukr, eng) у base64
+word/                 документи Word: перетворення .docx на PDF (convert.js) і вільні шрифти з шириною літер як у Microsoft
 i18n/en.js, ru.js     переклади інтерфейсу (ключі збирає scripts/i18n-keys.mjs)
 desktop/              програма для Windows (Tauri)
 version.json          поточна версія; з нього програма перевіряє оновлення

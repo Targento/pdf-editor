@@ -489,7 +489,7 @@ html.i18n-wait body{visibility:hidden}
     <div id="sbarW"><div id="cbar" class="sbar" hidden><span id="cN" aria-live="polite"></span><button class="ib" data-c="prev" title="Попередня зміна" aria-label="Попередня зміна"><svg class="i" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg></button><button class="ib" data-c="next" title="Наступна зміна" aria-label="Наступна зміна"><svg class="i" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button><button class="ib" data-c="close" title="Закрити порівняння" aria-label="Закрити порівняння"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div id="sbar" role="search" hidden><input type="search" id="sQ" placeholder="Пошук у документі" aria-label="Пошук у документі" spellcheck="false" autocomplete="off"><span id="sN" aria-live="polite"></span><button class="ib" data-s="prev" title="Попередній (Shift+Enter)" aria-label="Попередній"><svg class="i" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg></button><button class="ib" data-s="next" title="Наступний (Enter)" aria-label="Наступний"><svg class="i" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button><button class="ib" data-s="close" title="Закрити (Esc)" aria-label="Закрити пошук"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div>
     <div id="empty"><div class="card">
       <h1>Відкрийте документ, щоб підписати чи змінити його</h1>
-      <p>Перетягніть PDF у це вікно або оберіть файл. Усе обробляється у вашому браузері: файли нікуди не надсилаються.</p>
+      <p>Перетягніть PDF або документ Word у це вікно чи оберіть файл. Усе обробляється у вашому браузері: файли нікуди не надсилаються.</p>
       <ol>
         <li>Інструмент «Підпис» → «Додати скан підпису»: фон прибереться сам.</li>
         <li>Клацніть на сторінці там, де має стояти підпис, і підправте розмір.</li>
@@ -823,8 +823,8 @@ html.i18n-wait body{visibility:hidden}
     <div class="row wrap"><button class="btn" data-up="cancel">Скасувати</button><button class="btn danger" data-up="nosave">Продовжити без збереження</button><button class="btn pri" data-up="save">Зберегти й продовжити</button></div>
   </div>
 </div>
-<input type="file" id="fOpen" accept="application/pdf,.pdf,image/*" hidden>
-<input type="file" id="fAppend" accept="application/pdf,.pdf" multiple hidden><input type="file" id="fDict" accept=".dic,.aff,.oxt,.zip" multiple hidden>
+<input type="file" id="fOpen" accept="application/pdf,.pdf,.docx,.docm,image/*" hidden>
+<input type="file" id="fAppend" accept="application/pdf,.pdf,.docx,.docm" multiple hidden><input type="file" id="fDict" accept=".dic,.aff,.oxt,.zip" multiple hidden>
 <input type="file" id="fCmp" accept="application/pdf,.pdf" hidden>
 <input type="file" id="fImg" accept="image/*" multiple hidden>
 <input type="file" id="fSig" accept="image/*" hidden>
@@ -896,6 +896,49 @@ function measure(o){mctx.font=fontStr(o,o.size);const ls=(o.text||' ').split('\n
 
 /* ---------- documents & pages ---------- */
 const isPdf=f=>f.type==='application/pdf'||/\.pdf$/i.test(f.name);
+/* ---------- Word documents ----------
+   word/convert.js turns a .docx into a PDF inside a hidden frame. The frame is sandboxed without allow-same-origin and its own
+   policy forbids the network, so nothing inside the document can reach the editor, its storage or a server. */
+const isWord=f=>/\.(docx|docm)$/i.test(f.name)||f.type==='application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+const isOldDoc=f=>/\.(doc|rtf|odt|dot)$/i.test(f.name);
+const WORD_LIBS=[['https://cdn.jsdelivr.net/npm/docx-preview@0.4.1/dist/docx-preview.min.js','sha384-DifWB1GSGsQgwTegPEbGdEMnGZpmfhUsx9A3WuHv+rfQVCFXMhawW/v4AZcP1FzL'],['https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js','sha384-2p6U+1mmqF10USehFeRiyG2ESG9FwIqN+jxULn5w9jjQIihSn9Pt13dVCn/Hawjn']];
+const WORD_WARN={changes:'показано з прийнятими виправленнями',dates:'дата, яку Word оновлює сам, узята збережена',pictures:'деякі рисунки не показано',math:'формули можуть мати інший вигляд',charts:'діаграми не показано',shapes:'деякі фігури не показано',cut:'частина сторінки не вмістилася',text:'частину тексту не перенесено'};
+async function convertWord(buf,onStep){
+  const here=new URL('.',document.baseURI).href,S='scr'+'ipt',nonce=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
+  const own=[...document.querySelectorAll(S+'[src]')].filter(s=>/jszip|pdf-lib\.min/.test(s.getAttribute('src'))).map(s=>[s.src,s.integrity]);
+  // our own files go into the frame as text: it has no origin, and the Windows program may not serve files to it
+  const tags=await Promise.all([...own,...WORD_LIBS,['word/convert.js','']].map(async([u,h])=>{
+    const a=new URL(u,here).href;if(!a.startsWith(here))return `<${S} src="${esc(a)}" integrity="${esc(h)}" crossorigin="anonymous"></${S}>`;
+    const r=await fetch(a);if(!r.ok)throw new Error('no '+u);return `<${S} nonce="${nonce}">${(await r.text()).replace(/<(?=\/script|!--)/gi,'<\\')}</${S}>`}));
+  return new Promise((res,rej)=>{
+    const fr=document.createElement('iframe');let timer;
+    const done=(f,v)=>{clearTimeout(timer);removeEventListener('message',on);fr.remove();f(v)},alive=()=>{clearTimeout(timer);timer=setTimeout(()=>done(rej,new Error('timeout')),12e4)};
+    const on=async e=>{if(e.source!==fr.contentWindow)return;const d=e.data||{};alive();
+      if(d.word==='ready')fr.contentWindow.postMessage({docx:buf},'*',[buf]);
+      else if(d.word==='font'){let data=null;if(/^[a-z]+-[bir]{1,2}\.ttf$/.test(d.name))try{const r=await fetch('word/fonts/'+d.name);if(r.ok)data=await r.arrayBuffer()}catch(err){console.warn('word font',err)}fr.contentWindow?.postMessage({font:d.name,data},'*',data?[data]:[])}
+      else if(d.word==='step')onStep?.(d);
+      else if(d.word==='done')done(res,{bytes:new Uint8Array(d.bytes),pages:+d.pages||0,warn:Array.isArray(d.warn)?d.warn.filter(k=>WORD_WARN[k]):[]});
+      else if(d.word==='fail'){console.warn('word',d.error,d.stack);done(rej,new Error(String(d.error)))}};
+    addEventListener('message',on);alive();
+    fr.setAttribute('sandbox','allow-scripts');fr.setAttribute('aria-hidden','true');fr.tabIndex=-1;fr.style.cssText='position:fixed;left:0;top:0;width:1400px;height:900px;border:0;opacity:0;pointer-events:none;z-index:-1';
+    fr.srcdoc=`<!DOCTYPE html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://cdnjs.cloudflare.com https://cdn.jsdelivr.net 'nonce-${nonce}'; style-src 'unsafe-inline'; img-src data: blob:; font-src data: blob:"><body>${tags.join('')}`;
+    document.body.append(fr)})}
+async function wordToPdf(file){
+  busy(true,'Перетворюю документ Word…');
+  try{
+    const buf=await file.arrayBuffer(),sig=new Uint8Array(buf,0,Math.min(4,buf.byteLength));
+    if(sig[0]===0xd0&&sig[1]===0xcf){toast('Документ Word захищено паролем або він у старому форматі. Відкрийте його у Word і збережіть як .docx без пароля.',9000);return null}
+    const r=await convertWord(buf,d=>{if(d.stage==='draw')busy(true,`Перетворюю документ Word: сторінка ${+d.n} з ${+d.of}…`)});
+    return{file:new File([r.bytes],file.name.replace(/\.\w+$/,'')+'.pdf',{type:'application/pdf'}),warn:r.warn}}
+  catch(err){console.warn(err);toast(/too big|too long/.test(err.message)?'Документ Word завеликий. Збережіть його у Word як PDF і відкрийте PDF.':'Не вдалося прочитати документ Word. Збережіть його у Word як PDF і відкрийте PDF.',9000);return null}
+  finally{busy(false)}}
+/* every way to open a file ends here: a PDF, a Word document or a picture */
+async function openAny(f,append,h){
+  if(isPdf(f)){pendingH=append?null:h||null;await loadPdf(f,append);return}
+  if(isWord(f)){const r=await wordToPdf(f);if(!r)return;const n=docs.length;pendingH=null;await loadPdf(r.file,append);if(docs.length===n)return;if(h&&!append)recentAdd(h);
+    toast(T('Документ Word перетворено на PDF. Вигляд може трохи відрізнятися від Word: перевірте перед підписанням.')+(r.warn.length?' '+T('Зверніть увагу:')+' '+r.warn.map(k=>T(WORD_WARN[k])).join('; ')+'.':''),r.warn.length?14000:8000);return}
+  if(isOldDoc(f)){toast('Цей формат не підтримується. Відкрийте документ у Word і збережіть як .docx або PDF.',8000);return}
+  await addImageFile(f)}
 async function loadPdf(file,append){
   busy(true,'Відкриваю '+file.name+'…');
   try{
@@ -1907,8 +1950,8 @@ function updTitle(){const dirty=isDirty();if(afterSave&&!dirty){const f=afterSav
 addEventListener('beforeunload',e=>{if(isDirty()){e.preventDefault();e.returnValue=''}});
 async function openFile(){
   if(canPick()&&typeof showOpenFilePicker==='function'){
-    let h;try{[h]=await showOpenFilePicker({id:'pdfed-open',...(saveDir?{startIn:saveDir}:{}),types:[{description:'PDF або зображення',accept:{'application/pdf':['.pdf'],'image/*':['.png','.jpg','.jpeg','.webp','.gif','.bmp']}}]})}catch(err){if(err?.name==='AbortError')return;$('#fOpen').click();return}
-    const f=await h.getFile();if(isPdf(f)){pendingH=h;await loadPdf(f,false)}else await addImageFile(f);return}
+    let h;try{[h]=await showOpenFilePicker({id:'pdfed-open',...(saveDir?{startIn:saveDir}:{}),types:[{description:'PDF, Word або зображення',accept:{'application/pdf':['.pdf'],'application/vnd.openxmlformats-officedocument.wordprocessingml.document':['.docx'],'image/*':['.png','.jpg','.jpeg','.webp','.gif','.bmp']}}]})}catch(err){if(err?.name==='AbortError')return;$('#fOpen').click();return}
+    await openAny(await h.getFile(),false,h);return}
   $('#fOpen').click()}
 async function quickSave(){
   endEdit();if(!state.pages.length){toast('Немає сторінок для збереження');return}
@@ -2194,7 +2237,7 @@ const FN={
   ocr:{l:'Розпізнати',t:'Розпізнати текст поточної сторінки',sig:1},edit:{l:'Змінити текст',t:'Змінити текст документа: клацніть рядок (D)',tool:1},area:{l:'Область',t:'Виділити область: вирізати, стерти, копіювати (A)',tool:1},
   pen:{l:'Перо',t:'Малювати від руки (P)',tool:1},hl:{l:'Маркер',t:'Маркер (H)',tool:1},line:{l:'Лінія',t:'Пряма лінія; Shift — кроком 15° (L)',tool:1},arrow:{l:'Стрілка',t:'Стрілка; Shift — кроком 15° (G)',tool:1},
   rect:{l:'Рамка',t:'Прямокутник (R)',tool:1},ellipse:{l:'Еліпс',t:'Еліпс (E)',tool:1},erase:{l:'Гумка',t:'Стерти малюнки й фігури (X)',tool:1},
-  open:{l:'Відкрити',t:'Відкрити PDF або зображення (Ctrl+O)'},new:{l:'Створити',t:'Новий документ: формат, орієнтація, кількість сторінок'},append:{l:'Додати PDF',t:'Додати сторінки з іншого PDF у кінець'},blank:{l:'Нова сторінка',t:'Додати чисту сторінку після поточної'},
+  open:{l:'Відкрити',t:'Відкрити PDF, документ Word або зображення (Ctrl+O)'},new:{l:'Створити',t:'Новий документ: формат, орієнтація, кількість сторінок'},append:{l:'Додати PDF',t:'Додати сторінки з іншого PDF або документа Word у кінець'},blank:{l:'Нова сторінка',t:'Додати чисту сторінку після поточної'},
   print:{l:'Друк',t:'Друк (Ctrl+P)'},save:{l:'Зберегти',t:'Зберегти PDF (Ctrl+S); відкритий з диска файл перезаписується'},saveas:{l:'Зберегти як…',t:'Зберегти як: папка, назва, тип файлу (Ctrl+Shift+S)'},compress:{l:'Стиснути',t:'Стиснути PDF: до потрібного розміру для пошти й чатів ШІ або просто менший файл'},lock:{l:'Захистити',t:'Захистити PDF паролем або PIN-кодом'},
   spell:{l:'Орфографія',t:'Перевірка орфографії: підкреслювати помилки (F7)'},read:{l:'Читати',t:'Режим читання: гортання сторінок (B)'},eye:{l:'Для очей',t:"М'який режим для очей (N)"},
   help:{l:'Допомога',t:'Допомога: інструкція, версія, оновлення (F1)'},marks:{l:'Закладки',t:'Закладки: зміст документа (K)'},find:{l:'Пошук',t:'Пошук тексту в документі (Ctrl+F)'},compare:{l:'Порівняти',t:'Порівняти з іншою версією PDF: що додано, прибрано, змінено'},wm:{l:'Водяний знак',t:'Водяний знак: додати напис на кожну сторінку або прибрати водяні знаки з PDF'},scan:{l:'Покращити скан',t:'Покращити скан: вирівняти, прибрати темні краї, чорно-біле'},hf:{l:'Колонтитули',t:'Верхній і нижній колонтитули: номери сторінок, дата, текст на кожній сторінці'},settings:{l:'Налаштування',t:'Налаштування'}};
@@ -2622,6 +2665,7 @@ const CHANNEL=document.querySelector('meta[name="pdfed-channel"]')?.content==='d
 const EDITIONS=[
   ['Основне: однаково всюди',[
     ['Відкрити PDF чи зображення, створити документ','+','+','+'],
+    ['Відкрити документ Word (.docx) як PDF','+','+','+'],
     ['Підпис зі скану з прибиранням фону, бібліотека підписів','+','+','+'],
     ['Ініціали й дата на кожній сторінці; набори «посада, підпис, печатка, ПІБ, дата»','+','+','+'],
     ['Текст, зображення, замазка, малювання','+','+','+'],
@@ -2698,7 +2742,7 @@ function helpHtml(t){
     pb("Читати ввечері без втоми очей",['Натисніть місяць угорі або <kbd>N</kbd>.','Налаштування → Інтерфейс: теплі або темні сторінки, сила ефекту.','«За розкладом» — режим вмикатиметься сам, наприклад з 20:00 до 07:00.'],'Збережені файли не змінюються — тільки вигляд на екрані.')+
     pb('Зібрати один PDF з кількох',['Відкрийте перший файл.','«Файл» → «Додати PDF» — сторінки другого файлу додадуться в кінець.','Кнопками над сторінкою переставте, поверніть, дублюйте чи видаліть сторінки. Збережіть.'])}
   if(t==='buttons'){const tabsOf=id=>Object.keys(TABS).filter(k=>TABS[k].includes(id)).map(k=>TABN[k]).join(', ');
-    return `<h3>Вкладка «Файл»</h3><table class="htab"><thead><tr><th>Кнопка</th><th>Що робить</th><th>Клавіші</th></tr></thead><tbody>${[['open','Відкрити PDF або зображення. Можна й перетягнути файл у вікно.','Ctrl+O'],['new','Новий документ: формат (A4, A5, A3, Letter), орієнтація, кількість сторінок, назва.',''],['save','Зберегти PDF. Якщо файл відкрито з диска (Chrome, Edge), зміни записуються в той самий файл — перший раз програма перепитає. Інакше відкриється «Зберегти як».','Ctrl+S'],['saveas','Вибрати тип файлу, сторінки, якість, назву й папку.','Ctrl+Shift+S'],['compress','Зменшити PDF. «До розміру» (наприклад, 20 МБ для пошти чи чату ШІ): програма сама підбирає якість зображень, починаючи з найменш помітної, а якщо файл усе одно не вміщується — ділить його на частини. «Менший» і «Найменший» — зображення до 150 чи 100 dpi. Спершу видно результат, потім — «Зберегти». Текст, підписи й лінії не погіршуються.',''],['print','Друк на системному принтері.','Ctrl+P'],['lock','Зберегти PDF з паролем або PIN-кодом.',''],['append','Додати сторінки з іншого PDF у кінець.',''],['blank','Чиста сторінка після поточної.','']].map(([id,d,k])=>`<tr><td>${svgI(id)}${esc(FN[id].l)}</td><td>${d}</td><td>${k?k.split(' / ').map(kb).join(' / '):''}</td></tr>`).join('')}</tbody></table>
+    return `<h3>Вкладка «Файл»</h3><table class="htab"><thead><tr><th>Кнопка</th><th>Що робить</th><th>Клавіші</th></tr></thead><tbody>${[['open','Відкрити PDF, документ Word (.docx) або зображення. Можна й перетягнути файл у вікно. Документ Word перетворюється на PDF тут, у програмі; сам файл Word не змінюється. Вигляд може трохи відрізнятися, тому перевірте його перед підписанням.','Ctrl+O'],['new','Новий документ: формат (A4, A5, A3, Letter), орієнтація, кількість сторінок, назва.',''],['save','Зберегти PDF. Якщо файл відкрито з диска (Chrome, Edge), зміни записуються в той самий файл — перший раз програма перепитає. Інакше відкриється «Зберегти як».','Ctrl+S'],['saveas','Вибрати тип файлу, сторінки, якість, назву й папку.','Ctrl+Shift+S'],['compress','Зменшити PDF. «До розміру» (наприклад, 20 МБ для пошти чи чату ШІ): програма сама підбирає якість зображень, починаючи з найменш помітної, а якщо файл усе одно не вміщується — ділить його на частини. «Менший» і «Найменший» — зображення до 150 чи 100 dpi. Спершу видно результат, потім — «Зберегти». Текст, підписи й лінії не погіршуються.',''],['print','Друк на системному принтері.','Ctrl+P'],['lock','Зберегти PDF з паролем або PIN-кодом.',''],['append','Додати сторінки з іншого PDF у кінець.',''],['blank','Чиста сторінка після поточної.','']].map(([id,d,k])=>`<tr><td>${svgI(id)}${esc(FN[id].l)}</td><td>${d}</td><td>${k?k.split(' / ').map(kb).join(' / '):''}</td></tr>`).join('')}</tbody></table>
     <p class="hint">Назва відкритого документа видно у верхньому рядку; крапка ● означає незбережені зміни. При закритті сторінки з незбереженими змінами браузер попередить.</p>
     <h3>Верхня панель</h3><table class="htab"><thead><tr><th>Кнопка</th><th>Що робить</th><th>Клавіші</th></tr></thead><tbody>${HELP_HEAD.map(([id,l,d,k])=>`<tr><td>${IC[id]?svgI(id):''}${esc(l)}</td><td>${d}</td><td>${k?k.split(' / ').map(kb).join(' / '):''}</td></tr>`).join('')}</tbody></table>
     <h3>Інструменти вкладок</h3><table class="htab"><thead><tr><th>Кнопка</th><th>Що робить</th><th>Вкладка</th></tr></thead><tbody>${Object.keys(FN).filter(id=>(tabsOf(id)||id==='ocr')&&!TABS.file.includes(id)).map(id=>`<tr><td>${svgI(id)}${esc(FN[id].l)}</td><td>${esc(FN[id].t)}</td><td>${tabsOf(id)}</td></tr>`).join('')}</tbody></table>
@@ -3361,7 +3405,7 @@ $('#eRecentL').addEventListener('click',async e=>{const x=rItems[e.target.closes
   if(isDirty()&&!confirm(T('У відкритому документі є незбережені зміни. Відкрити інший файл?')))return;
   try{if(x.path){const buf=await TAURI.invoke('open_recent',{path:x.path});endEdit();pendingH=pathHandle(x.path);await loadPdf(new File([buf],x.name,{type:'application/pdf'}),false);return}
     if(x.h.queryPermission&&await x.h.queryPermission({mode:'read'})!=='granted'&&await x.h.requestPermission({mode:'read'})!=='granted')return;
-    const f=await x.h.getFile();endEdit();if(isPdf(f)){pendingH=x.h;await loadPdf(f,false)}else await addImageFile(f)}
+    const f=await x.h.getFile();endEdit();await openAny(f,false,x.h)}
   catch(err){console.warn('recent',err);await recentForget(x);await renderRecent();toast(T('Не вдалося відкрити «{0}»: файл перемістили, перейменували або видалили. Його прибрано зі списку.').replace('{0}',x.name),7000)}});
 renderRecent();
 /* ---------- draft: unsaved work kept in IndexedDB, offered back on the next start ----------
@@ -3403,15 +3447,15 @@ $('#eDraftGo').onclick=async()=>{busy(true,'Відновлюю чернетку�
 offerDraft();loadSets();
 $('#bUndo').onclick=undo;$('#bRedo').onclick=redo;$('#bSave').onclick=()=>openExport();$('#bPrint').onclick=doPrint;
 $('#bZi').onclick=()=>setZoom(z*1.2);$('#bZo').onclick=()=>setZoom(z/1.2);$('#bZf').onclick=()=>{fitZoom();setZoom(z)};
-$('#fOpen').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(isPdf(f))await loadPdf(f,false);else await addImageFile(f)};
-$('#fAppend').onchange=async e=>{const fs=[...e.target.files];e.target.value='';for(const f of fs)if(isPdf(f))await loadPdf(f,true)};
+$('#fOpen').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)await openAny(f,false)};
+$('#fAppend').onchange=async e=>{const fs=[...e.target.files];e.target.value='';for(const f of fs)if(isPdf(f)||isWord(f)||isOldDoc(f))await openAny(f,true)};
 $('#fDict').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)try{await addDictFiles(fs)}catch(err){toast('Не вдалося прочитати словник: '+(err.message||err),6000)}};
 $('#fImg').onchange=async e=>{const fs=[...e.target.files];e.target.value='';for(const f of fs)await addImageFile(f)};
 $('#fSig').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{openCrop(await toCanvas(f,3000),{})}catch{toast('Не вдалося прочитати зображення')}};
 addEventListener('dragover',e=>{e.preventDefault();$('#stage').classList.add('drop')});
 addEventListener('dragleave',e=>{if(!e.relatedTarget)$('#stage').classList.remove('drop')});
 addEventListener('drop',async e=>{e.preventDefault();$('#stage').classList.remove('drop');const layer=e.target.closest?.('.layer');
-  for(const f of [...(e.dataTransfer?.files||[])]){if(isPdf(f))await loadPdf(f,state.pages.length>0);else if(f.type.startsWith('image/'))await addImageFile(f,layer?layer.closest('.pw').dataset.id:null,layer?toPt(layer,e):null)}});
+  for(const f of [...(e.dataTransfer?.files||[])]){if(isPdf(f)||isWord(f)||isOldDoc(f))await openAny(f,state.pages.length>0);else if(f.type.startsWith('image/'))await addImageFile(f,layer?layer.closest('.pw').dataset.id:null,layer?toPt(layer,e):null)}});
 addEventListener('paste',e=>{const a=document.activeElement;if(a&&(a.isContentEditable||/INPUT|TEXTAREA/.test(a.tagName)))return;
   for(const it of e.clipboardData?.items||[])if(it.type.startsWith('image/')){const f=it.getAsFile();if(f){e.preventDefault();addImageFile(f);return}}
   if(clip&&state.pages.length){e.preventDefault();const pid=curPage(),n={...structuredClone(clip.o),id:uid(),p:pid};if(pid===clip.o.p){n.x+=14*clip.k;n.y+=14*clip.k}clip.k++;snap();newObj(n);setTool('select');select(n.id)}});

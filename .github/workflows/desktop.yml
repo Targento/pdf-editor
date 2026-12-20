@@ -8,6 +8,7 @@ on:
     paths:
       - index.html
       - tessdata/**
+      - word/**
       - desktop/**
       - scripts/build-desktop.mjs
       - .github/workflows/desktop.yml
