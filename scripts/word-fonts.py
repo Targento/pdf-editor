@@ -67,6 +67,8 @@ for fam, name in NAMES.items():
         f['name'].names = [n for n in f['name'].names if n.nameID in (0, 13, 14)]
         for i, v in {1: name, 2: style, 4: f'{name} {style}', 6: f'{name} {style}'.replace(' ', '')}.items():
             f['name'].setName(v, i, 3, 1, 0x409)
+        if 'STAT' in f:  # style names of a variable family: useless here, and Firefox reports it as broken
+            del f['STAT']
         f['glyf'].padding = 4  # fontkit loses letters after a glyph of odd length
         f.save(OUT / f'{fam}-{tag or "r"}.ttf')
     text = (SRC / ('tinos' if fam == 'cambric' else fam) / 'LICENSE_FONT').read_text('utf8')

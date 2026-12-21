@@ -448,7 +448,8 @@ function placeAnchors(host, anchors) {
 
 /* ---------- 4. the PDF ---------- */
 const XHTML = 'http://www.w3.org/1999/xhtml', SVG = 'http://www.w3.org/2000/svg';
-async function draw(host, face, warn, step) {
+const rawPics = new Map(); // address of a picture -> its own bytes (books/book.js)
+async function draw(host, face, warn, step, finish) {
   const { PDFDocument, rgb, degrees } = PDFLib, pdf = await PDFDocument.create(), emb = {}, pics = new Map(); let letters = 0;
   pdf.registerFontkit(fontkit);
   const font = (k, b, i) => emb[k + b + i] ??= (async () => {
@@ -464,8 +465,8 @@ async function draw(host, face, warn, step) {
   async function picture(e) {
     const cs = getComputedStyle(e), m = cs.transform !== 'none' ? new DOMMatrix(cs.transform) : null, crop = cs.clipPath !== 'none', key = [e.src, cs.transform, cs.clipPath, e.offsetWidth].join('|');
     let im = pics.get(key); if (im) return im;
-    const t = !m && !crop && e.src.match(/^data:image\/(png|jpe?g)/)?.[1];
-    if (t) try { im = t === 'png' ? await pdf.embedPng(e.src) : await pdf.embedJpg(e.src); } catch { im = null; }
+    const raw = rawPics.get(e.src), t = !m && !crop && (raw ? raw.type.match(/^image\/(png|jpe?g)/) : e.src.match(/^data:image\/(png|jpe?g)/))?.[1], data = raw?.bytes || e.src;
+    if (t) try { im = t === 'png' ? await pdf.embedPng(data) : await pdf.embedJpg(data); } catch { im = null; }
     if (!im) {
       const w = e.offsetWidth, h = e.offsetHeight, r = e.getBoundingClientRect(), box = crop ? { width: w, height: h } : r, s = Math.min(4, Math.max(1, e.naturalWidth / w)), c = canvas(box.width * s, box.height * s), g = c.getContext('2d');
       g.scale(s, s); g.translate(box.width / 2, box.height / 2);
@@ -554,6 +555,7 @@ async function draw(host, face, warn, step) {
       for (const r of e.getClientRects()) for (const [k, at] of [['underline', .89], ['line-through', .56]]) if (d.includes(k) && r.width) line(r.left, r.top + r.height * at, r.right, r.top + r.height * at, sz * PX / 18, c, /dot|dash/.test(cs.textDecorationStyle));
     }
   }
+  finish?.(pdf);
   return { bytes: await pdf.save(), pages: S.length, letters };
 }
 
@@ -589,9 +591,9 @@ if (window.parent !== window) {
     if (e.source !== parent) return;
     const d = e.data || {};
     if (d.font) { const w = wait.get(d.font); if (w) { if (d.data) w[0](d.data); else w[1](new Error('font')); } return; }
-    if (!d.docx || busy) return;
+    if (!d.docx && !d.book || busy) return;
     busy = true;
-    try { const r = await convert(d.docx, loadFont, (stage, n, of) => parent.postMessage({ word: 'step', stage, n, of }, '*')); parent.postMessage({ word: 'done', ...r }, '*', [r.bytes.buffer]); }
+    try { const r = await (d.book ? convertBook : convert)(d.book || d.docx, loadFont, (stage, n, of) => parent.postMessage({ word: 'step', stage, n, of }, '*'), Math.min(3, Math.max(.5, +d.size || 1))); parent.postMessage({ word: 'done', ...r }, '*', [r.bytes.buffer]); }
     catch (err) { parent.postMessage({ word: 'fail', error: String(err?.message || err), stack: String(err?.stack || '') }, '*'); }
   });
   parent.postMessage({ word: 'ready' }, '*');
