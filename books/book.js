@@ -327,7 +327,8 @@ async function bookToPdf(book, face, step, size) {
   const warn = new Set(); if (book.fixed) warn.add('layout');
   for (const [k, b, i] of ['tinos', 'arimo', 'cousine'].flatMap(k => [[k, 0, 0], [k, 1, 0], [k, 0, 1], [k, 1, 1]])) { const f = new FontFace(k, (await face(k, b, i)).slice(0), { weight: b ? '700' : '400', style: i ? 'italic' : 'normal' }); await f.load(); document.fonts.add(f); }
   document.documentElement.style.fontSize = BASE + 'px';
-  const css = document.createElement('style'); css.textContent = 'body{margin:0;background:#fff;font-kerning:none;font-variant-ligatures:none}.book p{margin:0;overflow-wrap:anywhere}.book td p{overflow-wrap:break-word}'; document.head.append(css);
+  // geometricPrecision: Linux otherwise rounds letter widths to whole pixels, and in the PDF the words come too close
+  const css = document.createElement('style'); css.textContent = 'body{margin:0;background:#fff;font-kerning:none;font-variant-ligatures:none;text-rendering:geometricPrecision}.book p{margin:0;overflow-wrap:anywhere}.book td p{overflow-wrap:break-word}'; document.head.append(css);
   const host = document.createElement('div'); host.className = 'book'; host.style.cssText = 'position:absolute;left:0;top:0'; document.body.append(host);
   let expected = 0, scale = 0, coverDone = false; const places = [];
   if (book.cover) { const i = new Image(); i.src = book.cover; await i.decode().catch(() => { }); if (i.naturalWidth) { coverSheet(host, i); coverDone = true; } }

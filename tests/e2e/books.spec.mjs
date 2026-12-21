@@ -21,6 +21,9 @@ const saved = async app => {
 };
 const count = (t, s) => t.join(' ').replace(/ \d+ (?=\S)/g, ' ').replace(/\s+/g, ' ').split(s).length - 1;
 
+/* the text first, so that a failure shows what was read */
+const whole = (t, s, n) => { expect(t.join(' ')).toContain(s); expect(count(t, s)).toBe(n); };
+
 test('EPUB: text, lists, a table, a picture and the contents are all in place', async ({ app }) => {
   const long = `<div><h1 id="a">Розділ перший</h1>${many(24)}<ul><li>перший</li><li>другий<ol start="3"><li>третій</li></ol></li></ul><p><img src="../img/%D1%84%D0%BE%D1%82%D0%BE.png" width="90" height="90"/></p><h2 id="b">Таблиця</h2><table><thead><tr><th>Назва</th><th>Опис</th></tr></thead><tbody>${Array.from({ length: 40 }, (_, i) => `<tr><td>Рядок ${i}</td><td>${LINE}</td></tr>`).join('')}</tbody></table><p>сло\u00adво</p></div>`;
   await open(app, 'Книга.epub', await zip(app, epubFiles(['<h1>Вступ</h1><p>Початок</p>', long], { css: 'p{text-indent:1.5em;margin:0}', nav: '<li><a href="text/c0.xhtml">Вступ</a></li><li><a href="text/c1.xhtml#a">Перший</a><ol><li><a href="text/c1.xhtml#b">Таблиця</a></li></ol></li>' })));
@@ -28,7 +31,7 @@ test('EPUB: text, lists, a table, a picture and the contents are all in place', 
   const { data, t, toc } = await saved(app);
   expect(t.length).toBeGreaterThan(4); expect(t[0]).toContain('Вступ'); expect(t[1]).toContain('Розділ перший');
   for (const s of ['• перший', '3. третій', 'Рядок 39', 'слово']) expect(t.join(' ')).toContain(s);
-  expect(count(t, LINE.trim())).toBe(24 / 4 * 10 + 40);
+  whole(t, LINE.trim(), 24 / 4 * 10 + 40);
   expect(t.filter(s => s.includes('Назва Опис')).length).toBeGreaterThan(1); // the head of the table is on every sheet
   expect(toc.map(m => [m[0], m[1]])).toEqual([['Вступ', 1], ['Перший', 2]]); expect(t[toc[1][2][0][1] - 1]).toContain('Таблиця');
   if (hasQpdf) { writeFileSync('test-results/book.pdf', data); execFileSync('qpdf', ['--check', 'test-results/book.pdf']); }
@@ -45,11 +48,11 @@ test('FB2 in windows-1251: author, chapters, notes', async ({ app }) => {
 
 test('Kindle: MOBI and AZW3', async ({ app }) => {
   await open(app, 'Стара.mobi', mobi(`<html><head></head><body><h1>Стара книга</h1><p>Вступ</p><mbp:pagebreak/><h2>Глава</h2>${many(20)}<p><img recindex="00001"></p></body></html>`)); await opened(app);
-  let r = await saved(app); expect(r.t.join(' ')).toContain('Стара книга'); expect(count(r.t, LINE.trim())).toBe(50);
+  let r = await saved(app); expect(r.t.join(' ')).toContain('Стара книга'); whole(r.t, LINE.trim(), 50);
   await app.reload();
   await open(app, 'Нова.azw3', azw3([`<h1>Перша</h1>${many(20)}`, '<h1>Друга</h1><p class="q">Кінець</p><p><img src="kindle:embed:0001?mime=image/png"/></p>'], '.q{font-style:italic}')); await opened(app);
   await expect(app.locator('#toast')).not.toContainText('Зверніть увагу');
-  r = await saved(app); expect(count(r.t, LINE.trim())).toBe(50); expect(r.t.at(-1)).toContain('Кінець'); expect(r.toc.map(m => m[0])).toEqual(['Глава 1', 'Глава 2']);
+  r = await saved(app); whole(r.t, LINE.trim(), 50); expect(r.t.at(-1)).toContain('Кінець'); expect(r.toc.map(m => m[0])).toEqual(['Глава 1', 'Глава 2']);
 });
 
 test('DjVu: the picture of the page and its hidden text', async ({ app }) => {
