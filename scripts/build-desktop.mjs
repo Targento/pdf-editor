@@ -69,7 +69,7 @@ for (const id of SHIP) {
 rep('const DICT_LOCAL={};', `const DICT_LOCAL={${SHIP.map(id => id + ':1').join(',')}};`);
 
 // 2c. Word documents: the converter with its fonts, and its two libraries (checked here: the isolated frame cannot check a local copy)
-cpSync(join(ROOT, 'word'), join(OUT, 'word'), { recursive: true });
+for (const d of ['word', 'books']) cpSync(join(ROOT, d), join(OUT, d), { recursive: true });
 const wordLibs = html.match(/const WORD_LIBS=(\[\[.*?\]\]);/)?.[1] || fail('WORD_LIBS not found');
 let localLibs = wordLibs;
 for (const [, u, sri] of wordLibs.matchAll(/\['([^']+)','([^']+)'\]/g)) localLibs = localLibs.replace(`['${u}','${sri}']`, `['${await vendor(u, 'word/' + u.split('/').pop(), sri)}','']`);

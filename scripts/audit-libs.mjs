@@ -26,7 +26,7 @@ async function http(url, opt) {
 // 1. what the page and the desktop build load
 const NPM = /(?:cdn\.jsdelivr\.net\/npm|unpkg\.com)\/((?:@[\w.-]+\/)?[\w.-]+)@(\d+\.\d+\.\d+[\w.-]*)([^'"`\s)]*)/g;
 const esm = [];
-for (const file of [index, 'scripts/build-desktop.mjs']) {
+for (const file of [index, 'scripts/build-desktop.mjs', 'books/mobi.js', 'books/djvu.js']) {
   const t = await readFile(file, 'utf8');
   for (const [, name, v] of t.matchAll(/cdnjs\.cloudflare\.com\/ajax\/libs\/([^/'"`\s]+)\/([^/'"`\s]+)\//g)) {
     if (CDNJS[name]) add('npm', CDNJS[name], v, file); else problems.push(`${file}: cdnjs library «${name}» is not in CDNJS (scripts/audit-libs.mjs): add its npm name`);

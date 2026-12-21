@@ -114,6 +114,8 @@ await walk('.');
 // 4b. Word documents: the frame that reads them stays isolated, and every font is in place with its license
 if (!html.includes("fr.setAttribute('sandbox','allow-scripts');") || !html.includes("default-src 'none'; script-src https://cdnjs.cloudflare.com https://cdn.jsdelivr.net ")) fail('index.html: the Word frame must stay sandboxed (allow-scripts only) and without network');
 try { new vm.Script(await readFile('word/convert.js', 'utf8'), { filename: 'word/convert.js' }); } catch (e) { fail(`word/convert.js: ${e.message}`); }
+for (const f of ['book.js', 'mobi.js', 'djvu.js']) { try { new vm.Script(await readFile(`books/${f}`, 'utf8'), { filename: f }); } catch (e) { fail(`books/${f}: ${e.message}`); } }
+for (const f of ['djvu.wasm', 'djvu-LICENSE.txt', 'mobi-LICENSE.txt']) { try { await stat(`books/${f}`); } catch { fail(`books/${f} is missing`); } }
 for (const k of ['tinos', 'arimo', 'carlito', 'cousine', 'cambric']) for (const f of ['r.ttf', 'b.ttf', 'i.ttf', 'bi.ttf', 'OFL.txt']) { try { await stat(`word/fonts/${k}-${f}`); } catch { fail(`word/fonts/${k}-${f} is missing`); } }
 
 // 5. tessdata must be present for offline OCR

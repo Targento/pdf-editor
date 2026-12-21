@@ -9,6 +9,7 @@ on:
       - index.html
       - tessdata/**
       - word/**
+      - books/**
       - desktop/**
       - scripts/build-desktop.mjs
       - .github/workflows/desktop.yml
