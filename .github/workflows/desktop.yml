@@ -45,6 +45,12 @@ jobs:
 
       - name: Rust
         run: rustup toolchain install stable --profile minimal && rustup default stable
+      - name: Files from Explorer (unit tests)
+        working-directory: desktop/src-tauri
+        shell: pwsh
+        run: |
+          rustc --test src/files.rs -o "$env:RUNNER_TEMP/files-test.exe"; if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & "$env:RUNNER_TEMP/files-test.exe"; exit $LASTEXITCODE
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: desktop/src-tauri -> target

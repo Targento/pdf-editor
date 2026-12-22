@@ -509,7 +509,7 @@ html.i18n-wait body{visibility:hidden}
         <li>Клацніть на сторінці там, де має стояти підпис, і підправте розмір.</li>
         <li>«Зберегти PDF». Підпис лишиться в бібліотеці для наступних документів.</li>
       </ol>
-      <div class="tb"><button class="btn pri" id="eOpen">Відкрити PDF</button><button class="btn" id="eBlank">Створити документ</button></div>
+      <div class="tb"><button class="btn pri" id="eOpen">Відкрити файл</button><button class="btn" id="eBlank">Створити документ</button></div>
       <div id="eRecent" hidden><div class="erh"><b>Нещодавні</b><button class="lnk" id="eRecentClr">Очистити</button></div><ul id="eRecentL"></ul></div>
       <div id="eDraft" hidden><span id="eDraftT"></span><span class="tb"><button class="btn pri" id="eDraftGo">Відновити</button><button class="btn" id="eDraftDel">Видалити чернетку</button></span></div>
       <div id="eWin" hidden><span>Є програма для Windows: працює без інтернету й оновлюється сама.</span><a class="btn win" data-win-dl target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>Завантажити для Windows</a></div>
@@ -2000,8 +2000,9 @@ function updTitle(){const dirty=isDirty();if(afterSave&&!dirty){const f=afterSav
   if(dirty!==lastDirty&&tau()){lastDirty=dirty;tau().invoke('set_dirty',{dirty}).catch(()=>{})}const t=$('#docTitle');if(!t)return;const n=state.pages.length?docName+(fileH?'.pdf':''):'';t.textContent=n?(isDirty()?'● ':'')+n:'';t.title=n?T(isDirty()?'Є незбережені зміни —':'Збережено —')+' '+n:''}/* the name is the user's: #docTitle is data-noi18n */
 addEventListener('beforeunload',e=>{if(isDirty()){e.preventDefault();e.returnValue=''}});
 async function openFile(){
+  if(tau()){const ps=await askFiles(false);if(!ps){$('#fOpen').click();return}for(const p of ps)await openPath(p,'read_file').catch(openFail);return}
   if(canPick()&&typeof showOpenFilePicker==='function'){
-    let h;try{[h]=await showOpenFilePicker({id:'pdfed-open',...(saveDir?{startIn:saveDir}:{}),types:[{description:'PDF, Word, книги або зображення',accept:{'application/epub+zip':['.epub'],'application/x-fictionbook+xml':['.fb2'],'application/zip':['.zip'],'application/x-mobipocket-ebook':['.mobi','.azw','.azw3','.prc'],'image/vnd.djvu':['.djvu','.djv'],'application/pdf':['.pdf'],'application/vnd.openxmlformats-officedocument.wordprocessingml.document':['.docx'],'image/*':['.png','.jpg','.jpeg','.webp','.gif','.bmp']}}]})}catch(err){if(err?.name==='AbortError')return;$('#fOpen').click();return}
+    let h;try{[h]=await showOpenFilePicker({id:'pdfed-open',...(saveDir?{startIn:saveDir}:{}),types:[{description:'PDF, Word, книги або зображення',accept:{'application/epub+zip':['.epub'],'application/x-fictionbook+xml':['.fb2'],'application/zip':['.zip','.fbz'],'application/x-mobipocket-ebook':['.mobi','.azw','.azw3','.prc'],'image/vnd.djvu':['.djvu','.djv'],'application/pdf':['.pdf'],'application/vnd.openxmlformats-officedocument.wordprocessingml.document':['.docx','.docm'],'image/*':['.png','.jpg','.jpeg','.webp','.gif','.bmp']}}]})}catch(err){if(err?.name==='AbortError')return;$('#fOpen').click();return}
     await openAny(await h.getFile(),false,h);return}
   $('#fOpen').click()}
 async function quickSave(){
@@ -2314,7 +2315,7 @@ function syncPressed(){$$('#tools [data-tool],#ribbon [data-tool]').forEach(b=>b
 function saveQuick(){try{localStorage.setItem(QK,JSON.stringify(quick))}catch{toast('Не вдалося зберегти: сховище браузера недоступне')}renderQuick();renderRibbon();if(!$('#setm').hidden&&setTab==='quick')renderSettings()}
 const fnId=x=>Object.keys(FN).find(k=>k===x);
 function toggleQuick(raw,quiet){const id=fnId(raw);if(!id)return;quick=quick.includes(id)?quick.filter(x=>x!==id):[...quick,id];saveQuick();if(!quiet)toast(quick.includes(id)?`«${FN[id].l}» додано до швидкого доступу`:`«${FN[id].l}» прибрано зі швидкого доступу`)}
-function runFn(id){({compare:()=>{if(!state.pages.length){toast('Спершу відкрийте документ');return}$('#fCmp').value='';$('#fCmp').click()},scan:openScan,find:openFind,vi:openVi,wm:openWm,hf:openHf,marks:toggleMarks,quickShow:toggleQuickShow,read:enterReading,eye:toggleEye,help:()=>openHelp(),ocr:()=>edAct('ocrCur'),open:openFile,new:openNew,append:()=>$('#fAppend').click(),blank:()=>addBlank(),print:doPrint,save:quickSave,saveas:()=>openExport(),compress:openCompress,lock:openLock,settings:()=>openSettings('quick'),spell:toggleSpell})[id]?.()}
+function runFn(id){({compare:()=>{if(!state.pages.length){toast('Спершу відкрийте документ');return}$('#fCmp').value='';$('#fCmp').click()},scan:openScan,find:openFind,vi:openVi,wm:openWm,hf:openHf,marks:toggleMarks,quickShow:toggleQuickShow,read:enterReading,eye:toggleEye,help:()=>openHelp(),ocr:()=>edAct('ocrCur'),open:openFile,new:openNew,append:appendFile,blank:()=>addBlank(),print:doPrint,save:quickSave,saveas:()=>openExport(),compress:openCompress,lock:openLock,settings:()=>openSettings('quick'),spell:toggleSpell})[id]?.()}
 
 /* ---------- interface language ----------
    The page is written in Ukrainian. For English or Russian, i18n/<lang>.js supplies pairs «Ukrainian text» → translation.
@@ -2855,7 +2856,7 @@ const CHANNEL=document.querySelector('meta[name="pdfed-channel"]')?.content==='d
 /* what each edition can do: [feature, web, Windows, Claude]; '+' yes, '-' no, other text = yes, with a note. docs/FEATURES.md repeats this table */
 const EDITIONS=[
   ['Основне: однаково всюди',[
-    ['Відкрити PDF чи зображення, створити документ','+','+','+'],
+    ['Відкрити файл, створити документ','+','+','+'],
     ['Відкрити документ Word (.docx) як PDF','+','+','+'],
     ['Відкрити електронну книгу (EPUB, FB2, DjVu, MOBI, AZW, AZW3) як PDF','+','+','+'],
     ['Підпис зі скану з прибиранням фону, бібліотека підписів','+','+','+'],
@@ -2961,7 +2962,7 @@ function helpHtml(t){
     return `<div class="vbox"><span class="big">${APP_VERSION}</span><span>від ${APP_DATE.split('-').reverse().join('.')}</span><button class="btn pri" data-h="check">Перевірити оновлення</button></div>
     <div id="uState" class="ustate ${nv?'new':upd.last&&!upd.err?'ok':''}" aria-live="polite">${nv?updNewHtml(nv):upd.err&&upd.last?'Не вдалося перевірити: '+esc(upd.err):upd.last?'У вас остання версія.':'Натисніть «Перевірити оновлення».'}<br><small class="hint">${st}</small></div>
     <label class="chk"><input type="checkbox" id="updAuto" ${prefs.updAuto!==false?'checked':''}> Перевіряти оновлення автоматично раз на добу</label>
-    <p class="hint">Перевірка лише читає номер останньої версії з репозиторію проєкту. Жодних даних про вас чи ваші документи не передається.</p>${TAURI?'<p class="hint">PDF-файли можна відкривати подвійним клацанням у провіднику: клацніть правою кнопкою по PDF → «Відкрити за допомогою» → «Редактор PDF» і позначте «Завжди». «Зберегти» (Ctrl+S) запише зміни в той самий файл.</p>':''}${TAURI?'<p class="hint">Програма для Windows оновлюється сама до останньої версії: кнопка «Оновити й перезапустити» завантажує її, перевіряє підпис і перезапускає програму. Якщо в документі є незбережені зміни, програма попередить і запропонує або зберегти, або оновитися без збереження.</p>':''}
+    <p class="hint">Перевірка лише читає номер останньої версії з репозиторію проєкту. Жодних даних про вас чи ваші документи не передається.</p>${TAURI?'<p class="hint">PDF, книги й документи Word можна відкривати подвійним клацанням у провіднику: клацніть файл правою кнопкою → «Відкрити за допомогою» → «Редактор PDF» і позначте «Завжди». У PDF «Зберегти» (Ctrl+S) запише зміни в той самий файл; книга чи документ Word лишається без змін, а результат зберігається окремим PDF.</p>':''}${TAURI?'<p class="hint">Програма для Windows оновлюється сама до останньої версії: кнопка «Оновити й перезапустити» завантажує її, перевіряє підпис і перезапускає програму. Якщо в документі є незбережені зміни, програма попередить і запропонує або зберегти, або оновитися без збереження.</p>':''}
     <h3>Історія змін</h3>${CHANGES.map(([v,d,l])=>`<p><b>${v}</b> <span class="hint">${d.split('-').reverse().join('.')}</span></p><ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('')}`}
   return ''}
 function updNewHtml(nv){return `<b>Доступна нова версія ${esc(nv.version)}</b>${nv.date?' від '+esc(nv.date.split('-').reverse().join('.')):''}.${Array.isArray(nv.notes)&&nv.notes.length?`<ul>${nv.notes.slice(0,8).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${TAURI?'<button class="btn pri" data-h="install">Оновити й перезапустити</button>':`<a class="btn pri" href="${esc(nv.url||HOME_URL)}" target="_blank" rel="noopener">Відкрити нову версію</a>`}`}
@@ -3165,15 +3166,23 @@ $('#helpm').addEventListener('click',e=>{if(e.target.id==='helpm'){closeHelp();r
 $('#helpm').addEventListener('change',e=>{if(e.target.id==='updAuto'){prefs.updAuto=e.target.checked;savePrefs()}});
 if(upd.latest&&verCmp(upd.latest.version,APP_VERSION)>0)$$('#bHelp .udot,#helpm .udot').forEach(d=>d.hidden=false);
 if(prefs.updAuto!==false&&!(upd.last>Date.now()-864e5))setTimeout(()=>checkUpdate(false),4000);
-/* Windows program: a PDF opened from Explorer (double click, «Open with») arrives as a path (desktop/src-tauri/src/main.rs);
+/* Windows program: a file opened from Explorer (double click, «Open with») arrives as a path (desktop/src-tauri/src/main.rs);
    when the program is already running, the second launch hands the path to this window and the 'open-files' event fires */
 /* a stand-in for a file handle: «Зберегти» (Ctrl+S) writes back through write_file; the path travels as UTF-8 hex in a header */
 const pathHandle=p=>({name:p.split(/[\\/]/).pop(),createWritable:async()=>{const parts=[];return{write:async b=>{parts.push(b)},close:async()=>{
   await TAURI.invoke('write_file',new Uint8Array(await new Blob(parts).arrayBuffer()),{headers:{path:[...new TextEncoder().encode(p)].map(b=>b.toString(16).padStart(2,'0')).join('')}})}}}});
+/* a file by its path. Only a PDF gets a handle to write back to: a book or a Word document must never be overwritten with a PDF */
+const IMG_TYPE={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',gif:'image/gif',bmp:'image/bmp'};
+async function openPath(p,cmd,append=false){const buf=await TAURI.invoke(cmd,{path:p}),name=p.split(/[\\/]/).pop(),ext=name.split('.').pop().toLowerCase();endEdit();
+  await openAny(new File([buf],name,{type:ext==='pdf'?'application/pdf':IMG_TYPE[ext]||''}),append,ext==='pdf'&&!append?pathHandle(p):undefined)}
+const openFail=err=>toast('Не вдалося відкрити файл: '+(err?.message||err),6000);
+/* the program's own «Open» window with our list of formats; null when it cannot be shown */
+async function askFiles(append){try{return await TAURI.invoke('open_dialog',{append,desc:T(append?'PDF, Word і книги':'PDF, Word, книги або зображення'),all:T('Усі файли')})}catch(err){console.warn(err);return null}}
+async function appendFile(){const ps=TAURI?await askFiles(true):null;if(!ps){$('#fAppend').click();return}for(const p of ps)await openPath(p,'read_file',true).catch(openFail)}
 async function openArgs(){let ps=[];try{ps=await TAURI.invoke('open_args')}catch(err){console.warn(err);return}
-  for(const p of ps){try{const buf=await TAURI.invoke('read_file',{path:p}),had=isDirty();endEdit();pendingH=pathHandle(p);await loadPdf(new File([buf],p.split(/[\\/]/).pop(),{type:'application/pdf'}),false);
-      if(had)toast('Попередній документ мав незбережені зміни: Ctrl+Z поверне його.',6000)}
-    catch(err){toast('Не вдалося відкрити файл: '+(err?.message||err),6000)}}}
+  for(const p of ps){try{const had=isDirty(),n=docs.length;await openPath(p,'read_file');
+      if(had&&docs.length>n)toast('Попередній документ мав незбережені зміни: Ctrl+Z поверне його.',6000)}
+    catch(err){openFail(err)}}}
 if(TAURI){window.__TAURI__.event?.listen?.('open-files',()=>openArgs());openArgs()
   /* closing the window with unsaved changes: main.rs keeps it open and asks the page */
   const quit=()=>TAURI.invoke('quit_app').catch(err=>toast('Не вдалося закрити програму: '+(err?.message||err),6000));
@@ -3599,7 +3608,7 @@ async function renderRecent(){rItems=await recentList();const l=$('#eRecentL');l
 $('#eRecentClr').onclick=async()=>{await recentClear();await renderRecent();toast('Список нещодавніх очищено')};
 $('#eRecentL').addEventListener('click',async e=>{const x=rItems[e.target.closest('[data-ri]')?.dataset.ri];if(!x)return;
   if(isDirty()&&!confirm(T('У відкритому документі є незбережені зміни. Відкрити інший файл?')))return;
-  try{if(x.path){const buf=await TAURI.invoke('open_recent',{path:x.path});endEdit();pendingH=pathHandle(x.path);await loadPdf(new File([buf],x.name,{type:'application/pdf'}),false);return}
+  try{if(x.path){await openPath(x.path,'open_recent');return}
     if(x.h.queryPermission&&await x.h.queryPermission({mode:'read'})!=='granted'&&await x.h.requestPermission({mode:'read'})!=='granted')return;
     const f=await x.h.getFile();endEdit();await openAny(f,false,x.h)}
   catch(err){console.warn('recent',err);await recentForget(x);await renderRecent();toast(T('Не вдалося відкрити «{0}»: файл перемістили, перейменували або видалили. Його прибрано зі списку.').replace('{0}',x.name),7000)}});

@@ -1332,5 +1332,10 @@ self.PDFED_I18N.en = {
 "У книгах кнопки A− та A+ змінюють розмір літер: текст розкладається на сторінки наново, місце й закладки зберігаються.": "In books the A− and A+ buttons change the letter size: the text is laid out into pages again, and your place and bookmarks are kept.",
 "«Занотувати» в режимі читання: цитати з тексту й власні примітки збираються у «Мої нотатки»; їх можна вивантажити у Word чи TXT або скопіювати.": "“Take a note” in reading mode: quotes from the text and your own remarks are collected in “My notes”; they can be exported to Word or TXT or copied.",
 "Програма пам’ятає сторінку, на якій ви зупинилися, закладки й нотатки (лише на цьому пристрої).": "The program remembers the page where you stopped, your bookmarks and notes (only on this device).",
-"Після випуску автоматично перевіряється, що сайт справді віддає нову версію.": "After a release it is checked automatically that the site really serves the new version."
+"Після випуску автоматично перевіряється, що сайт справді віддає нову версію.": "After a release it is checked automatically that the site really serves the new version.",
+"Відкрити файл": "Open file",
+"Відкрити файл, створити документ": "Open a file, create a document",
+"PDF, Word і книги": "PDF, Word and books",
+"Усі файли": "All files",
+"PDF, книги й документи Word можна відкривати подвійним клацанням у провіднику: клацніть файл правою кнопкою → «Відкрити за допомогою» → «Редактор PDF» і позначте «Завжди». У PDF «Зберегти» (Ctrl+S) запише зміни в той самий файл; книга чи документ Word лишається без змін, а результат зберігається окремим PDF.": "You can open PDFs, books and Word documents by double-clicking them in Explorer: right-click the file → “Open with” → “Редактор PDF” and tick “Always”. For a PDF, “Save” (Ctrl+S) writes the changes to the same file; a book or a Word document stays unchanged, and the result is saved as a separate PDF."
 };
