@@ -113,3 +113,12 @@ test('Windows program: a book and a picture open from «Нещодавні»', a
   await app.evaluate(p => { window.__pending = [p]; window.__listeners['open-files'](); }, PIC);
   await expect(app.locator('.obj')).toHaveCount(1);
 });
+
+test('Windows program: «Порівняти» takes the other version through the same window', async ({ app }) => {
+  const NEW = D + 'нова.pdf', OLD = D + 'стара.pdf';
+  await program(app, { [NEW]: await makePdf(2), [OLD]: await makePdf(1) }, { explorer: [NEW], dialog: [OLD] });
+  await expect(app.locator('.pw')).toHaveCount(2);
+  await app.locator('[data-mode=file]').click(); await app.locator('#ribbon [data-run=compare]').click();
+  await expect(app.locator('#cbar')).toBeVisible(); await expect(app.locator('#cN ins')).toContainText('The quick brown fox');
+  await expect(app.locator('.pw')).toHaveCount(2); // the other file is only read
+});
