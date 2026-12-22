@@ -1358,4 +1358,7 @@ self.PDFED_I18N.en = {
 "Усі зміни таблицею: пункт, було, стало": "All changes as a table: clause, was, now",
 "Якщо відкрито стару версію, а вибрано нову": "If the old version is open and the new one was chosen",
 "Порівняння двох версій (PDF або Word) з таблицею змін «Пункт — Було — Стало»": "Comparing two versions (PDF or Word) with a table of changes “Clause — Was — Now”",
+"«Порівняти» (вкладка «Файл») приймає документи Word (.docx), не лише PDF: можна порівняти дві версії договору у Word або Word із PDF.": "“Compare” (“File” tab) accepts Word documents (.docx), not only PDF: you can compare two versions of a contract in Word, or a Word file with a PDF.",
+"«Таблиця змін»: усі зміни по пунктах у вигляді «Пункт — Було — Стало». Таблицю можна зберегти у Word або скопіювати, а клацання по рядку веде до зміни в документі.": "“Table of changes”: all changes by clause as “Clause — Was — Now”. The table can be saved to Word or copied, and a click on a row goes to the change in the document.",
+"«Порівняти» точніше: новий чи вилучений пункт показується однією зміною, перенумеровані пункти зібрано окремим рядком, номери сторінок і перенесені на новий рядок слова змінами не вважаються.": "“Compare” is more precise: a new or removed clause is shown as one change, renumbered clauses are gathered in a separate row, and page numbers and words carried over to the next line do not count as changes.",
 };
