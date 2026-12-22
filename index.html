@@ -473,6 +473,8 @@ body.reading.rdq #stage{cursor:text}#rdBar [data-rd=note][aria-pressed=true]{bac
 .smenu .smw{margin:2px 10px 6px;color:var(--mute);font-size:12px;overflow-wrap:anywhere}.smenu .smh{margin:4px 10px}.smenu hr{border:0;border-top:1px solid var(--line);margin:4px 0;width:100%}
 html.i18n-wait body{visibility:hidden}
 ::highlight(spell){text-decoration:underline wavy #e8251a;text-decoration-skip-ink:none;text-underline-offset:3px}
+#btL{list-style:none;margin:0 0 12px;padding:0;max-height:min(34dvh,300px);overflow:auto}#btL li{display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}#btL span{flex:1 1 50%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#btL small{flex:0 1 auto;max-width:50%;text-align:right;color:var(--mute);font-size:12.5px;line-height:1.25}#btL small.warn{color:var(--acc)}#btL .ib{width:32px;height:32px;flex:none}#busyN:empty{display:none}#btm,#stm{z-index:29}
+#stP{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}#stP .btn{font-size:12.5px;min-height:36px;padding:4px 10px}#stPv{height:124px;display:grid;place-items:center}
 .dlist{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:2px}.dlist li{display:flex;align-items:center;gap:8px}.dlist .chk{flex:1 0 auto}.dlist small{flex:0 1 14em;min-width:0;color:var(--mute);font-size:12px;text-align:right}.dlist .ib{width:32px;height:32px;flex:none}
 .dadd{flex-wrap:wrap}.dadd select{flex:1 1 160px;min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:0 8px}
 .wlist{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.wchip{display:inline-flex;align-items:center;gap:2px;padding:2px 4px 2px 10px;border:1px solid var(--line);border-radius:999px;font-size:13px}.wchip button{border:0;background:none;width:24px;height:24px;border-radius:50%;font-size:16px;line-height:1}.wchip button:hover{background:var(--soft)}
@@ -581,6 +583,7 @@ html.i18n-wait body{visibility:hidden}
       <label><input type="radio" name="fmt" value="pdfflat"><span><b>PDF без прихованого вмісту</b><small>Стерте й замазане видаляється назавжди; сторінки стають зображеннями</small></span></label>
       <label><input type="radio" name="fmt" value="docx"><span><b>Word (.docx), текст</b><small>Розпізнаний текст, який можна правити у Word</small></span></label>
       <label><input type="radio" name="fmt" value="docxi"><span><b>Word (.docx), як сторінки</b><small>Точний вигляд: кожна сторінка — картинка</small></span></label>
+      <label><input type="radio" name="fmt" value="xlsx"><span><b>Excel (.xlsx), таблиці</b><small>Кожна таблиця документа — окремий аркуш</small></span></label>
       <label><input type="radio" name="fmt" value="png"><span><b>PNG</b><small>Зображення сторінок без втрат якості</small></span></label>
       <label><input type="radio" name="fmt" value="jpg"><span><b>JPG</b><small>Зображення сторінок, менший розмір</small></span></label>
       <label><input type="radio" name="fmt" value="txt"><span><b>TXT</b><small>Лише текст документа</small></span></label>
@@ -629,6 +632,41 @@ html.i18n-wait body{visibility:hidden}
     <div class="f" style="margin-top:12px"><span>Куди</span><div class="where"></div></div>
     <p class="hint" id="cpRes" aria-live="polite"></p>
     <div class="row"><button class="btn" data-cp="cancel">Скасувати</button><button class="btn pri" data-cp="go" id="cpGo">Стиснути</button></div>
+  </div>
+</div>
+<div id="btm" class="modal" hidden>
+  <div class="ecard" role="dialog" aria-modal="true" aria-labelledby="btT" style="width:min(680px,100%)">
+    <div class="shead"><h2 id="btT">Кілька файлів одразу</h2><button class="ib" data-bt="cancel" aria-label="Закрити"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="fmts" role="radiogroup" aria-label="Що зробити">
+      <label><input type="radio" name="btA" value="compress" checked><span><b>Стиснути</b><small>Менші PDF для пошти й чатів</small></span></label>
+      <label><input type="radio" name="btA" value="ocr"><span><b>Розпізнати скани</b><small>PDF, у якому можна шукати текст</small></span></label>
+      <label><input type="radio" name="btA" value="pdf"><span><b>Перетворити в PDF</b><small>Word, книги, зображення</small></span></label>
+      <label><input type="radio" name="btA" value="docx"><span><b>У Word</b><small>Текст, який можна правити</small></span></label>
+      <label><input type="radio" name="btA" value="xlsx"><span><b>Таблиці в Excel</b><small>Кожна таблиця — окремий аркуш</small></span></label>
+      <label><input type="radio" name="btA" value="txt"><span><b>У текст</b><small>Файл TXT</small></span></label>
+    </div>
+    <div class="hfo" id="btCF"><label class="f"><span>Стиснення</span><select id="btQ"><option value="size">До розміру</option><option value="150">Менший — зображення до 150 dpi</option><option value="100">Найменший — зображення до 100 dpi</option></select></label>
+      <label class="f" id="btMbF"><span>Кожен файл не більше ніж, МБ</span><input type="number" id="btMb" min="0.1" max="500" step="0.1" value="20"></label></div>
+    <p class="hint" id="btH" style="margin-top:0"></p>
+    <ul id="btL" aria-label="Файли" aria-live="polite"></ul>
+    <p class="hint" id="btN">Додайте файли або перетягніть їх сюди. Оригінали не змінюються.</p>
+    <div class="row" style="justify-content:flex-end;flex-wrap:wrap"><button class="btn" data-bt="add" id="btAdd" style="margin-right:auto">Додати файли…</button><button class="btn" data-bt="cancel">Закрити</button><button class="btn pri" data-bt="go" id="btGo">Почати</button></div>
+    <input type="file" id="btF" multiple hidden accept="application/pdf,.pdf,.docx,.docm,.epub,.fb2,.zip,.mobi,.azw,.azw3,.prc,.djvu,.djv,image/*">
+  </div>
+</div>
+<div id="stm" class="modal" hidden>
+  <div class="ecard" role="dialog" aria-modal="true" aria-labelledby="stT">
+    <div class="shead"><h2 id="stT">Штамп</h2><button class="ib" data-st="cancel" aria-label="Закрити"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div id="stP" role="group" aria-label="Готові штампи"></div>
+    <label class="f"><span>Напис</span><input type="text" id="stTx" maxlength="60" spellcheck="false" autocomplete="off"></label>
+    <label class="f"><span>Рядки під написом (необов’язково)</span><textarea id="stLn" rows="2" maxlength="300" spellcheck="false" placeholder="Наприклад: посада, прізвище"></textarea></label>
+    <div class="hfo"><label class="chk" style="align-self:end;min-height:44px"><input type="checkbox" id="stDt"><span>Ставити дату</span></label>
+      <label class="f"><span>Дата</span><input type="text" id="stDv" maxlength="30" spellcheck="false"></label>
+      <label class="f"><span>Колір</span><input type="color" id="stC" value="#1d2f8c"></label></div>
+    <label class="chk"><input type="checkbox" id="stAll"><span>На всі сторінки, на те саме місце</span></label>
+    <div class="pvbox" id="stPv" aria-hidden="true"></div>
+    <p class="hint">Далі клацніть на сторінці, де має стояти штамп. Його можна рухати, повертати й змінювати розмір, як зображення.</p>
+    <div class="row" style="justify-content:flex-end;flex-wrap:wrap"><button class="btn" data-st="cancel">Скасувати</button><button class="btn pri" data-st="go">Поставити</button></div>
   </div>
 </div>
 <div id="prm" class="modal" hidden>
@@ -862,7 +900,7 @@ html.i18n-wait body{visibility:hidden}
     <div class="row"><button class="btn" type="button" data-pw="cancel">Скасувати</button><button class="btn pri" type="submit">Відкрити</button></div>
   </form>
 </div>
-<div id="busy" hidden><div><span class="spin"></span><b id="busyT">Зачекайте…</b></div></div>
+<div id="busy" hidden><div><span class="spin"></span><b id="busyT">Зачекайте…</b><span id="busyN" data-noi18n></span><button class="btn" id="busyX" hidden>Зупинити</button></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <!-- above Help: the update asks from there -->
 <div id="updm" class="modal" hidden>
@@ -1109,7 +1147,7 @@ function placeImg(id,pid,pt,mw,mh){
   const e=imgs.get(id),p=pageById(pid);if(!p)return;const d=dims(p);let w=e.cur.width,h=e.cur.height;const k=Math.min(mw/w,mh/h);w*=k;h*=k;const c=pt||{x:d.w/2,y:d.h/2};
   snap();const o=newObj({id:uid(),p:pid,t:'img',img:id,x:c.x-w/2,y:c.y-h/2,w,h,r:0,op:1,flip:false});setTool('select');select(o.id);
 }
-function startPlace(id,mw,mh,set){if(!state.pages.length){toast('Спершу відкрийте PDF або створіть сторінку');return}setTool('select');placing={id,mw,mh,set};$('#stage').classList.add('placing');toast('Клацніть на сторінці там, де має стояти підпис (Esc — скасувати)',4500)}
+function startPlace(id,mw,mh,set,stamp){if(!state.pages.length){toast('Спершу відкрийте PDF або створіть сторінку');return}setTool('select');placing={id,mw,mh,set,stamp};$('#stage').classList.add('placing');toast(stamp?'Клацніть на сторінці там, де має стояти штамп (Esc — скасувати)':'Клацніть на сторінці там, де має стояти підпис (Esc — скасувати)',4500)}
 function cancelPlace(){if(placing)$('#toast').classList.remove('on');placing=null;$('#stage').classList.remove('placing')}
 function reorder(o,how){snap();const L=state.objs.filter(x=>x.p===o.p),i=L.indexOf(o);L.splice(i,1);
   if(how==='front')L.push(o);else if(how==='back')L.unshift(o);else if(how==='up')L.splice(Math.min(L.length,i+1),0,o);else L.splice(Math.max(0,i-1),0,o);
@@ -1124,7 +1162,7 @@ pagesEl.addEventListener('pointerdown',e=>{
   if(e.button>0)return;const layer=e.target.closest('.layer');if(!layer||e.target.closest('.ff'))return;
   if(e.target.closest('.obj.editing'))return;
   const pid=layer.closest('.pw').dataset.id,pt=toPt(layer,e);
-  if(placing){e.preventDefault();const P=placing;cancelPlace();if(P.set)putSet(P.set,pid,pt);else placeImg(P.id,pid,pt,P.mw,P.mh);return}
+  if(placing){e.preventDefault();const P=placing;cancelPlace();if(P.set)putSet(P.set,pid,pt);else if(P.stamp)placeStamp(P,pid,pt);else placeImg(P.id,pid,pt,P.mw,P.mh);return}
   const h=e.target.closest('.hd'),oe=e.target.closest('.obj'),o=oe&&objById(oe.dataset.id);
   if(h&&o){startResize(o,h.dataset.h,e);return}
   if(tool==='area'){select(null);startArea(layer,pid,pt,e);return}
@@ -1997,9 +2035,9 @@ async function targetHandle(base,ext){
   if(saveDir&&prefs.saveDirect){try{let p=await saveDir.queryPermission({mode:'readwrite'});if(p!=='granted')p=await saveDir.requestPermission({mode:'readwrite'});if(p==='granted')return await freeHandle(saveDir,base,ext)}catch(err){console.warn(err)}}
   return showSaveFilePicker({suggestedName:base+'.'+ext,id:'pdfed-save',...(saveDir?{startIn:saveDir}:{}),types:[{description:FMT_DESC[ext],accept:{[FMT_MIME[ext]]:['.'+ext]}}]})}
 /* ---------- File tab: open, new, save, save as ---------- */
-const FMT_SUF={pdf:'-редаговано',pdfflat:'-без-прихованого',docx:'',docxi:'-сторінки',png:'',jpg:'',txt:''};
-const FMT_MIME={pdf:'application/pdf',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',png:'image/png',jpg:'image/jpeg',txt:'text/plain',zip:'application/zip'};
-const FMT_DESC={pdf:'Документ PDF',docx:'Документ Word',png:'Зображення PNG',jpg:'Зображення JPG',txt:'Текст',zip:'Архів ZIP'};
+const FMT_SUF={pdf:'-редаговано',pdfflat:'-без-прихованого',docx:'',docxi:'-сторінки',xlsx:'-таблиці',png:'',jpg:'',txt:''};
+const FMT_MIME={pdf:'application/pdf',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',png:'image/png',jpg:'image/jpeg',txt:'text/plain',zip:'application/zip'};
+const FMT_DESC={pdf:'Документ PDF',docx:'Документ Word',xlsx:'Таблиця Excel',png:'Зображення PNG',jpg:'Зображення JPG',txt:'Текст',zip:'Архів ZIP'};
 const multiImg=(f,n)=>(f==='png'||f==='jpg')&&n>1;
 const outExt=(f,n)=>multiImg(f,n)?'zip':f==='pdfflat'?'pdf':f==='docxi'?'docx':f;
 /* a file that is already ours (opened from disk or saved via the dialog) keeps its name on "save as PDF" */
@@ -2053,7 +2091,7 @@ function exUpd(){
   const n=pg==='all'?state.pages.length:pg==='cur'?1:(parseRange($('#exRange').value,state.pages.length)||[]).length;
   if(!exNameEdited)$('#exName').value=defBase(f,n);$('#exExt').textContent='.'+outExt(f,n);
   if(!$('#exWhere').innerHTML)refreshWhere();
-  $('#exHint').textContent=(f==='png'||f==='jpg')&&n>1?'Кілька сторінок буде збережено одним ZIP-архівом.':(f==='docx'||f==='txt')?'Сторінки без розпізнаного тексту буде розпізнано автоматично (до хвилини на сторінку). Текст іде абзацами; точне розташування, картинки й підписи не переносяться — для точного вигляду оберіть «Word, як сторінки».':f==='docxi'?'Точний вигляд сторінок, але текст у Word не редагується.':f==='pdf'?'Увага: замазка й «Стерти» лише накривають старий вміст — у звичайному PDF його можна витягнути. Щоб прибрати назавжди, оберіть «PDF без прихованого вмісту».':f==='pdfflat'?'Текст у такому PDF не виділяється й не шукається, але нічого прихованого в ньому не лишається.':'';
+  $('#exHint').textContent=(f==='png'||f==='jpg')&&n>1?'Кілька сторінок буде збережено одним ZIP-архівом.':(f==='docx'||f==='txt')?'Сторінки без розпізнаного тексту буде розпізнано автоматично (до хвилини на сторінку). Текст іде абзацами; точне розташування, картинки й підписи не переносяться — для точного вигляду оберіть «Word, як сторінки».':f==='xlsx'?'Переносяться лише таблиці: текст поза ними залишається в PDF. Числа стають числами. Скани розпізнаються автоматично (до хвилини на сторінку), тому звірте цифри з документом.':f==='docxi'?'Точний вигляд сторінок, але текст у Word не редагується.':f==='pdf'?'Увага: замазка й «Стерти» лише накривають старий вміст — у звичайному PDF його можна витягнути. Щоб прибрати назавжди, оберіть «PDF без прихованого вмісту».':f==='pdfflat'?'Текст у такому PDF не виділяється й не шукається, але нічого прихованого в ньому не лишається.':'';
 }
 $('#exm').addEventListener('change',exUpd);$('#exRange').addEventListener('input',exUpd);
 $('#exm').addEventListener('click',async e=>{
@@ -2061,7 +2099,7 @@ $('#exm').addEventListener('click',async e=>{
   const f=$('#exm input[name=fmt]:checked').value,pg=$('#exm input[name=pgs]:checked').value;let list;
   if(pg==='all')list=state.pages;else if(pg==='cur')list=[pageById(curPage())];
   else{const r=parseRange($('#exRange').value,state.pages.length);if(!r||!r.length){toast('Вкажіть сторінки, наприклад: 1-3, 5');return}list=r.map(i=>state.pages[i])}
-  const base=$('#exName').value.trim().replace(/[\\/:*?"<>|]+/g,'-').replace(/\.(pdf|docx|png|jpe?g|txt|zip)$/i,'')||defBase(f,list.length),ext=outExt(f,list.length);let handle=null;
+  const base=$('#exName').value.trim().replace(/[\\/:*?"<>|]+/g,'-').replace(/\.(pdf|docx|xlsx|png|jpe?g|txt|zip)$/i,'')||defBase(f,list.length),ext=outExt(f,list.length);let handle=null;
   try{handle=await targetHandle(base,ext)}catch(err){if(err?.name==='AbortError'){afterSave=null;return}handle=null}
   $('#exm').hidden=true;const ok=await exportAs(f,list,+$('#exDpi').value,{base,handle,meta:{cmp:+$('#exCmp').value,anon:$('#exAnon').checked,title:$('#exTitle').value.trim(),author:$('#exAuthor').value.trim()}});
   if(ok&&f==='pdf'&&list.length===state.pages.length){savedN=editN;if(handle){fileH=handle;recentAdd(handle);overOk=true;docName=handle.name.replace(/\.pdf$/i,'')}updTitle()}
@@ -2113,16 +2151,20 @@ async function cpSave(){
   const parts=cpOut,k=parts.length,base=docName+'-стиснутий',name=i=>k>1?`${base} (${i+1} з ${k})`:base,blob=b=>new Blob([b],{type:'application/pdf'});
   let hs=[];
   try{
-    if(k===1)hs=[await targetHandle(name(0),'pdf')];
-    else if(tau()){/* Windows program: the first part through the usual dialog (or the default folder), the others beside it */
-      const first=saveDir&&prefs.saveDirect?await tau().invoke('free_path',{base:name(0),ext:'pdf'}):await tau().invoke('save_dialog',{name:name(0)+'.pdf',ext:'pdf',desc:T(FMT_DESC.pdf)});
-      if(!first)return;hs=[pathHandle(first)];for(let i=1;i<k;i++)hs.push(pathHandle(await tau().invoke('sibling_path',{of:first,base:name(i),ext:'pdf'})))}
-    else if(canPick()&&typeof showDirectoryPicker==='function'){/* Chrome, Edge: one folder for all parts */
-      let dir=null;if(saveDir&&prefs.saveDirect){let p=await saveDir.queryPermission({mode:'readwrite'});if(p!=='granted')p=await saveDir.requestPermission({mode:'readwrite'});if(p==='granted')dir=saveDir}
-      dir??=await showDirectoryPicker({id:'pdfed-save',mode:'readwrite',startIn:saveDir||'documents'});for(let i=0;i<k;i++)hs.push(await freeHandle(dir,name(i),'pdf'))}
+    hs=await manyHandles(parts.map((_,i)=>name(i)),'pdf');
   }catch(err){if(err?.name!=='AbortError')toast('Не вдалося зберегти: '+(err?.message||err),6000);return}
   let ok=0;for(let i=0;i<k;i++)if(await saveBlobRaw(blob(parts[i]),name(i)+'.pdf',hs[i]||null)){ok++;if(hs[i])recentAdd(hs[i])}
   if(ok===k){$('#cpm').hidden=true;cpOut=null;if(k>1)toast(`Збережено частин: ${k}`,5000)}}
+/* one file, or several with the same ending: where to write them. Without a picker the list is empty and files go to downloads */
+async function manyHandles(names,ext){
+  if(names.length===1)return[await targetHandle(names[0],ext)];
+  if(tau()){/* Windows program: the first file through the usual dialog (or the default folder), the others beside it */
+    const first=saveDir&&prefs.saveDirect?await tau().invoke('free_path',{base:names[0],ext}):await tau().invoke('save_dialog',{name:names[0]+'.'+ext,ext,desc:T(FMT_DESC[ext]||ext)});
+    if(!first)throw new DOMException('','AbortError');const hs=[pathHandle(first)];for(const n of names.slice(1))hs.push(pathHandle(await tau().invoke('sibling_path',{of:first,base:n,ext})));return hs}
+  if(!(canPick()&&typeof showDirectoryPicker==='function'))return[];
+  /* Chrome, Edge: one folder for all */
+  let dir=null;if(saveDir&&prefs.saveDirect){let p=await saveDir.queryPermission({mode:'readwrite'});if(p!=='granted')p=await saveDir.requestPermission({mode:'readwrite'});if(p==='granted')dir=saveDir}
+  dir??=await showDirectoryPicker({id:'pdfed-save',mode:'readwrite',startIn:saveDir||'documents'});const hs=[];for(const n of names)hs.push(await freeHandle(dir,n,ext));return hs}
 async function exportAs(f,list,dpi=200,target={}){let ok=false;await exportCore(f,list,dpi,target,v=>ok=v);return ok}
 async function exportCore(f,list,dpi,target,setOk){
   endEdit();if(!list.length)return;busy(true,'Готую файл…');
@@ -2132,6 +2174,7 @@ async function exportCore(f,list,dpi,target,setOk){
     if(f==='txt'||f==='docx'){await ensureText(list);busy(true,'Складаю документ…');
       if(f==='txt')await saveBlob(new Blob(['﻿'+list.map(p=>pageParas(p).join('\r\n\r\n')).join('\r\n\r\n\f\r\n\r\n')],{type:'text/plain;charset=utf-8'}),base+'.txt');
       else await saveBlob(await makeDocx(list,'text'),base+'.docx');return}
+    if(f==='xlsx'){stoppable(true);ocrBusy=true;let t;try{t=await findTables(list)}finally{ocrBusy=false;stoppable(false)}if(!t.length){toast('Таблиць у документі не знайдено',5000);return}busy(true,'Складаю таблиці Excel…');if(await saveBlob(await makeXlsx(t)))toast(`Збережено таблиць: ${t.length}. Звірте цифри з документом.`,6000);return}
     const pdf=await openDoc({data:await buildPdf(list)}),out=[];
     for(let i=1;i<=pdf.numPages;i++){busy(true,`Зображення сторінки ${i} з ${pdf.numPages}…`);const c=await renderPdfPage(pdf,i,dpi);out.push({c,blob:await new Promise(r=>c.toBlob(r,f==='png'?'image/png':'image/jpeg',f==='pdfflat'?.92:.9))})}
     if(f==='pdfflat'){busy(true,'Складаю PDF…');const doc=await PL.PDFDocument.create({updateMetadata:false});docMeta(doc,target.meta);
@@ -2143,9 +2186,246 @@ async function exportCore(f,list,dpi,target,setOk){
     /* names inside the archive stay Latin: the built-in Windows unzip garbles Cyrillic entry names */
     const zip=new JSZip();out.forEach((x,i)=>zip.file(`page-${pad2(i+1)}.${ext}`,x.blob,{createFolders:false}));busy(true,'Пакую ZIP…');
     await saveBlob(await zip.generateAsync({type:'blob',mimeType:'application/zip'}),`${base}-${ext}.zip`);
-  }catch(err){console.error(err);toast('Помилка під час збереження: '+(err.message||err),6000)}
+  }catch(err){if(err?.name==='AbortError'){toast('Зупинено');return}console.error(err);toast('Помилка під час збереження: '+(err.message||err),6000)}
   finally{busy(false)}
 }
+/* ---------- tables to Excel ----------
+   Ruled tables are found on the page picture (so scans and ordinary PDFs go the same way): long dark runs become lines, lines that
+   meet become a grid, and cells with no line between them are merged. Text comes from the PDF itself, or from OCR for a scan.
+   When a document has no ruled table at all, columns are looked for by the empty space between them. */
+let stopIt=false;const stopErr=()=>{if(stopIt)throw new DOMException('','AbortError')};
+$('#busyX').onclick=()=>{stopIt=true;$('#busyX').disabled=true;busy(true,'Зупиняю…')};
+function stoppable(on){stopIt=false;$('#busyX').disabled=false;$('#busyX').hidden=!on}
+/* dark runs along rows (or columns) at least `min` pixels long, joined across neighbouring rows: [{a0,a1,b0,b1}] */
+function darkRuns(D,W,H,cols,min){
+  const A=cols?W:H,B=cols?H:W,at=cols?(a,b)=>D[b*W+a]:(a,b)=>D[a*W+b],done=[];let act=[];
+  for(let a=0;a<A;a++){let b=0;
+    while(b<B){if(!at(a,b)){b++;continue}
+      let e=b,gap=0;for(let k=b+1;k<B&&gap<=2;k++)if(at(a,k)){e=k;gap=0}else gap++;
+      if(e-b+1>=min){const s=act.find(s=>s.a1>=a-1&&Math.min(s.b1,e)>Math.max(s.b0,b));if(s){s.a1=a;s.b0=Math.min(s.b0,b);s.b1=Math.max(s.b1,e)}else act.push({a0:a,a1:a,b0:b,b1:e})}
+      b=e+1}
+    act=act.filter(s=>s.a1>=a-1||!done.push(s))}
+  return done.concat(act)}
+const TOL=3,meet=(q,w)=>w.p>=q.a-TOL&&w.p<=q.b+TOL&&q.p>=w.a-TOL&&q.p<=w.b+TOL;
+/* the ruling lines of a page picture, in points: h and v are [{p: position, a, b: from and to}] */
+function pageRules(L,W,H,S){
+  const D=new Uint8Array(W*H);for(let i=0;i<D.length;i++)D[i]=L[i]<200?1:0;const h=[],v=[];
+  /* a filled band (a shaded header): its edges are lines; inside it a line is whatever differs from the fill */
+  for(const s of darkRuns(D,W,H,false,30*S)){if((s.a1-s.a0+1)/S<=6)continue;const hist=new Uint32Array(256);
+    for(let y=s.a0;y<=s.a1;y+=2)for(let x=s.b0;x<=s.b1;x+=2)hist[L[y*W+x]]++;const m=hist.indexOf(Math.max(...hist));if(m>=200)continue;
+    for(let y=s.a0;y<=s.a1;y++)for(let x=s.b0;x<=s.b1;x++){const i=y*W+x;D[i]=L[i]<235&&Math.abs(L[i]-m)>35||m<150&&L[i]-m>70?1:0}
+    h.push({p:s.a0/S,a:s.b0/S,b:s.b1/S},{p:(s.a1+1)/S,a:s.b0/S,b:s.b1/S});v.push({p:s.b0/S,a:s.a0/S,b:(s.a1+1)/S},{p:(s.b1+1)/S,a:s.a0/S,b:(s.a1+1)/S})}
+  for(const [out,cols,min] of [[h,false,24],[v,true,7]])for(const s of darkRuns(D,W,H,cols,min*S))if((s.a1-s.a0+1)/S<=5)out.push({p:(s.a0+s.a1+1)/2/S,a:s.b0/S,b:s.b1/S,px:cols?[s.a0,s.b0,s.a1,s.b1]:[s.b0,s.a0,s.b1,s.a1]})
+  /* strokes of letters do not run from line to line, and a line that meets no other is not part of a table */
+  const V=v.filter(w=>[w.a,w.b].every(e=>h.some(q=>Math.abs(q.p-e)<=TOL&&w.p>=q.a-TOL&&w.p<=q.b+TOL)));
+  return{h:h.filter(q=>V.some(w=>meet(q,w))),v:V}}
+function lineSet(a){const r=[];for(const p of a.sort((x,y)=>x-y)){const l=r[r.length-1];if(l&&p-l.p<=TOL){l.p=(l.p*l.n+p)/(l.n+1);l.n++}else r.push({p,n:1})}return r.map(x=>x.p)}
+function groups(n){const f=Array.from({length:n},(_,i)=>i),find=i=>{while(f[i]!==i)i=f[i]=f[f[i]];return i};return{find,join:(a,b)=>{f[find(a)]=find(b)}}}
+function findGrids({h,v}){
+  const g=groups(h.length+v.length);h.forEach((q,i)=>v.forEach((w,j)=>{if(meet(q,w))g.join(i,h.length+j)}));
+  const by=new Map();[...h.map((q,i)=>[g.find(i),q,0]),...v.map((w,j)=>[g.find(h.length+j),w,1])].forEach(([k,l,t])=>{if(!by.has(k))by.set(k,[[],[]]);by.get(k)[t].push(l)});
+  const out=[];
+  for(const [hs,vs] of by.values()){if(!vs.length)continue;const xs=lineSet(vs.map(w=>w.p)),ys=lineSet(hs.map(q=>q.p));
+    const a=Math.min(...hs.map(q=>q.a)),b=Math.max(...hs.map(q=>q.b));if(a<xs[0]-10)xs.unshift(a);if(b>xs[xs.length-1]+10)xs.push(b);/* no lines at the sides */
+    const C=xs.length-1,R=ys.length-1;if(C<2||R<2)continue;
+    const cover=(ls,p,s,e)=>ls.reduce((t,l)=>Math.abs(l.p-p)<=TOL+1?t+Math.max(0,Math.min(l.b,e)-Math.max(l.a,s)):t,0)>=(e-s)*.6;
+    const u=groups(R*C);for(let r=0;r<R;r++)for(let c=0;c<C;c++){if(c<C-1&&!cover(vs,xs[c+1],ys[r],ys[r+1]))u.join(r*C+c,r*C+c+1);if(r<R-1&&!cover(hs,ys[r+1],xs[c],xs[c+1]))u.join(r*C+c,r*C+C+c)}
+    const reg=new Map();for(let i=0;i<R*C;i++){const k=u.find(i),r=Math.floor(i/C),c=i%C,q=reg.get(k)||{r0:r,r1:r,c0:c,c1:c,n:0};q.r0=Math.min(q.r0,r);q.r1=Math.max(q.r1,r);q.c0=Math.min(q.c0,c);q.c1=Math.max(q.c1,c);q.n++;reg.set(k,q)}
+    const cell=Array(R*C);for(let i=0;i<R*C;i++){const q=reg.get(u.find(i)),r=Math.floor(i/C),c=i%C;cell[i]=q.n===(q.r1-q.r0+1)*(q.c1-q.c0+1)?q:{r0:r,r1:r,c0:c,c1:c,n:1}}
+    if(new Set(cell).size<4)continue;out.push({xs,ys,R,C,cell})}
+  return out.sort((p,q)=>p.ys[0]-q.ys[0]||p.xs[0]-q.xs[0])}
+/* pieces of text in one cell or one line → text in reading order */
+function rowsOf(ws){const rows=[];for(const w of [...ws].sort((a,b)=>a.y+a.h/2-b.y-b.h/2)){const m=w.y+w.h/2,r=rows.find(r=>Math.abs(r.m-m)<Math.min(r.h,w.h)*.45);if(r)r.ws.push(w);else rows.push({m,h:w.h,ws:[w]})}
+  for(const r of rows)r.ws.sort((a,b)=>a.x-b.x);return rows}
+const joinRow=ws=>ws.reduce((s,w,i)=>s+(i&&w.x-(ws[i-1].x+ws[i-1].w)>Math.min(w.h,ws[i-1].h)*.15?' ':'')+w.s.trim(),'');
+const joinText=ls=>ls.reduce((s,t)=>!s?t:/[a-zа-яіїєґ]-$/i.test(s)&&/^[a-zа-яіїєґ]/.test(t)?s.slice(0,-1)+t:s+' '+t,'').replace(/\s+/g,' ').trim();
+const cellText=ws=>joinText(rowsOf(ws).map(r=>joinRow(r.ws)));
+function fillGrid(G,ws,used){
+  const {xs,ys,R,C,cell}=G,at=(x,y)=>{if(x<xs[0]-TOL||x>xs[C]+TOL||y<ys[0]-TOL||y>ys[R]+TOL)return null;let c=0,r=0;while(c<C-1&&x>xs[c+1])c++;while(r<R-1&&y>ys[r+1])r++;return cell[r*C+c]},got=new Map();
+  const put=(q,w)=>{if(!got.has(q))got.set(q,[]);got.get(q).push(w)};
+  for(const w of ws){const y=w.y+w.h/2,q=at(w.x+w.w/2,y);if(!q)continue;used.add(w);
+    const wide=w.x<xs[q.c0]-2||w.x+w.w>xs[q.c1+1]+2;
+    if(!wide||w.up||!/\S\s+\S/.test(w.s)){put(q,w);continue}
+    /* one piece of text over several cells: word by word */
+    mctx.font='20px "Times New Roman", "Tinos", serif';const full=mctx.measureText(w.s).width||1;
+    for(const m of w.s.matchAll(/\S+/g)){const x=w.x+mctx.measureText(w.s.slice(0,m.index)).width/full*w.w,ww=mctx.measureText(m[0]).width/full*w.w;put(at(x+ww/2,y)||q,{s:m[0],x,y:w.y,w:ww,h:w.h})}}
+  const rows=Array.from({length:R},()=>Array(C).fill('')),merges=[];
+  for(const q of new Set(cell)){rows[q.r0][q.c0]=cellText(got.get(q)||[]);if(q.r1>q.r0||q.c1>q.c0)merges.push([q.r0,q.c0,q.r1,q.c1])}
+  return{rows,merges,xs,y0:ys[0]}}
+/* no lines: three or more rows in a row whose pieces stand in the same columns */
+function looseTables(ws){
+  const rows=rowsOf(ws.filter(w=>!w.up)).map(r=>{const segs=[];for(const w of r.ws){const l=segs[segs.length-1];if(l&&w.x-l.x1<Math.max(7,r.h*1.1)){l.ws.push(w);l.x1=Math.max(l.x1,w.x+w.w)}else segs.push({x0:w.x,x1:w.x+w.w,ws:[w]})}return{m:r.m,h:r.h,segs}});
+  const out=[];let B=[];
+  const flush=()=>{while(B.length&&B[B.length-1].segs.length<2)B.pop();const multi=B.filter(r=>r.segs.length>1),blk=B;B=[];if(multi.length<3)return;
+    const cs=[];for(const s of multi.flatMap(r=>r.segs).sort((a,b)=>a.x0-b.x0)){const l=cs[cs.length-1];if(l&&s.x0<l[1]+4)l[1]=Math.max(l[1],s.x1);else cs.push([s.x0,s.x1])}
+    if(cs.length<2)return;const T=[];let prev=null;
+    for(const r of blk){const line=Array(cs.length).fill('');for(const s of r.segs){let c=cs.findIndex(k=>s.x0<k[1]+2);if(c<0)c=cs.length-1;line[c]=(line[c]+' '+joinRow(s.ws)).trim()}
+      if(r.segs.length===1&&prev&&r.m-prev.m<r.h*1.7)T[T.length-1]=T[T.length-1].map((t,c)=>line[c]?joinText([t,line[c]].filter(Boolean)):t);else T.push(line);prev=r}
+    out.push({rows:T,merges:[],xs:[...cs.map(k=>k[0]),cs[cs.length-1][1]],y0:blk[0].m,loose:1})};
+  for(const r of rows){const l=B[B.length-1];if(l&&r.m-l.m>Math.max(l.h,r.h)*3.2)flush();if(B.length||r.segs.length>1)B.push(r)}
+  flush();return out}
+/* text of a page with its places, and the ruling lines */
+async function pageLayout(p,label){
+  const d=dims(p);let ws=[];
+  if(p.d>=0&&!forceOcr&&!(await hiddenTextLayer(p))){const it=await pdfParts(await docs[p.d].pdf.getPage(p.i+1),tot(p));
+    for(const q of it)if(q.s.trim()){const xs=[q.o[0],q.o[0]+q.u[0],q.o[0]+q.v[0],q.o[0]+q.u[0]+q.v[0]],ys=[q.o[1],q.o[1]+q.u[1],q.o[1]+q.v[1],q.o[1]+q.u[1]+q.v[1]],x=Math.min(...xs),y=Math.min(...ys);
+      ws.push({s:q.s,x,y,w:Math.max(...xs)-x,h:Math.max(...ys)-y,up:Math.abs(q.u[1])>Math.abs(q.u[0])*.08})}}
+  const scan=p.d>=0&&ws.reduce((n,w)=>n+w.s.replace(/\s/g,'').length,0)<20,S=scan?Math.min(300/72,3800/Math.max(d.w,d.h)):Math.min(3,3800/Math.max(d.w,d.h));
+  let c=await renderPageCanvas(p,S),x=c.getContext('2d',{willReadFrequently:true});const W=c.width,H=c.height;
+  const lum=()=>{const D=x.getImageData(0,0,W,H).data,L=new Uint8Array(W*H);for(let i=0,j=0;i<L.length;i++,j+=4)L[i]=(D[j]*77+D[j+1]*150+D[j+2]*29)>>8;return L};let L=lum();
+  if(scan){const a=scanSkew(L,W,H);if(a){const n=document.createElement('canvas');n.width=W;n.height=H;const y=n.getContext('2d',{willReadFrequently:true});y.fillStyle='#fff';y.fillRect(0,0,W,H);y.translate(W/2,H/2);y.rotate(-a*Math.PI/180);y.drawImage(c,-W/2,-H/2);c=n;x=y;x.setTransform(1,0,0,1,0,0);L=lum()}}
+  const rules=pageRules(L,W,H,S);
+  if(scan){/* the lines are painted over first: they confuse the recognition */
+    x.fillStyle='#fff';for(const [x0,y0,x1,y1] of [...rules.h,...rules.v].flatMap(l=>l.px?[l.px]:[]))x.fillRect(x0-1,y0-1,x1-x0+3,y1-y0+3);
+    ocrLabel=label;busy(true,label+'…');const {data}=await(await getOcr()).recognize(c,{},{blocks:true,text:true});let ls=data.lines;if(!ls?.length)ls=(data.blocks||[]).flatMap(b=>(b.paragraphs||[]).flatMap(q=>q.lines||[]));
+    ws=ls.flatMap(l=>{const lh=(l.bbox.y1-l.bbox.y0)/S;return(l.words||[]).filter(w=>w.text?.trim()&&w.confidence>25).map(w=>({s:w.text,x:w.bbox.x0/S,y:l.bbox.y0/S,w:(w.bbox.x1-w.bbox.x0)/S,h:lh}))})}
+  const mine=state.objs.filter(o=>o.p===p.id),cover=mine.filter(o=>o.t==='white'),out=w=>!cover.some(o=>w.x+w.w/2>o.x&&w.x+w.w/2<o.x+o.w&&w.y+w.h/2>o.y&&w.y+w.h/2<o.y+o.h);
+  ws=ws.filter(out);for(const o of mine)if(o.t==='text'&&!auto(o))o.text.split('\n').forEach((s,i,a)=>{if(s.trim())ws.push({s,x:o.x,y:o.y+o.h/a.length*i,w:o.w,h:o.h/a.length})});
+  return{ws,rules}}
+async function findTables(list){
+  const all=[],loose=[];
+  for(const [n,p] of list.entries()){stopErr();const label=`Шукаю таблиці: сторінка ${n+1} з ${list.length}`;busy(true,label+'…');
+    const {ws,rules}=await pageLayout(p,label),used=new Set(),here=findGrids(rules).map(G=>fillGrid(G,ws,used)).filter(t=>t.rows.some(r=>r.some(Boolean)));
+    here.forEach((t,i)=>{t.page=n;t.first=!i;t.last=i===here.length-1;all.push(t)});if(!all.length)for(const t of looseTables(ws))loose.push({...t,page:n})}
+  const src=all.length?all:loose,out=[];
+  for(const t of src){const q=out[out.length-1];
+    /* the same columns at the top of the next page: the table goes on; its repeated header is left out */
+    if(q&&t.first&&q.last&&t.page===q.end+1&&t.xs.length===q.xs.length&&t.xs.every((v,i)=>Math.abs(v-q.xs[i])<6)){const rep=t.rows[0].some(Boolean)&&t.rows[0].join('|')===q.rows[0].join('|')&&!t.merges.some(m=>m[0]===0&&m[2]>0)?1:0,at=q.rows.length-rep;
+      q.rows.push(...t.rows.slice(rep));q.merges.push(...t.merges.filter(m=>m[0]>=rep).map(m=>[m[0]+at,m[1],m[2]+at,m[3]]));q.end=t.page;q.last=t.last;continue}
+    out.push({...t,end:t.page})}
+  return out}
+/* «15 000,00» → a number Excel can add up; codes, dates, clause numbers and long account numbers stay text */
+function cellNum(s){const t=s.replace(/[\u00a0\u202f\u2009]/g,' ').replace(/^[−–]\s?/,'-').trim();let m;
+  if(m=/^(-?)(\d{1,3}(?: \d{3})+|\d{1,10})(?:,(\d{1,6}))?$/.exec(t)){}
+  else if(m=/^(-?)(\d{1,3}(?: \d{3})+|\d{3,10})\.(\d{1,2})$/.exec(t)){}
+  else if((m=/^(-?)(\d{1,3}(?:,\d{3})+)\.(\d{1,6})$/.exec(t))||(m=/^(-?)(\d{1,3}(?:,\d{3}){2,})()$/.exec(t))){}
+  else return null;
+  const int=m[2].replace(/[ ,]/g,''),dec=m[3]||'';if(int.length>1&&int[0]==='0'||int.length>12||/^\d{1,3},\d{3}$/.test(t)&&int!=='0')return null;
+  return{v:m[1]+int+(dec?'.'+dec:''),d:Math.min(4,dec.length),g:/[ ,]/.test(m[2])}}
+const colName=c=>{let s='';for(c++;c;c=Math.floor((c-1)/26))s=String.fromCharCode(65+(c-1)%26)+s;return s};
+async function makeXlsx(tabs){
+  const zip=new JSZip(),O='http://schemas.openxmlformats.org',NF={createFolders:false},head='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',M=O+'/spreadsheetml/2006/main',names=[];
+  const nm=(t,i)=>`${T('Таблиця')} ${i+1} (${T('с.')} ${t.page+1}${t.end>t.page?'-'+(t.end+1):''})`.replace(/[\\/?*[\]:]/g,' ').slice(0,31);
+  const fm=[];for(const g of [0,1])for(let d=0;d<=4;d++)fm.push((g?'#,##0':'0')+(d?'.'+'0'.repeat(d):''));
+  tabs.forEach((t,i)=>{names.push(nm(t,i));const C=t.xs.length-1;
+    const body=t.rows.map((r,y)=>`<row r="${y+1}">`+r.map((s,c)=>{const ref=colName(c)+(y+1),n=cellNum(s);return n?`<c r="${ref}" s="${2+(n.g?5:0)+n.d}"><v>${n.v}</v></c>`:s?`<c r="${ref}" s="1" t="inlineStr"><is><t xml:space="preserve">${xe(s.slice(0,32000))}</t></is></c>`:`<c r="${ref}" s="1"/>`}).join('')+'</row>').join('');
+    const cols=Array.from({length:C},(_,c)=>`<col min="${c+1}" max="${c+1}" width="${clamp((t.xs[c+1]-t.xs[c])/5.2,5,70).toFixed(1)}" customWidth="1"/>`).join('');
+    zip.file(`xl/worksheets/sheet${i+1}.xml`,`${head}<worksheet xmlns="${M}"><cols>${cols}</cols><sheetData>${body}</sheetData>${t.merges.length?`<mergeCells count="${t.merges.length}">${t.merges.map(([a,b,c,d])=>`<mergeCell ref="${colName(b)+(a+1)}:${colName(d)+(c+1)}"/>`).join('')}</mergeCells>`:''}</worksheet>`,NF)});
+  const ct=O+'/package/2006/content-types',sm='application/vnd.openxmlformats-officedocument.spreadsheetml.',rel=O+'/officeDocument/2006/relationships';
+  zip.file('[Content_Types].xml',`${head}<Types xmlns="${ct}"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${sm}sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="${sm}styles+xml"/>${tabs.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="${sm}worksheet+xml"/>`).join('')}</Types>`,NF);
+  zip.file('_rels/.rels',`${head}<Relationships xmlns="${O}/package/2006/relationships"><Relationship Id="rId1" Type="${rel}/officeDocument" Target="xl/workbook.xml"/></Relationships>`,NF);
+  zip.file('xl/workbook.xml',`${head}<workbook xmlns="${M}" xmlns:r="${rel}"><sheets>${names.map((n,i)=>`<sheet name="${xe(n)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`,NF);
+  zip.file('xl/_rels/workbook.xml.rels',`${head}<Relationships xmlns="${O}/package/2006/relationships">${tabs.map((_,i)=>`<Relationship Id="rId${i+1}" Type="${rel}/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${tabs.length+1}" Type="${rel}/styles" Target="styles.xml"/></Relationships>`,NF);
+  const al='<alignment vertical="top" wrapText="1"/>',side=['left','right','top','bottom'].map(s=>`<${s} style="thin"><color rgb="FF999999"/></${s}>`).join('');
+  zip.file('xl/styles.xml',`${head}<styleSheet xmlns="${M}"><numFmts count="${fm.length}">${fm.map((f,i)=>`<numFmt numFmtId="${170+i}" formatCode="${f}"/>`).join('')}</numFmts><fonts count="1"><font><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border>${side}<diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${2+fm.length}"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1">${al}</xf>${fm.map((_,i)=>`<xf numFmtId="${170+i}" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment vertical="top"/></xf>`).join('')}</cellXfs></styleSheet>`,NF);
+  return zip.generateAsync({type:'blob',compression:'DEFLATE',mimeType:FMT_MIME.xlsx})}
+/* ---------- several files at once ----------
+   Each file is read, changed and kept in memory; «Зберегти» then writes all of them to one folder. The open document is not touched. */
+const BT={compress:['pdf','-стиснутий'],pdf:['pdf',''],ocr:['pdf','-з-текстом'],docx:['docx',''],xlsx:['xlsx','-таблиці'],txt:['txt','']};
+let bt=[],btBusy=false;/* [{name, get: () => File, st: status, cls, out: Blob}] */
+const btAct=()=>$('#btm input[name=btA]:checked').value;
+function openBatch(){endEdit();$('#btMb').value=String(prefs.cpMb||20);$('#btQ').value=prefs.cpMode;btUpd();$('#btm').hidden=false;$('#btAdd').focus()}
+function btReset(){for(const f of bt){f.out=null;f.st='';f.cls=''}btUpd()}
+function btUpd(){
+  $('#btL').replaceChildren(...bt.map((f,i)=>{const li=document.createElement('li'),n=document.createElement('span'),s=document.createElement('small'),x=document.createElement('button');
+    n.textContent=n.title=f.name;n.dataset.noi18n='';s.textContent=f.st||'';s.className=f.cls||'';x.className='ib';x.dataset.btx=i;x.textContent='✕';x.setAttribute('aria-label','Прибрати зі списку');li.append(n,s,x);return li}));
+  const a=btAct(),k=bt.filter(f=>f.out).length;$('#btCF').hidden=a!=='compress';$('#btMbF').hidden=$('#btQ').value!=='size';$('#btN').hidden=!!bt.length;
+  $('#btH').textContent={compress:'Файли, які не стають меншими, залишаться такими, як були.',pdf:'Документи Word, книги й зображення стануть PDF. Кожне зображення — окремий файл.',ocr:'Вигляд сторінок не змінюється, але текст у файлі можна шукати, виділяти й копіювати. Скан розпізнається до хвилини на сторінку.',docx:'Лише текст, абзацами. Скани розпізнаються автоматично.',xlsx:'Кожна таблиця — окремий аркуш. Текст поза таблицями не переноситься.',txt:'Лише текст. Скани розпізнаються автоматично.'}[a];
+  $('#btGo').disabled=!bt.length;$('#btGo').textContent=k?T('Зберегти файли: {0}').replace('{0}',k):T('Почати')}
+function btAddFiles(list){let bad=0;for(const f of list){if(isPdf(f)||isWord(f)||isBook(f)||/^image\//.test(f.type)||/\.(png|jpe?g|webp|gif|bmp)$/i.test(f.name))bt.push({name:f.name,get:f.get||(async()=>f)});else bad++}
+  if(bad)toast(`Файлів у форматі, що не підтримується: ${bad}`,5000);btReset()}
+/* one picture → a page: A4, the way round the picture is */
+async function pictureToPdf(f){const c=await toCanvas(f),out=await PL.PDFDocument.create({updateMetadata:false}),[a,b]=SIZES.A4,[w,h]=c.width>c.height?[b,a]:[a,b],jpg=/jpe?g/i.test(f.type)||/\.jpe?g$/i.test(f.name),
+    buf=new Uint8Array(await(await new Promise(r=>c.toBlob(r,jpg?'image/jpeg':'image/png',.92))).arrayBuffer()),im=jpg?await out.embedJpg(buf):await out.embedPng(buf),k=Math.min(w/c.width,h/c.height),pg=out.addPage([w,h]);
+  pg.drawImage(im,{x:(w-c.width*k)/2,y:(h-c.height*k)/2,width:c.width*k,height:c.height*k});return out.save()}
+class BtSkip extends Error{}
+/* an invisible layer of recognised text over the scanned pages */
+let layerFont=null;
+async function addTextLayer(bytes,pages){
+  if(!window.fontkit)await loadScript(new URL(WORD_LIBS[1][0],document.baseURI).href);layerFont??=await(async()=>{const r=await fetch('word/fonts/tinos-r.ttf');if(!r.ok)throw new Error('font');return new Uint8Array(await r.arrayBuffer())})();
+  const doc=await PL.PDFDocument.load(bytes,{updateMetadata:false});doc.registerFontkit(window.fontkit);const font=await doc.embedFont(layerFont,{subset:true}),P=PL;
+  for(const p of pages){const page=doc.getPage(p.i),M=pageMatrix(p,tot(p)),name=page.node.newFontDictionary('OcrF',font.ref),ops=[];
+    for(const l of p.lines){const t=l.text.replace(/\s+/g,' ').trim();if(!t)continue;const size=Math.max(2,l.h*.8),w=font.widthOfTextAtSize(t,size);if(!w)continue;
+      const [a,b,c,d,e,f]=mul(M,[1,0,0,-1,l.x,l.y+l.h*.8]);ops.push(P.setFontAndSize(name,size),P.setCharacterSqueeze(clamp(l.w/w*100,20,400)),P.setTextMatrix(a,b,c,d,e,f),P.showText(font.encodeText(t+' ')))}
+    if(ops.length)page.pushOperators(P.pushGraphicsState(),P.beginText(),P.setTextRenderingMode(P.TextRenderingMode.Invisible),...ops,P.endText(),P.popGraphicsState())}
+  return doc.save()}
+async function btOne(it,a){
+  const f=await it.get(),own=isPdf(f);let bytes;
+  if(own&&a==='pdf')throw new BtSkip('це вже PDF');
+  if(own)bytes=new Uint8Array(await f.arrayBuffer());
+  else if(isWord(f)||isBook(f)){const r=isWord(f)?await wordToPdf(f):await bookToPdf(f);if(!r)throw new BtSkip('не вдалося прочитати');bytes=new Uint8Array(await r.file.arrayBuffer())}
+  else bytes=await pictureToPdf(f);
+  stopErr();const blob=(b,t)=>new Blob([b],{type:FMT_MIME[t]});
+  if(a==='pdf'){it.st='перетворено';return blob(bytes,'pdf')}
+  let pdf;try{pdf=await openDoc({data:bytes.slice()})}catch(err){if(err?.name==='PasswordException')throw new BtSkip('захищено паролем: відкрийте його окремо');throw new BtSkip('файл пошкоджений або це не PDF')}
+  const d=docs.push({bytes,pdf})-1;
+  try{
+    if(a==='compress'||a==='ocr'){/* these rewrite the file itself */
+      if((await pdf.getMetadata().catch(()=>null))?.info?.EncryptFilterName)throw new BtSkip('захищено від змін: відкрийте його окремо');
+      if(own&&new TextDecoder('latin1').decode(bytes).includes('/ByteRange'))throw new BtSkip('має електронний підпис: зміна зробила б його недійсним')}
+    if(a==='compress'){
+      const mode=$('#btQ').value,lim=mode==='size'?Math.round(prefs.cpMb*1048576):0;let best=bytes;
+      if(!lim||bytes.length>lim)for(const [dpi,q] of lim?CP_STEPS:[[+mode]]){stopErr();const doc=await PL.PDFDocument.load(bytes,{updateMetadata:false});await shrinkPdf(doc,dpi,q);const b=await doc.save();if(b.length<best.length)best=b;if(lim&&best.length<=lim)break}
+      const over=lim&&best.length>lim;it.st=best===bytes?`${mb(bytes.length)}, не змінено`:over?`${mb(bytes.length)} → ${mb(best.length)}: більше за ліміт`:`${mb(bytes.length)} → ${mb(best.length)}`;if(over)it.cls='warn';
+      return blob(best,'pdf')}
+    const pages=[];for(let i=0;i<pdf.numPages;i++){const v=await pdf.getPage(i+1),b=v.view;pages.push({id:uid(),d,i,rot:0,base:v.rotate||0,x0:b[0],y0:b[1],W:b[2]-b[0],H:b[3]-b[1]})}
+    if(a==='xlsx'){const t=await findTables(pages);if(!t.length)throw new BtSkip('таблиць не знайдено');it.st=`таблиць: ${t.length}`;return makeXlsx(t)}
+    const need=[];
+    for(const [n,p] of pages.entries()){stopErr();const label=`Читаю сторінку ${n+1} з ${pages.length}`;busy(true,label+'…');
+      const own=await nativeLines(p),few=own.reduce((s,l)=>s+l.text.replace(/\s/g,'').length,0)<20;
+      if(few||a!=='ocr'&&(forceOcr||await hiddenTextLayer(p))){ocrLabel=label;p.lines=await ocrPage(p);need.push(p)}else p.lines=own;p.linesRot=tot(p)}
+    if(a==='ocr'){if(!need.some(p=>p.lines.length)){it.st=need.length?'тексту на сторінках не знайдено':'текст уже є, не змінено';return blob(bytes,'pdf')}it.st=`розпізнано сторінок: ${need.length}`;busy(true,'Записую файл…');return blob(await addTextLayer(bytes,need),'pdf')}
+    it.st=`сторінок: ${pages.length}`;
+    return a==='docx'?makeDocx(pages,'text'):new Blob(['\ufeff'+pages.map(p=>pageParas(p).join('\r\n\r\n')).join('\r\n\r\n\f\r\n\r\n')],{type:'text/plain;charset=utf-8'})
+  }finally{pdf.destroy();docs.length=d;for(const k of [...txCache.keys()])if(k.startsWith(d+'|'))txCache.delete(k)}}
+async function btRun(){
+  if(btBusy)return;const a=btAct();
+  if(a==='compress'&&$('#btQ').value==='size'){const v=Math.round(+$('#btMb').value*10)/10;if(!(v>=.1&&v<=500)){toast('Вкажіть розмір від 0,1 до 500 МБ');return}prefs.cpMb=v}
+  if(a==='compress'){prefs.cpMode=$('#btQ').value;savePrefs()}
+  btBusy=ocrBusy=true;stoppable(true);for(const f of bt){f.out=null;f.st='';f.cls=''}
+  try{for(const [i,f] of bt.entries()){if(stopIt){f.st='зупинено';continue}
+      $('#busyN').textContent=`${i+1} / ${bt.length}`;busy(true,'Читаю файл…');
+      try{f.out=await btOne(f,a);f.cls||='ok'}
+      catch(err){if(err?.name==='AbortError')f.st='зупинено';else{f.cls='warn';f.st=err instanceof BtSkip?err.message:'не вдалося обробити';if(!(err instanceof BtSkip))console.warn('batch',err)}}
+      btUpd()}}
+  finally{btBusy=ocrBusy=false;stoppable(false);$('#busyN').textContent='';busy(false);btUpd();if(!$('#btGo').disabled)$('#btGo').focus()}}
+async function btSave(){
+  const [ext,suf]=BT[btAct()],L=bt.filter(f=>f.out),seen=new Set(),names=L.map(f=>{const b=f.name.replace(/(\.fb2)?\.\w+$/i,'')+suf;let n=b;for(let i=2;seen.has(n.toLowerCase());i++)n=`${b} (${i})`;seen.add(n.toLowerCase());return n});
+  let hs,ok=0;try{hs=await manyHandles(names,ext)}catch(err){if(err?.name!=='AbortError')toast('Не вдалося зберегти: '+(err?.message||err),6000);return}
+  for(const [i,f] of L.entries())try{if(await saveBlobRaw(f.out,names[i]+'.'+ext,hs[i]||null))ok++}catch(err){console.warn(err)}finally{busy(false)}
+  if(ok===L.length){$('#btm').hidden=true;bt=[];toast(`Збережено файлів: ${ok}`,5000)}else toast(`Збережено файлів: ${ok} з ${L.length}`,6000)}
+$('#btm').addEventListener('change',e=>{if(e.target.id==='btF'){btAddFiles([...e.target.files]);e.target.value='';return}btReset()});
+$('#btMb').addEventListener('input',()=>{if(bt.some(f=>f.out))btReset()});
+$('#btm').addEventListener('click',async e=>{const x=e.target.closest('[data-btx]')?.dataset.btx;if(x!=null){bt.splice(+x,1);btUpd();return}
+  const a=e.target.closest('[data-bt]')?.dataset.bt;if(!a)return;
+  if(a==='cancel')$('#btm').hidden=true;
+  else if(a==='add'){if(tau())try{const ps=await tau().invoke('open_dialog',{append:true,images:true,desc:T('PDF, Word, книги або зображення'),all:T('Усі файли')});btAddFiles(ps.map(p=>({name:p.split(/[\\/]/).pop(),type:'',get:()=>pathFile(p,'read_file')})));return}catch(err){console.warn(err)}$('#btF').click()}
+  else if(bt.some(f=>f.out))await btSave();else await btRun()});
+/* ---------- stamps: «Згідно з оригіналом», «Копія», «Погоджено»… drawn as a picture, so it moves, turns and scales like one ---------- */
+const STK='pdfed.stamp.v1',STP=['ЗГІДНО З ОРИГІНАЛОМ','КОПІЯ','ПОГОДЖЕНО','ЗАТВЕРДЖЕНО','ОПЛАЧЕНО','ОТРИМАНО','ДО ВИКОНАННЯ','ЧЕРНЕТКА'];
+function stRead(){return{t:$('#stTx').value.replace(/\s+/g,' ').trim(),l:$('#stLn').value.split('\n').map(s=>s.trim()).filter(Boolean),d:$('#stDt').checked?$('#stDv').value.trim():'',c:/^#[0-9a-f]{6}$/i.test($('#stC').value)?$('#stC').value:'#1d2f8c'}}
+function stDraw(S){const K=4,ls=[...S.l,...(S.d?[S.d]:[])],F=(b,s)=>`${b?700:400} ${s}px ${famCss('Arial')}`,ts=17,ss=10.5;mctx.font=F(1,ts);let w=mctx.measureText(S.t||' ').width;mctx.font=F(0,ss);for(const l of ls)w=Math.max(w,mctx.measureText(l).width);
+  const W=Math.ceil(w+26),H=Math.ceil((S.t?ts*1.25:0)+ls.length*ss*1.35+15),c=document.createElement('canvas');c.width=W*K;c.height=H*K;const x=c.getContext('2d');x.scale(K,K);x.strokeStyle=x.fillStyle=S.c;
+  x.lineWidth=1.8;x.beginPath();x.roundRect(1,1,W-2,H-2,6);x.stroke();x.lineWidth=.6;x.beginPath();x.roundRect(3.6,3.6,W-7.2,H-7.2,4);x.stroke();
+  x.textAlign='center';x.textBaseline='middle';let y=7.5;if(S.t){x.font=F(1,ts);x.fillText(S.t,W/2,y+ts*.66);y+=ts*1.25}x.font=F(0,ss);for(const l of ls){x.fillText(l,W/2,y+ss*.7);y+=ss*1.35}
+  return{c,W,H}}
+function stPreview(){const {c}=stDraw(stRead());c.style.cssText='max-width:92%;max-height:104px';$('#stPv').replaceChildren(c)}
+async function openStamp(){if(!state.pages.length){toast('Спершу відкрийте документ');return}endEdit();
+  let s={};try{s=JSON.parse(localStorage.getItem(STK)||'{}')||{}}catch{}
+  $('#stTx').value=typeof s.t==='string'?s.t:T(STP[0]);$('#stLn').value=typeof s.l==='string'?s.l:'';$('#stDt').checked=s.d!==false;$('#stDv').value=today();$('#stC').value=/^#[0-9a-f]{6}$/i.test(s.c)?s.c:'#1d2f8c';$('#stAll').checked=false;
+  $('#stP').replaceChildren(...STP.map(t=>{const b=document.createElement('button');b.className='btn';b.dataset.stp=t;b.textContent=t;return b}));
+  $('#stm').hidden=false;$('#stTx').focus();await Promise.all([400,700].map(w=>document.fonts.load(`${w} 17px ${famCss('Arial')}`).catch(()=>{})));stPreview()}
+$('#stm').addEventListener('input',stPreview);
+$('#stm').addEventListener('click',async e=>{const p=e.target.closest('[data-stp]')?.dataset.stp;if(p){$('#stTx').value=T(p);stPreview();return}
+  const a=e.target.closest('[data-st]')?.dataset.st;if(!a&&e.target.id!=='stm')return;
+  if(a!=='go'){$('#stm').hidden=true;return}
+  const S=stRead();if(!S.t&&!S.l.length&&!S.d){toast('Напишіть текст штампа');return}
+  try{localStorage.setItem(STK,JSON.stringify({t:S.t,l:$('#stLn').value.slice(0,400),d:$('#stDt').checked,c:S.c}))}catch{}
+  const {c,W,H}=stDraw(S),id=await storeImg(c,c,0,0,false);$('#stm').hidden=true;startPlace(id,W*.75,H*.75,null,{all:$('#stAll').checked})});
+function placeStamp(P,pid,pt){const d=dims(pageById(pid));placeImg(P.id,pid,{x:clamp(pt.x,P.mw/2,Math.max(P.mw/2,d.w-P.mw/2)),y:clamp(pt.y,P.mh/2,Math.max(P.mh/2,d.h-P.mh/2))},P.mw,P.mh);if(!P.stamp.all)return;
+  /* the same place on every page, counted from the nearest edges */
+  const o=objById(sel);for(const p of state.pages){if(p.id===pid)continue;const n=dims(p),x=o.x+o.w/2>d.w/2?n.w-(d.w-o.x):o.x,y=o.y+o.h/2>d.h/2?n.h-(d.h-o.y):o.y;newObj({...structuredClone(o),id:uid(),p:p.id,x:clamp(x,0,Math.max(0,n.w-o.w)),y:clamp(y,0,Math.max(0,n.h-o.h))})}
+  toast(`Штамп на сторінках: ${state.pages.length}. Ctrl+Z — прибрати`,5000)}
 /* ---------- password protection: PDF standard security handler, AES-256 (V5 / R6, ISO 32000-2) ---------- */
 const SUB=crypto.subtle,rnd=n=>crypto.getRandomValues(new Uint8Array(n));
 const cat=(...a)=>{const o=new Uint8Array(a.reduce((s,x)=>s+x.length,0));let p=0;for(const x of a){o.set(x,p);p+=x.length}return o};
@@ -2267,6 +2547,7 @@ const IC={
   wm:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/><path d="M9 15a3 3 0 0 0 3 3"/>',
   scan:'<path d="M4 7V4h3M17 4h3v3M20 17v3h-3M7 20H4v-3"/><path d="M8 15l3-6 2 4 1-2 2 4"/>',hf:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 8h18M3 16h18M7 5.5h4M13 18.5h4"/>',
   marks:'<path d="M6 3h12v18l-6-4-6 4z"/>',compare:'<rect x="3" y="4" width="7" height="16" rx="1"/><rect x="14" y="4" width="7" height="16" rx="1"/><path d="M5.5 9h2M5.5 13h2M16.5 9h2M16.5 13h2"/>',find:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  batch:'<path d="M8 3h9l3 3v11H8z"/><path d="M16 17v4H4V8h4"/><path d="M11 9h6M11 13h6"/>',xlsx:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9.5h18M3 14.5h18M9 4v16M15 4v16"/>',stamp:'<path d="M9.5 13c.6-2-1.5-3.6-1.5-6a4 4 0 0 1 8 0c0 2.400-2.100 4-1.500 6"/><path d="M5 13h14v4H5zM4 21h16"/>',
   vi:'<path d="M6 3h12v18H6z"/><path d="M9 17c1 0 1.5-3 2.5-3s0 3 1 3 1.5-2 2.5-2M9 7h6M9 10h6"/>',
   sign:'<path d="M3 17c2-1 3-6 5-6s0 6 2 6 3-8 5-8-1 8 2 8c1 0 2-1 4-2"/><path d="M3 21h18"/>',
   text:'<path d="M5 5h14M12 5v14M9 19h6"/>',
@@ -2298,16 +2579,16 @@ const IC={
   settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>'};
 const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>';
 const FN={
-  select:{l:'Вибір',t:'Вибір і переміщення (V)',tool:1},sign:{l:'Підпис',t:'Мої підписи (S)',tool:1,sig:1},vi:{l:'Ініціали',t:'Ініціали й дата внизу кожної сторінки'},
+  select:{l:'Вибір',t:'Вибір і переміщення (V)',tool:1},sign:{l:'Підпис',t:'Мої підписи (S)',tool:1,sig:1},vi:{l:'Ініціали',t:'Ініціали й дата внизу кожної сторінки'},stamp:{l:'Штамп',t:'Штамп: «Згідно з оригіналом», «Копія», «Погоджено» чи свій напис із датою'},
   text:{l:'Текст',t:'Новий текст (T)',tool:1},img:{l:'Зображення',t:'Вставити зображення (I)',tool:1},white:{l:'Замазка',t:'Замазка: накрити текст PDF (W)',tool:1},
   ocr:{l:'Розпізнати',t:'Розпізнати текст поточної сторінки',sig:1},edit:{l:'Змінити текст',t:'Змінити текст документа: клацніть рядок (D)',tool:1},area:{l:'Область',t:'Виділити область: вирізати, стерти, копіювати (A)',tool:1},
   pen:{l:'Перо',t:'Малювати від руки (P)',tool:1},hl:{l:'Маркер',t:'Маркер (H)',tool:1},line:{l:'Лінія',t:'Пряма лінія; Shift — кроком 15° (L)',tool:1},arrow:{l:'Стрілка',t:'Стрілка; Shift — кроком 15° (G)',tool:1},
   rect:{l:'Рамка',t:'Прямокутник (R)',tool:1},ellipse:{l:'Еліпс',t:'Еліпс (E)',tool:1},erase:{l:'Гумка',t:'Стерти малюнки й фігури (X)',tool:1},
   open:{l:'Відкрити',t:'Відкрити PDF, документ Word, електронну книгу або зображення (Ctrl+O)'},new:{l:'Створити',t:'Новий документ: формат, орієнтація, кількість сторінок'},append:{l:'Додати PDF',t:'Додати сторінки з іншого PDF, документа Word або книги в кінець'},blank:{l:'Нова сторінка',t:'Додати чисту сторінку після поточної'},
-  print:{l:'Друк',t:'Друк (Ctrl+P)'},save:{l:'Зберегти',t:'Зберегти PDF (Ctrl+S); відкритий з диска файл перезаписується'},saveas:{l:'Зберегти як…',t:'Зберегти як: папка, назва, тип файлу (Ctrl+Shift+S)'},compress:{l:'Стиснути',t:'Стиснути PDF: до потрібного розміру для пошти й чатів ШІ або просто менший файл'},lock:{l:'Захистити',t:'Захистити PDF паролем або PIN-кодом'},
+  print:{l:'Друк',t:'Друк (Ctrl+P)'},save:{l:'Зберегти',t:'Зберегти PDF (Ctrl+S); відкритий з диска файл перезаписується'},saveas:{l:'Зберегти як…',t:'Зберегти як: папка, назва, тип файлу (Ctrl+Shift+S)'},compress:{l:'Стиснути',t:'Стиснути PDF: до потрібного розміру для пошти й чатів ШІ або просто менший файл'},batch:{l:'Кілька файлів',t:'Кілька файлів одразу: стиснути, розпізнати скани, перетворити в PDF, Word, Excel чи текст'},xlsx:{l:'Таблиці в Excel',t:'Зберегти таблиці документа в Excel (.xlsx)'},lock:{l:'Захистити',t:'Захистити PDF паролем або PIN-кодом'},
   spell:{l:'Орфографія',t:'Перевірка орфографії: підкреслювати помилки (F7)'},read:{l:'Читати',t:'Режим читання: гортання сторінок (B)'},eye:{l:'Для очей',t:"М'який режим для очей (N)"},
   help:{l:'Допомога',t:'Допомога: інструкція, версія, оновлення (F1)'},marks:{l:'Закладки',t:'Закладки: зміст документа (K)'},find:{l:'Пошук',t:'Пошук тексту в документі (Ctrl+F)'},compare:{l:'Порівняти',t:'Порівняти з іншою версією (PDF або Word): що додано, прибрано, змінено'},wm:{l:'Водяний знак',t:'Водяний знак: додати напис на кожну сторінку або прибрати водяні знаки з PDF'},scan:{l:'Покращити скан',t:'Покращити скан: вирівняти, прибрати темні краї, чорно-біле'},hf:{l:'Колонтитули',t:'Верхній і нижній колонтитули: номери сторінок, дата, текст на кожній сторінці'},settings:{l:'Налаштування',t:'Налаштування'}};
-const TABS={file:['open','new','save','saveas','compress','print','lock','append','blank','marks','find','compare'],add:['select','sign','vi','text','img','white'],edit:['select','ocr','edit','area','white','text','img','spell','scan','hf','wm'],draw:['select','pen','hl','line','arrow','rect','ellipse','erase']};
+const TABS={file:['open','new','save','saveas','compress','batch','xlsx','print','lock','append','blank','marks','find','compare'],add:['select','sign','vi','stamp','text','img','white'],edit:['select','ocr','edit','area','white','text','img','spell','scan','hf','wm'],draw:['select','pen','hl','line','arrow','rect','ellipse','erase']};
 const TABN={file:'Файл',add:'Додати й підписати',edit:'Редагувати',draw:'Малювання'};
 const QK='pdfed.quick.v1',QDEF=['select','sign','text','pen','white','ocr','print'];
 let quick=null;try{quick=JSON.parse(localStorage.getItem(QK)||'null')}catch{}
@@ -2329,7 +2610,7 @@ function syncPressed(){$$('#tools [data-tool],#ribbon [data-tool]').forEach(b=>b
 function saveQuick(){try{localStorage.setItem(QK,JSON.stringify(quick))}catch{toast('Не вдалося зберегти: сховище браузера недоступне')}renderQuick();renderRibbon();if(!$('#setm').hidden&&setTab==='quick')renderSettings()}
 const fnId=x=>Object.keys(FN).find(k=>k===x);
 function toggleQuick(raw,quiet){const id=fnId(raw);if(!id)return;quick=quick.includes(id)?quick.filter(x=>x!==id):[...quick,id];saveQuick();if(!quiet)toast(quick.includes(id)?`«${FN[id].l}» додано до швидкого доступу`:`«${FN[id].l}» прибрано зі швидкого доступу`)}
-function runFn(id){({compare:pickCompare,scan:openScan,find:openFind,vi:openVi,wm:openWm,hf:openHf,marks:toggleMarks,quickShow:toggleQuickShow,read:enterReading,eye:toggleEye,help:()=>openHelp(),ocr:()=>edAct('ocrCur'),open:openFile,new:openNew,append:appendFile,blank:()=>addBlank(),print:doPrint,save:quickSave,saveas:()=>openExport(),compress:openCompress,lock:openLock,settings:()=>openSettings('quick'),spell:toggleSpell})[id]?.()}
+function runFn(id){({compare:pickCompare,scan:openScan,find:openFind,vi:openVi,wm:openWm,hf:openHf,marks:toggleMarks,quickShow:toggleQuickShow,read:enterReading,eye:toggleEye,help:()=>openHelp(),ocr:()=>edAct('ocrCur'),open:openFile,new:openNew,append:appendFile,blank:()=>addBlank(),print:doPrint,save:quickSave,saveas:()=>openExport(),compress:openCompress,batch:openBatch,xlsx:()=>openExport('xlsx'),stamp:openStamp,lock:openLock,settings:()=>openSettings('quick'),spell:toggleSpell})[id]?.()}
 
 /* ---------- interface language ----------
    The page is written in Ukrainian. For English or Russian, i18n/<lang>.js supplies pairs «Ukrainian text» → translation.
@@ -2516,7 +2797,7 @@ function toggleSpell(){prefs.spellOn=!prefs.spellOn;savePrefs();spellSync();toas
 /* ---------- preferences ---------- */
 const PK='pdfed.prefs.v1',PREF0={cpMode:'size',cpMb:20,cpSplit:true,recent:true,draft:true,anon:true,exCmp:'0',theme:'auto',sigW:44,forceOcr:false,exFmt:'pdf',exDpi:200,printDpi:200,zoomFit:true,quickShow:true,eye:'off',eyeStyle:'warm',eyeK:.6,eyeFrom:'20:00',eyeTo:'07:00',rdK:1,saveDirect:false,lang:'uk',spellOn:true,spellLangs:DICT_DEF.slice(),spellDicts:DICT_DEF.slice()};
 /* every setting accepts only a value of its own type or from its list: nothing typed in a field reaches the page markup as-is */
-const PREF_ENUM={cpMode:['size','150','100'],exCmp:['0','150','100'],lang:['uk','en','ru'],theme:['auto','light','dark'],exFmt:['pdf','pdfflat','docx','docxi','png','jpg','txt'],eye:['off','on','auto'],eyeStyle:['warm','dark']};
+const PREF_ENUM={cpMode:['size','150','100'],exCmp:['0','150','100'],lang:['uk','en','ru'],theme:['auto','light','dark'],exFmt:['pdf','pdfflat','docx','docxi','xlsx','png','jpg','txt'],eye:['off','on','auto'],eyeStyle:['warm','dark']};
 function cleanPref(p,v){const d=PREF0[p];
   if(PREF_ENUM[p])return PREF_ENUM[p].find(x=>x===v);
   if(p==='eyeFrom'||p==='eyeTo'){const m=/^([01]\d|2[0-3]):([0-5]\d)$/.exec(String(v));if(!m)return undefined;/* rebuilt from numbers: only «HH:MM» can reach the settings markup */const hh=Math.min(23,Math.max(0,parseInt(m[1],10)|0)),mm=Math.min(59,Math.max(0,parseInt(m[2],10)|0));return String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0')}
@@ -2551,7 +2832,7 @@ function renderSettings(){
       +`<section><h4>Підпис</h4><label class="f"><span>Ширина нового підпису, мм</span><input type="number" data-p="sigW" min="15" max="150" step="1" value="${esc(prefs.sigW)}"></label></section></div>`}
   else if(setTab==='doc'){
     h=`<div class="sgrid"><section><h4>Розпізнавання тексту</h4>${`<label class="chk"><input type="checkbox" data-p="forceOcr" ${prefs.forceOcr?'checked':''}><span>Завжди розпізнавати як скан (OCR)</span></label>`}<p class="hint">Вимкнено: якщо в PDF уже є текст, він береться напряму, так швидше й точніше.</p></section>
-      <section><h4>Збереження</h4><label class="f"><span>Формат за замовчуванням</span><select data-p="exFmt">${[['pdf','PDF'],['pdfflat','PDF без прихованого вмісту'],['docx','Word, текст'],['docxi','Word, як сторінки'],['png','PNG'],['jpg','JPG'],['txt','TXT']].map(([v,l])=>opt(v,prefs.exFmt,l)).join('')}</select></label>
+      <section><h4>Збереження</h4><label class="f"><span>Формат за замовчуванням</span><select data-p="exFmt">${[['pdf','PDF'],['pdfflat','PDF без прихованого вмісту'],['docx','Word, текст'],['docxi','Word, як сторінки'],['xlsx','Excel, таблиці'],['png','PNG'],['jpg','JPG'],['txt','TXT']].map(([v,l])=>opt(v,prefs.exFmt,l)).join('')}</select></label>
       <label class="f"><span>Якість зображень</span><select data-p="exDpi">${[150,200,300].map(v=>opt(v,prefs.exDpi,v+' dpi')).join('')}</select></label><div class="f"><span>Папка для збереження</span><div class="where">${whereHtml()}</div></div></section>
       <section><h4>Друк</h4><label class="f"><span>Якість друку</span><select data-p="printDpi">${[[150,'150 dpi — швидше'],[200,'200 dpi — звичайна'],[300,'300 dpi — найкраща']].map(([v,l])=>opt(v,prefs.printDpi,l)).join('')}</select></label></section></div>`}
   else if(setTab==='lang'){
@@ -2883,6 +3164,9 @@ const EDITIONS=[
     ['Текст, зображення, замазка, малювання','+','+','+'],
     ['Сторінки: переставити, повернути, додати, видалити, зібрати з кількох PDF','+','+','+'],
     ['Збереження в PDF, PDF без прихованого вмісту, PNG, JPG, Word, TXT','+','+','+'],
+    ['Таблиці з PDF і сканів в Excel (.xlsx)','+','+','+'],
+    ['Кілька файлів одразу: стиснути, розпізнати скани, перетворити в PDF, Word, Excel чи текст','+','+','+'],
+    ['Штампи: «Згідно з оригіналом», «Копія», «Погоджено» та свої','+','+','+'],
     ['Захист паролем або PIN-кодом (AES-256)','+','+','+'],
     ['Стиснення PDF до потрібного розміру (наприклад, 20 МБ), з розбиттям на частини','+','+','+'],
     ['Розпізнавання тексту (українська, англійська)','+','+','+'],
@@ -2948,6 +3232,9 @@ function helpHtml(t){
     pb('Закладки: зміст документа',['Натисніть значок закладки вгорі або <kbd>K</kbd>: ліворуч відкриється зміст документа. Ще одне натискання закриває його.','Клацніть назву розділу, щоб перейти до нього. Стрілка ліворуч від назви згортає й розгортає вкладені розділи.','Кнопка «+» над списком додає закладку на сторінку, яку видно зараз. Олівець або подвійне клацання — перейменувати, кошик — видалити.','Закладки зберігаються разом із PDF: Adobe Reader, браузери й інші програми покажуть їх у своїй панелі.'],'Якщо в документі вже є зміст, панель відкривається сама. Закладки сторінок, які ви видалили, стають сірими й у збережений файл не потрапляють.')+
     pb('Відкрити, створити, зберегти',['Вкладка «Файл» → «Відкрити» (Ctrl+O) або перетягніть файл у вікно.','«Створити» — новий порожній документ: формат аркуша, орієнтація, кількість сторінок і назва.','«Зберегти» (Ctrl+S): у Chrome та Edge відкритий з диска PDF перезаписується тим самим файлом (перший раз програма перепитає). В інших браузерах і в Claude відкриється «Зберегти як».','«Зберегти як…» (Ctrl+Shift+S): тип файлу, сторінки, назва; у Chrome та Edge — ще й вибір папки.','Папка за замовчуванням (Chrome, Edge): у вікні «Зберегти як» чи в Налаштування → Документ і файли натисніть «Вибрати папку за замовчуванням…». Далі оберіть: «Питати щоразу» — вікно збереження відкривається одразу в цій папці; «Одразу в цю папку» — файл зберігається без вікна, а якщо назва зайнята, додається номер. Браузер може один раз попросити дозвіл на запис у папку.','У Claude, Firefox і Safari сторінка не має доступу до папок: файл іде в папку завантажень браузера. Її змінюють у налаштуваннях браузера (розділ «Завантаження»).'],'Крапка ● біля назви документа вгорі означає, що є незбережені зміни.')+
     pb('Зберегти в іншому форматі',['«Файл» → «Зберегти як…».','Оберіть формат: PDF, PDF без прихованого вмісту, PNG, JPG (кожна сторінка — окреме зображення в ZIP), Word (текст або сторінки як зображення), TXT.','Для зображень оберіть якість (DPI).'],'Формат і якість за замовчуванням — у Налаштування → Документ і файли.')+
+    pb('Обробити кілька файлів одразу',['«Файл» → «Кілька файлів».','Оберіть, що зробити: стиснути, розпізнати скани, перетворити в PDF, Word, Excel чи текст.','«Додати файли…» або перетягніть їх у вікно, далі «Почати».','Коли все готово, натисніть «Зберегти файли» і виберіть папку.'],'Оригінали не змінюються. Файли з паролем пропускаються, а файли з електронним підписом не стискаються й не розпізнаються, бо зміна зробила б підпис недійсним.')+
+    pb('Перенести таблиці в Excel',['Відкрийте документ і натисніть «Файл» → «Таблиці в Excel».','За потреби вкажіть сторінки та натисніть «Зберегти».'],'Кожна таблиця стає окремим аркушем; таблиця, що переходить на наступну сторінку, збирається в одну. Найкраще працюють таблиці з лініями. Після розпізнавання скана звірте цифри.')+
+    pb('Поставити штамп',['«Додати й підписати» → «Штамп».','Виберіть готовий напис або введіть свій, за потреби додайте посаду, прізвище й дату.','Натисніть «Поставити» і клацніть місце на сторінці.'],'Позначка «На всі сторінки» ставить штамп на те саме місце кожної сторінки.')+
     pb('Захистити документ паролем',['Натисніть замок угорі.','Оберіть «Пароль» (від 6 символів) або «PIN-код» (6–12 цифр), введіть двічі.','За бажання заборонити друк, копіювання тексту чи зміни. Для цього можна задати окремий пароль власника.','Натисніть «Зберегти захищений PDF».'],'Пароль ніде не зберігається. Якщо його забути, відкрити файл буде неможливо.')+
     pb('Надрукувати',['«Друк» або <kbd>Ctrl</kbd>+<kbd>P</kbd>.','Відкриється системне вікно друку з вашими принтерами.','Якщо браузер не показав вікно друку, програма запропонує зберегти PDF, щоб надрукувати його з іншої програми.'])+
     pb('Читати книгу чи великий документ',['Відкрийте файл і натисніть «Читати» або <kbd>B</kbd>.','Гортайте: змахування, дотик до правого чи лівого краю, <kbd>→</kbd>/<kbd>←</kbd>, пробіл, коліщатко.','Швидкий перехід: повзунок унизу, номер сторінки, «Зміст і закладки» (<kbd>K</kbd>), пошук (<kbd>Ctrl+F</kbd>).','Закладка на цій сторінці — значок закладки або <kbd>M</kbd>. Повторне натискання її прибирає.','Збільшити: зведення двома пальцями, подвійний дотик, <kbd>+</kbd>/<kbd>−</kbd> або Ctrl і коліщатко. Збільшену сторінку можна рухати.','У книгах EPUB, FB2 і Kindle кнопки A− та A+ змінюють розмір літер, а текст розкладається на сторінки наново.','«Занотувати» (<kbd>C</kbd>): проведіть по тексту, щоб узяти цитату, або торкніться сторінки, щоб записати примітку. На телефоні досить притримати палець на слові. «Мої нотатки» (<kbd>L</kbd>) збирає все разом; звідти їх можна вивантажити у Word чи TXT або скопіювати.','Дотик до середини сторінки ховає або показує панель. Є також «Одна» чи «Розворот», місяць і повний екран (<kbd>F</kbd>).','<kbd>Esc</kbd> — назад до редагування на тій самій сторінці.'],'Програма пам’ятає сторінку, на якій ви зупинилися, закладки й нотатки. Усе це зберігається лише на цьому пристрої, у цьому браузері: щоб не втратити нотатки, вивантажуйте їх у файл. Щоб закладки були й у самому документі, збережіть його.')+
@@ -3815,7 +4102,7 @@ $('#fImg').onchange=async e=>{const fs=[...e.target.files];e.target.value='';for
 $('#fSig').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{openCrop(await toCanvas(f,3000),{})}catch{toast('Не вдалося прочитати зображення')}};
 addEventListener('dragover',e=>{e.preventDefault();$('#stage').classList.add('drop')});
 addEventListener('dragleave',e=>{if(!e.relatedTarget)$('#stage').classList.remove('drop')});
-addEventListener('drop',async e=>{e.preventDefault();$('#stage').classList.remove('drop');const layer=e.target.closest?.('.layer');
+addEventListener('drop',async e=>{e.preventDefault();$('#stage').classList.remove('drop');if(!$('#btm').hidden){if(!btBusy)btAddFiles([...(e.dataTransfer?.files||[])]);return}const layer=e.target.closest?.('.layer');
   for(const f of [...(e.dataTransfer?.files||[])]){if(isPages(f))await openAny(f,state.pages.length>0);else if(f.type.startsWith('image/'))await addImageFile(f,layer?layer.closest('.pw').dataset.id:null,layer?toPt(layer,e):null)}});
 addEventListener('paste',e=>{const a=document.activeElement;if(a&&(a.isContentEditable||/INPUT|TEXTAREA/.test(a.tagName)))return;
   for(const it of e.clipboardData?.items||[])if(it.type.startsWith('image/')){const f=it.getAsFile();if(f){e.preventDefault();addImageFile(f);return}}
@@ -3827,7 +4114,7 @@ addEventListener('keydown',e=>{
   if(!$('#helpm').hidden){if(e.key==='Escape'||e.key==='F1'){e.preventDefault();closeHelp()}return}
   if(e.key==='F1'){e.preventDefault();if(!anyModal()){if(reading)exitReading();openHelp()}return}
   if(e.key==='F7'){e.preventDefault();if(!anyModal())toggleSpell();return}
-  for(const id of ['#ntm','#setm','#lockm','#pwm','#newm','#svm','#hfm','#vim','#fsm','#wmm','#wmx','#updm','#scx','#wsx','#cpm','#cmpm'])if(!$(id).hidden){if(e.key==='Escape'){if(id==='#svm')afterSave=null;if(id==='#pwm')pwDone(null);else $(id).hidden=true}return}
+  for(const id of ['#ntm','#setm','#lockm','#pwm','#newm','#svm','#hfm','#vim','#fsm','#wmm','#wmx','#updm','#scx','#wsx','#cpm','#cmpm','#btm','#stm'])if(!$(id).hidden){if(e.key==='Escape'&&!btBusy){if(id==='#svm')afterSave=null;if(id==='#pwm')pwDone(null);else $(id).hidden=true}return}
   if(!$('#prm').hidden){if(e.key==='Escape')$('#prm').hidden=true;return}
   if(!$('#exm').hidden){if(e.key==='Escape'){$('#exm').hidden=true;afterSave=null}return}
   if(!$('#crm').hidden){if(e.key==='Escape')closeCrop();else if(e.key==='Enter'&&C){e.preventDefault();applyCrop()}return}
