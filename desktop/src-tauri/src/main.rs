@@ -141,11 +141,11 @@ fn path_string(p: &Path) -> String {
 }
 
 /// Вікно Windows «Відкрити»: повертає вибрані шляхи (і дозволяє їх читати); порожній список, якщо скасували.
-/// `append` — сторінки додаються до документа: можна вибрати кілька файлів, але без зображень.
+/// `append` — сторінки додаються до документа: можна вибрати кілька файлів, але без зображень; `images` («Кілька файлів») дозволяє й зображення.
 #[tauri::command]
-async fn open_dialog(app: tauri::AppHandle, append: bool, desc: String, all: String) -> Result<Vec<String>, String> {
+async fn open_dialog(app: tauri::AppHandle, append: bool, images: Option<bool>, desc: String, all: String) -> Result<Vec<String>, String> {
     let mut exts = files::PAGES.to_vec();
-    if !append {
+    if !append || images.unwrap_or(false) {
         exts.extend(files::IMAGES);
     }
     let mut d = app.dialog().file().add_filter(desc, &exts).add_filter(all, &["*"]);
