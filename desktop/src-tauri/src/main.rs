@@ -4,10 +4,11 @@
 // Оновлення: сторінка питає update_check, а кнопка «Оновити й перезапустити» викликає update_install.
 // Програма бере latest.json з останнього GitHub Release і ставить інсталятор лише з правильним підписом
 // (відкритий ключ — plugins.updater.pubkey, секретний — у GitHub Secrets).
-// Відкриття файлів: подвійний клік по PDF у провіднику (або «Відкрити за допомогою») запускає програму
+// Відкриття файлів: подвійний клік по PDF, книзі чи документу Word у провіднику (або «Відкрити за допомогою») запускає програму
 // з шляхом до файлу. Якщо програма вже відкрита, другий запуск лише передає шлях у перше вікно
 // (плагін single-instance) і закривається. Сторінка забирає шляхи командою open_args
 // і читає вміст командою read_file — лише тих файлів, які передала система.
+// Кнопка «Відкрити» показує вікно Windows із нашим списком форматів (open_dialog, списки у files.rs).
 // Збереження: вікна Windows «Зберегти як» і «Вибрати папку» (плагін dialog). Вбудовані вікна WebView2
 // не пускають у папки, які вважають системними (Робочий стіл, Завантаження), тому їх не використовуємо.
 // Записувати сторінка може лише у файли, які відкрила система або вибрав користувач у цих вікнах.
@@ -17,6 +18,9 @@
 // (подія close-requested): «Зберегти», «Вийти без збереження», «Скасувати»; вийти — команда quit_app.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod files;
+
+use files::file_args;
 use serde::Serialize;
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
@@ -134,6 +138,31 @@ fn folder_file(app: &tauri::AppHandle) -> Option<PathBuf> {
 
 fn path_string(p: &Path) -> String {
     p.to_string_lossy().into_owned()
+}
+
+/// Вікно Windows «Відкрити»: повертає вибрані шляхи (і дозволяє їх читати); порожній список, якщо скасували.
+/// `append` — сторінки додаються до документа: можна вибрати кілька файлів, але без зображень.
+#[tauri::command]
+async fn open_dialog(app: tauri::AppHandle, append: bool, desc: String, all: String) -> Result<Vec<String>, String> {
+    let mut exts = files::PAGES.to_vec();
+    if !append {
+        exts.extend(files::IMAGES);
+    }
+    let mut d = app.dialog().file().add_filter(desc, &exts).add_filter(all, &["*"]);
+    if let Some(w) = app.get_webview_window("main") {
+        d = d.set_parent(&w);
+    }
+    let picked = if append { d.blocking_pick_files() } else { d.blocking_pick_file().map(|f| vec![f]) };
+    let mut out = Vec::new();
+    for fp in picked.unwrap_or_default() {
+        let s = path_string(&fp.into_path().map_err(|e| e.to_string())?);
+        app.state::<Mutex<Opened>>().lock().unwrap().allowed.insert(s.clone());
+        if !append {
+            recent_add(&app, &s);
+        }
+        out.push(s);
+    }
+    Ok(out)
 }
 
 /// Вікно Windows «Зберегти як»: повертає шлях (і дозволяє в нього писати) або None, якщо скасували.
@@ -273,20 +302,6 @@ async fn update_install(app: tauri::AppHandle) -> Result<(), String> {
     app.restart();
 }
 
-/// PDF-файли з аргументів запуску (шлях може бути відносним до теки, з якої запустили).
-fn pdf_args<I: IntoIterator<Item = String>>(args: I, cwd: &Path) -> Vec<String> {
-    args.into_iter()
-        .skip(1) // перший аргумент — сама програма
-        .filter(|a| !a.starts_with('-'))
-        .map(|a| {
-            let p = PathBuf::from(&a);
-            if p.is_absolute() { p } else { cwd.join(p) }
-        })
-        .filter(|p| p.is_file() && p.extension().is_some_and(|e| e.eq_ignore_ascii_case("pdf")))
-        .map(|p| p.to_string_lossy().into_owned())
-        .collect()
-}
-
 fn remember(app: &tauri::AppHandle, files: Vec<String>) {
     let st = app.state::<Mutex<Opened>>();
     let mut o = st.lock().unwrap();
@@ -339,11 +354,11 @@ fn write_file(request: tauri::ipc::Request<'_>, state: tauri::State<'_, Mutex<Op
 
 fn main() {
     let cwd = std::env::current_dir().unwrap_or_default();
-    let first = pdf_args(std::env::args(), &cwd);
+    let first = file_args(std::env::args(), &cwd);
     tauri::Builder::default()
         // має бути першим: другий запуск програми лише передає файли в уже відкрите вікно
         .plugin(tauri_plugin_single_instance::init(|app, argv, cwd| {
-            let files = pdf_args(argv, Path::new(&cwd));
+            let files = file_args(argv, Path::new(&cwd));
             if !files.is_empty() {
                 remember(app, files);
                 let _ = app.emit("open-files", ());
@@ -384,6 +399,7 @@ fn main() {
             open_args,
             read_file,
             write_file,
+            open_dialog,
             save_dialog,
             sibling_path,
             pick_folder,
