@@ -473,7 +473,7 @@ body.reading.rdq #stage{cursor:text}#rdBar [data-rd=note][aria-pressed=true]{bac
 .smenu .smw{margin:2px 10px 6px;color:var(--mute);font-size:12px;overflow-wrap:anywhere}.smenu .smh{margin:4px 10px}.smenu hr{border:0;border-top:1px solid var(--line);margin:4px 0;width:100%}
 html.i18n-wait body{visibility:hidden}
 ::highlight(spell){text-decoration:underline wavy #e8251a;text-decoration-skip-ink:none;text-underline-offset:3px}
-#btL{list-style:none;margin:0 0 12px;padding:0;max-height:min(34dvh,300px);overflow:auto}#btL li{display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}#btL span{flex:1 1 50%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#btL small{flex:0 1 auto;max-width:50%;text-align:right;color:var(--mute);font-size:12.5px;line-height:1.25}#btL small.warn{color:var(--acc)}#btL .ib{width:32px;height:32px;flex:none}#busyN:empty{display:none}#btm,#stm{z-index:29}
+#btL{list-style:none;margin:0 0 12px;padding:0;max-height:min(34dvh,300px);overflow:auto}#btL li{display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}#btL span{flex:1 1 50%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#btL small{flex:0 1 auto;max-width:50%;text-align:right;color:var(--mute);font-size:12.5px;line-height:1.25}#btL small.warn{color:var(--acc)}#btL .ib{width:32px;height:32px;flex:none}#busyN:empty{display:none}#busy.stop>div{width:min(500px,calc(100vw - 24px));height:84px}#busy.stop b{flex:1;min-width:0}#busy.stop .btn,#busy.stop .spin{flex:none}#busyN{white-space:nowrap}#btm,#stm{z-index:29}
 #stP{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}#stP .btn{font-size:12.5px;min-height:36px;padding:4px 10px}#stPv{height:124px;display:grid;place-items:center}
 .dlist{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:2px}.dlist li{display:flex;align-items:center;gap:8px}.dlist .chk{flex:1 0 auto}.dlist small{flex:0 1 14em;min-width:0;color:var(--mute);font-size:12px;text-align:right}.dlist .ib{width:32px;height:32px;flex:none}
 .dadd{flex-wrap:wrap}.dadd select{flex:1 1 160px;min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:0 8px}
@@ -2195,7 +2195,7 @@ async function exportCore(f,list,dpi,target,setOk){
    When a document has no ruled table at all, columns are looked for by the empty space between them. */
 let stopIt=false;const stopErr=()=>{if(stopIt)throw new DOMException('','AbortError')};
 $('#busyX').onclick=()=>{stopIt=true;$('#busyX').disabled=true;busy(true,'Зупиняю…')};
-function stoppable(on){stopIt=false;$('#busyX').disabled=false;$('#busyX').hidden=!on}
+function stoppable(on){stopIt=false;$('#busyX').disabled=false;$('#busyX').hidden=!on;$('#busy').classList.toggle('stop',on)}
 /* dark runs along rows (or columns) at least `min` pixels long, joined across neighbouring rows: [{a0,a1,b0,b1}] */
 function darkRuns(D,W,H,cols,min){
   const A=cols?W:H,B=cols?H:W,at=cols?(a,b)=>D[b*W+a]:(a,b)=>D[a*W+b],done=[];let act=[];
