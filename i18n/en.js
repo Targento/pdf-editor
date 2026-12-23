@@ -1462,4 +1462,7 @@ self.PDFED_I18N.en = {
 "Excel, таблиці": "Excel, tables",
 "PDF, у якому можна шукати текст": "A PDF with searchable text",
 "Word, книги, зображення": "Word, books, pictures",
+"«Кілька файлів» (вкладка «Файл»): одразу стиснути, розпізнати скани, перетворити в PDF, Word, Excel чи текст цілу пачку файлів. Після розпізнавання текст у скані можна шукати й копіювати.": "“Several files” (“File” tab): compress, recognise scans, or convert a whole batch of files to PDF, Word, Excel or text at once. After recognition the text of a scan can be searched and copied.",
+"«Таблиці в Excel»: таблиці з PDF і сканів стають аркушами .xlsx, числа — числами, а таблиця на кількох сторінках збирається в одну.": "“Tables to Excel”: tables from PDFs and scans become .xlsx sheets, numbers become numbers, and a table spread over several pages is put together into one.",
+"«Штамп» (вкладка «Додати й підписати»): «Згідно з оригіналом», «Копія», «Погоджено» та інші або свій напис із посадою й датою, на одну чи на всі сторінки.": "“Stamp” (“Add and sign” tab): “Certified true copy”, “Copy”, “Approved” and others, or your own caption with a position and a date, on one page or on all.",
 };
