@@ -161,6 +161,21 @@ test('Chrome gets a PDF of whole sheets with the two-sided mode, copies and scal
   expect(doc.context.enumerateIndirectObjects().some(([, o]) => String(o.dict || o).includes('/Subtype /Image'))).toBe(false);
 });
 
+test('other browsers get pictures of the sheets; every copy of an odd document starts on a new sheet', async ({ app }) => {
+  await app.addInitScript(() => {
+    Object.defineProperty(navigator, 'pdfViewerEnabled', { get: () => false });
+    if (window !== window.top) return;
+    new MutationObserver(() => { const f = document.querySelector('iframe[aria-hidden=true]'); if (f && f.contentDocument) { const n = [...f.contentDocument.body.children].map(e => e.tagName); if (n.length) window.__sheets = n; } }).observe(document, { childList: true, subtree: true, attributes: true, characterData: true });
+  });
+  await app.reload();
+  await openPdf(app, await makePdf(3));
+  await openPrint(app);
+  await expect(app.locator('#ptWeb')).toContainText('довгим краєм');
+  await app.locator('#ptN').fill('2');
+  await app.locator('#ptGo').click();
+  await expect.poll(() => app.evaluate(() => window.__sheets), { timeout: 20000 }).toEqual(['IMG', 'IMG', 'IMG', 'DIV', 'IMG', 'IMG', 'IMG', 'DIV']);
+});
+
 test('the window fits a phone; Escape closes it, wrong pages cannot be printed @mobile', async ({ app }) => {
   await openPdf(app, await makePdf(3));
   await app.keyboard.press('Control+p');

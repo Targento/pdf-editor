@@ -475,7 +475,7 @@ html.i18n-wait body{visibility:hidden}
 ::highlight(spell){text-decoration:underline wavy #e8251a;text-decoration-skip-ink:none;text-underline-offset:3px}
 #btL{list-style:none;margin:0 0 12px;padding:0;max-height:min(34dvh,300px);overflow:auto}#btL li{display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}#btL span{flex:1 1 50%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#btL small{flex:0 1 auto;max-width:50%;text-align:right;color:var(--mute);font-size:12.5px;line-height:1.25}#btL small.warn{color:var(--acc)}#btL .ib{width:32px;height:32px;flex:none}#busyN:empty{display:none}#busy.stop>div{width:min(500px,calc(100vw - 24px));height:84px}#busy.stop b{flex:1;min-width:0}#busy.stop .btn,#busy.stop .spin{flex:none}#busyN{white-space:nowrap}#btm,#stm{z-index:29}
 #stP{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}#stP .btn{font-size:12.5px;min-height:36px;padding:4px 10px}#stPv{height:124px;display:grid;place-items:center}
-#ptm .ecard{width:min(900px,100%)}.ptg{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;margin-top:14px}.ptl h3{margin:14px 0 6px}.ptl .hfo{grid-template-columns:repeat(3,minmax(0,1fr))}.ptl .hfo.pt2{grid-template-columns:1fr}.ptl .seg{margin-bottom:8px}.ptl .fmts.pt2{grid-template-columns:1fr 1fr;margin:6px 0 4px}.ptl .fmts.off{opacity:.45;pointer-events:none}#ptMore summary{cursor:pointer;min-height:36px;display:flex;align-items:center;font-weight:500}#ptMore summary::before{content:'›';width:16px;transition:transform .15s}#ptMore[open] summary::before{transform:rotate(90deg) translateX(2px)}#ptGutF{grid-template-columns:1fr 1fr}.ptr{position:sticky;top:0;align-self:start}#ptBox{background:var(--soft);border-radius:10px;height:min(46dvh,400px);display:grid;place-items:center;padding:16px;overflow:hidden}#ptCv{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25),0 6px 20px rgba(0,0,0,.18);max-width:100%;max-height:100%;min-width:0;min-height:0}.ptnav{display:flex;align-items:center;justify-content:space-between;margin:8px 0;text-align:center}.ptnav b,.ptnav small{display:block}.ptnav small{color:var(--mute);min-height:1.3em}.ptnav .ib:disabled{opacity:.35}#ptInfo{text-align:center;margin:0 0 6px}#ptWarn{color:var(--acc);text-align:center}
+#ptm .ecard{width:min(900px,100%)}.ptg{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;margin-top:14px}.ptl h3{margin:14px 0 6px}.ptl .hfo{grid-template-columns:repeat(3,minmax(0,1fr))}.ptl .hfo.pt2{grid-template-columns:1fr}.ptl .seg{margin-bottom:8px}.ptl .fmts.pt2{grid-template-columns:1fr 1fr;margin:6px 0 4px}.ptl .fmts.off{opacity:.45;pointer-events:none}#ptMore summary{cursor:pointer;min-height:36px;display:flex;align-items:center;font-weight:500}#ptMore summary::before{content:'›';width:16px;transition:transform .15s}#ptMore[open] summary::before{transform:rotate(90deg) translateX(2px)}#ptGutF{grid-template-columns:1fr 1fr}.ptr{position:sticky;top:0;align-self:start}#ptBox{background:var(--soft);border-radius:10px;height:min(46dvh,400px);display:grid;place-items:center;padding:16px;overflow:hidden}#ptCv{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25),0 6px 20px rgba(0,0,0,.18);max-width:100%;max-height:100%;min-width:0;min-height:0}.ptnav{display:flex;align-items:center;justify-content:space-between;margin:8px 0;text-align:center}.ptnav b,.ptnav small{display:block}.ptnav small{color:var(--mute);min-height:1.3em}.ptnav .ib:disabled{opacity:.35}#ptInfo{text-align:center;margin:0 0 6px}#ptWarn{color:var(--acc);text-align:center}#ptm .ecard{padding-bottom:0}#ptm .ptf{position:sticky;bottom:0;margin:0 -22px;padding:12px 22px 16px;background:var(--panel);border-top:1px solid var(--line);flex-wrap:nowrap}#ptm .ptf .btn{flex:0 1 auto;padding:6px 18px}#ptm .ptf .btn.pri{min-width:130px}#ptWeb{margin:8px 0 12px}
 @media(max-width:760px){.ptg{grid-template-columns:minmax(0,1fr);gap:8px}.ptr{position:static;order:-1}#ptBox{height:30dvh;padding:10px}}
 .dlist{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:2px}.dlist li{display:flex;align-items:center;gap:8px}.dlist .chk{flex:1 0 auto}.dlist small{flex:0 1 14em;min-width:0;color:var(--mute);font-size:12px;text-align:right}.dlist .ib{width:32px;height:32px;flex:none}
 .dadd{flex-wrap:wrap}.dadd select{flex:1 1 160px;min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:0 8px}
@@ -710,7 +710,7 @@ html.i18n-wait body{visibility:hidden}
       </div>
     </div>
     <p class="hint" id="ptWeb"></p>
-    <div class="row" style="justify-content:flex-end;flex-wrap:wrap;margin:0"><button class="btn" data-pt="sys" id="ptSys" style="margin-right:auto">Системне вікно…</button><button class="btn" data-pt="cancel">Скасувати</button><button class="btn pri" data-pt="go" id="ptGo">Друкувати</button></div>
+    <div class="row ptf" style="justify-content:flex-end"><button class="btn" data-pt="sys" id="ptSys" style="margin-right:auto">Системне вікно…</button><button class="btn" data-pt="cancel">Скасувати</button><button class="btn pri" data-pt="go" id="ptGo">Друкувати</button></div>
   </div>
 </div>
 <div id="prm" class="modal" hidden>
@@ -2536,8 +2536,8 @@ $('#pwm [data-pw=cancel]').onclick=()=>pwDone(null);
 /* ---------- print ----------
    One layout (prPlan) serves the preview, the browser and the Windows program: it says where each page lies on each side of a sheet.
    prCompose turns it into a PDF whose pages are whole sheets, so margins, binding space and scale are already in it and the printer
-   prints one to one. The program sends the sheets straight to the printer (print.rs) and sets two-sided printing itself; Chrome and
-   Edge read the two-sided mode and copies from the PDF; other browsers get pictures of the sheets. */
+   prints one to one. The program sends the sheets straight to the printer (print.rs) and sets two-sided printing itself; Chrome
+   reads the two-sided mode and copies from the PDF; Edge prints the PDF but ignores them; other browsers get pictures of the sheets. */
 const PRK='pdfed.print.v1',PR_PAPER={A4:[210,297,9],A3:[297,420,8],A5:[148,210,11],Letter:[215.9,279.4,1]},
   PR0={printer:'',paper:'A4',duplex:true,edge:{p:'long',l:'short'},size:'fit',pct:100,gut:false,gutN:10,gutAt:'left',gray:false};
 let prSet={...PR0,edge:{...PR0.edge}},pr=null,prSeq=0,prFr=null;try{const s=JSON.parse(localStorage.getItem(PRK)||'{}');prSet={...PR0,...s,edge:{...PR0.edge,...s.edge}}}catch{}
@@ -2583,8 +2583,11 @@ async function prCompose(plan,sh,S,pics=false){
         drawObject(page.node.newXObject('Pg',f.im.ref)),popGraphicsState())}}
   const v=out.catalog.getOrCreateViewerPreferences();v.setPrintScaling(PrintScaling.None);v.setNumCopies(S.copies);v.setDuplex(!S.duplex?Duplex.Simplex:S.edge==='short'?Duplex.DuplexFlipShortEdge:Duplex.DuplexFlipLongEdge);
   return out.save()}
-/* Chrome and Edge on a computer print a PDF themselves and take the two-sided mode from it */
-const prNative=()=>CHANNEL==='web'&&!!navigator.pdfViewerEnabled&&!!navigator.userAgentData?.brands?.some(b=>b.brand==='Chromium')&&!navigator.userAgentData.mobile;
+/* Chrome and Edge on a computer print a PDF themselves; of the two only Chrome takes the two-sided mode and copies from it */
+const prNative=()=>CHANNEL==='web'&&!!navigator.pdfViewerEnabled&&!!navigator.userAgentData?.brands?.some(b=>b.brand==='Chromium')&&!navigator.userAgentData.mobile,
+  prPreset=()=>prNative()&&!navigator.userAgentData.brands.some(b=>b.brand==='Microsoft Edge');
+/* where copies cannot be set for the printer, the document itself repeats; two-sided, every copy starts on a new sheet */
+function prRepeat(a,S,blank){const one=S.duplex&&a.length%2?[...a,blank]:a;return S.copies>1?Array.from({length:S.copies},()=>one).flat():a}
 function prRead(){const v=(n)=>$(`#ptm input[name=${n}]:checked`)?.value,num=(id,a,b,d)=>{const x=parseFloat($(id).value);return isFinite(x)?clamp(x,a,b):d},per=$('#ptPer').value,book=per==='book',can=!pr.caps||pr.caps.duplex,
     n=state.pages.length,pg=v('ptPg'),idx=pg==='cur'?[pr.cur]:pg==='range'?parseRange($('#ptRange').value,n)||[]:[...Array(n).keys()],
     S={printer:$('#ptPr').value,copies:Math.round(num('#ptN',1,999,1)),paper:$('#ptPaper').value,orient:$('#ptOr').value,per:book?per:+per,size:v('ptSize')||'fit',pct:num('#ptPct',10,400,100),
@@ -2603,7 +2606,7 @@ async function prUpd(){if(!pr)return;const seq=++prSeq;let S=prRead();await prCa
   $('#ptEl').textContent=up?'Перегортати, як книгу':'Перегортати вгору, як календар';$('#ptEs').textContent=up?'Перегортати вгору, як календар':'Перегортати, як книгу';
   const h=$('#ptDupH');h.hidden=!noDup;if(noDup)h.textContent='Цей принтер сам не друкує з обох боків. В «Інших параметрах» надрукуйте спершу лицьові боки, перекладіть папір і надрукуйте зворотні.';
   $('#ptWarn').hidden=!plan.crop;pr.at=clamp(pr.at,0,Math.max(0,plan.sides.length-1));$('#ptGo').disabled=$('#ptSys').disabled=!ok;
-  const w=$('#ptWeb');w.hidden=!!TAURI&&!pr.bad;w.textContent=pr.bad?'Принтер не відповідає. Перевірте, чи він увімкнений, або виберіть інший.':CHANNEL==='claude'?'Принтер виберете в наступному вікні.':prNative()?'Принтер виберете в наступному вікні. Двобічний друк, край і копії будуть там уже встановлені.':S.duplex?(S.edge==='short'?'Принтер виберете в наступному вікні. Увімкніть там двобічний друк і перегортання за коротким краєм.':'Принтер виберете в наступному вікні. Увімкніть там двобічний друк і перегортання за довгим краєм.'):'Принтер виберете в наступному вікні.';
+  const w=$('#ptWeb');w.hidden=!!TAURI&&!pr.bad;w.textContent=pr.bad?'Принтер не відповідає. Перевірте, чи він увімкнений, або виберіть інший.':CHANNEL==='claude'?'Принтер виберете в наступному вікні.':prPreset()?'Принтер виберете в наступному вікні. Двобічний друк, край і копії будуть там уже встановлені.':S.duplex?(S.edge==='short'?'Принтер виберете в наступному вікні. Увімкніть там двобічний друк і перегортання за коротким краєм.':'Принтер виберете в наступному вікні. Увімкніть там двобічний друк і перегортання за довгим краєм.'):'Принтер виберете в наступному вікні.';
   await prShow(seq)}
 async function prThumb(p){let c=pr.thumbs.get(p);if(!c){const [w,h]=pr.sizes[p];c=await renderPdfPage(pr.pdf,p+1,Math.min(110,72*900/Math.max(w,h)));if(!pr)return c;pr.thumbs.set(p,c);if(pr.thumbs.size>24)pr.thumbs.delete(pr.thumbs.keys().next().value)}return c}
 async function prShow(seq=++prSeq){const {S,sh,plan,at}=pr,n=plan.sides.length,s=plan.sides[at],cv=$('#ptCv'),box=$('#ptBox');$('#ptm [data-pt=prev]').disabled=at<=0;$('#ptm [data-pt=next]').disabled=at>=n-1;cv.hidden=!n;
@@ -2635,10 +2638,10 @@ async function prGo(sys){
   await prUpd();if(!pr||!pr.plan.sides.length)return;const {S,sh,plan}=pr;let gone=false;
   prSet={printer:S.printer||prSet.printer,paper:S.paper,duplex:pr.want,edge:pr.edge,size:S.size,pct:S.pct,gut:S.gut,gutN:S.gutN,gutAt:S.gutAt,gray:S.gray};try{localStorage.setItem(PRK,JSON.stringify(prSet))}catch{}
   btBusy=true;stoppable(true);busy(true,'Готую документ до друку…');
-  try{const bytes=await prCompose(plan,sh,S);
+  try{const pdfWay=!sys&&prNative(),bake=pdfWay&&!prPreset(),bytes=await prCompose(bake?{...plan,sides:prRepeat(plan.sides,S,{slots:[]})}:plan,sh,bake?{...S,copies:1}:S);
     if(TAURI&&!sys&&S.printer){await prDirect(bytes,S);gone=true;toast(`Надіслано на принтер: ${S.printer}`,5000)}
-    else if(prNative()&&prPdf(bytes))gone=true;
-    else gone=await prHtml(bytes,sh);
+    else if(pdfWay)gone=prPdf(bytes);
+    else gone=await prHtml(bytes,sh,S);
   }catch(err){if(err?.name==='AbortError')toast('Друк скасовано');else{console.error(err);toast('Не вдалося надрукувати: '+(err?.message||err),7000)}}
   finally{btBusy=false;stoppable(false);busy(false)}
   if(gone)prClose()}
@@ -2655,14 +2658,14 @@ async function prDirect(bytes,S){
   finally{doc.destroy?.()}}
 function prFrame(){prFr?.remove();const f=prFr=document.createElement('iframe');f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';return f}
 function prPdf(bytes){const f=prFrame(),u=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));f.onload=()=>setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(err){console.warn(err);toast('Не вдалося відкрити вікно друку',6000)}},300);f.src=u;document.body.append(f);setTimeout(()=>URL.revokeObjectURL(u),600000);return true}
-async function prHtml(bytes,sh){
+async function prHtml(bytes,sh,S){
   const urls=[],pdf=await openDoc({data:bytes});let fr=null;
   try{for(let i=1;i<=pdf.numPages;i++){stopErr();busy(true,`Готую сторінку ${i} з ${pdf.numPages} до друку…`);const c=await renderPdfPage(pdf,i,prefs.printDpi);urls.push(URL.createObjectURL(await new Promise(r=>c.toBlob(r,'image/jpeg',.92))))}
     fr=prFrame();document.body.append(fr);
     const d=fr.contentDocument,st=d.createElement('style');
-    st.textContent=`@page{size:${sh.w}pt ${sh.h}pt;margin:0}html,body{margin:0;padding:0}img{display:block;width:100vw;height:100vh;object-fit:contain;break-after:page}img:last-child{break-after:auto}`;
-    d.head.append(st);d.title=docName;const ims=urls.map(u=>{const i=d.createElement('img');i.src=u;d.body.append(i);return i});
-    await Promise.all(ims.map(i=>i.decode().catch(()=>{})));busy(false);
+    st.textContent=`@page{size:${sh.w}pt ${sh.h}pt;margin:0}html,body{margin:0;padding:0}img,div{display:block;width:100vw;height:100vh;object-fit:contain;break-after:page}:last-child{break-after:auto}`;
+    d.head.append(st);d.title=docName;const ims=prRepeat(urls,S,'').map(u=>{const i=d.createElement(u?'img':'div');if(u)i.src=u;d.body.append(i);return i});
+    await Promise.all(ims.map(i=>i.decode?.().catch(()=>{})));busy(false);
     const w=fr.contentWindow;let fired=false,done=false;
     const clean=()=>{fr?.remove();fr=null;urls.forEach(u=>URL.revokeObjectURL(u))};
     w.addEventListener('beforeprint',()=>{fired=true});w.addEventListener('afterprint',()=>{done=true;setTimeout(clean,500)});
