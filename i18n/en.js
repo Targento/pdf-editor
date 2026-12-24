@@ -1527,4 +1527,7 @@ self.PDFED_I18N.en = {
 "Чотири": "Four",
 "Шість": "Six",
 "Які боки друкувати": "Which sides to print",
+"Нове вікно друку з переглядом аркуша: двобічний друк із вибором довгого чи короткого краю, розмір («Вмістити», «Зменшити завеликі», «Справжній», свій відсоток), папір, орієнтація, кілька сторінок на аркуші, брошура.": "New print window with a sheet preview: two-sided printing with a choice of long or short edge, size (“Fit”, “Shrink oversized”, “Actual”, your own percentage), paper, orientation, several pages per sheet, booklet.",
+"Відступ для зшивання: на зворотному боці він сам переходить на потрібний край.": "Binding margin: on the back side it moves to the correct edge by itself.",
+"Програма для Windows друкує одразу на вибраний принтер, без вікна браузера.": "The Windows program prints straight to the chosen printer, without a browser window.",
 };
