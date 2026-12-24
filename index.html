@@ -475,6 +475,8 @@ html.i18n-wait body{visibility:hidden}
 ::highlight(spell){text-decoration:underline wavy #e8251a;text-decoration-skip-ink:none;text-underline-offset:3px}
 #btL{list-style:none;margin:0 0 12px;padding:0;max-height:min(34dvh,300px);overflow:auto}#btL li{display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}#btL span{flex:1 1 50%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#btL small{flex:0 1 auto;max-width:50%;text-align:right;color:var(--mute);font-size:12.5px;line-height:1.25}#btL small.warn{color:var(--acc)}#btL .ib{width:32px;height:32px;flex:none}#busyN:empty{display:none}#busy.stop>div{width:min(500px,calc(100vw - 24px));height:84px}#busy.stop b{flex:1;min-width:0}#busy.stop .btn,#busy.stop .spin{flex:none}#busyN{white-space:nowrap}#btm,#stm{z-index:29}
 #stP{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}#stP .btn{font-size:12.5px;min-height:36px;padding:4px 10px}#stPv{height:124px;display:grid;place-items:center}
+#ptm .ecard{width:min(900px,100%)}.ptg{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;margin-top:14px}.ptl h3{margin:14px 0 6px}.ptl .hfo{grid-template-columns:repeat(3,minmax(0,1fr))}.ptl .hfo.pt2{grid-template-columns:1fr}.ptl .seg{margin-bottom:8px}.ptl .fmts.pt2{grid-template-columns:1fr 1fr;margin:6px 0 4px}.ptl .fmts.off{opacity:.45;pointer-events:none}#ptMore summary{cursor:pointer;min-height:36px;display:flex;align-items:center;font-weight:500}#ptMore summary::before{content:'›';width:16px;transition:transform .15s}#ptMore[open] summary::before{transform:rotate(90deg) translateX(2px)}#ptGutF{grid-template-columns:1fr 1fr}.ptr{position:sticky;top:0;align-self:start}#ptBox{background:var(--soft);border-radius:10px;height:min(46dvh,400px);display:grid;place-items:center;padding:16px;overflow:hidden}#ptCv{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25),0 6px 20px rgba(0,0,0,.18);max-width:100%;max-height:100%;min-width:0;min-height:0}.ptnav{display:flex;align-items:center;justify-content:space-between;margin:8px 0;text-align:center}.ptnav b,.ptnav small{display:block}.ptnav small{color:var(--mute);min-height:1.3em}.ptnav .ib:disabled{opacity:.35}#ptInfo{text-align:center;margin:0 0 6px}#ptWarn{color:var(--acc);text-align:center}
+@media(max-width:760px){.ptg{grid-template-columns:minmax(0,1fr);gap:8px}.ptr{position:static;order:-1}#ptBox{height:30dvh;padding:10px}}
 .dlist{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:2px}.dlist li{display:flex;align-items:center;gap:8px}.dlist .chk{flex:1 0 auto}.dlist small{flex:0 1 14em;min-width:0;color:var(--mute);font-size:12px;text-align:right}.dlist .ib{width:32px;height:32px;flex:none}
 .dadd{flex-wrap:wrap}.dadd select{flex:1 1 160px;min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:0 8px}
 .wlist{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.wchip{display:inline-flex;align-items:center;gap:2px;padding:2px 4px 2px 10px;border:1px solid var(--line);border-radius:999px;font-size:13px}.wchip button{border:0;background:none;width:24px;height:24px;border-radius:50%;font-size:16px;line-height:1}.wchip button:hover{background:var(--soft)}
@@ -499,7 +501,7 @@ html.i18n-wait body{visibility:hidden}
   <button class="ib" id="bHelp" title="Допомога: інструкція, версія, оновлення (F1)" aria-label="Допомога"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><path d="M12 17.2v.3"/></svg><i class="udot" hidden></i></button>
   <button class="ib" id="bSet" title="Налаштування" aria-label="Налаштування"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   <button class="ib" id="bLock" title="Захистити PDF паролем або PIN-кодом" aria-label="Захистити паролем"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.3"/></svg></button>
-  <button class="btn" id="bPrint" title="Друк на системному принтері (Ctrl+P)"><svg class="i" viewBox="0 0 24 24" style="vertical-align:-5px;margin-right:6px"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>Друк</button>
+  <button class="btn" id="bPrint" title="Друк (Ctrl+P)"><svg class="i" viewBox="0 0 24 24" style="vertical-align:-5px;margin-right:6px"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>Друк</button>
   <button class="btn pri" id="bSave" title="Зберегти як: тип файлу, назва, папка (Ctrl+Shift+S). Ctrl+S — зберегти">Зберегти як…</button>
 </header>
 <div id="ribbon" role="toolbar" aria-label="Інструменти вкладки"></div>
@@ -667,6 +669,48 @@ html.i18n-wait body{visibility:hidden}
     <div class="pvbox" id="stPv" aria-hidden="true"></div>
     <p class="hint">Далі клацніть на сторінці, де має стояти штамп. Його можна рухати, повертати й змінювати розмір, як зображення.</p>
     <div class="row" style="justify-content:flex-end;flex-wrap:wrap"><button class="btn" data-st="cancel">Скасувати</button><button class="btn pri" data-st="go">Поставити</button></div>
+  </div>
+</div>
+<div id="ptm" class="modal" hidden>
+  <div class="ecard" role="dialog" aria-modal="true" aria-labelledby="ptT">
+    <div class="shead"><h2 id="ptT">Друк</h2><button class="ib" data-pt="cancel" aria-label="Закрити"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="ptg">
+      <div class="ptl">
+        <div class="hfo pt2" id="ptPrF"><label class="f"><span>Принтер</span><select id="ptPr" data-noi18n></select></label></div>
+        <div class="hfo"><label class="f"><span>Копій</span><input type="number" id="ptN" min="1" max="999" step="1" value="1"></label>
+          <label class="f"><span>Папір</span><select id="ptPaper"><option>A4</option><option>A3</option><option>A5</option><option>Letter</option></select></label>
+          <label class="f"><span>Орієнтація</span><select id="ptOr"><option value="auto">Авто</option><option value="p">Книжкова</option><option value="l">Альбомна</option></select></label></div>
+        <h3>Сторінки</h3>
+        <div class="seg" role="radiogroup" aria-label="Сторінки"><label><input type="radio" name="ptPg" value="all" checked><span>Усі</span></label><label><input type="radio" name="ptPg" value="cur"><span>Поточна</span></label><label><input type="radio" name="ptPg" value="range"><span>Вибрані</span></label></div>
+        <input type="text" id="ptRange" placeholder="Наприклад: 1-3, 5" aria-label="Вибрані сторінки" hidden>
+        <h3>Двобічний друк</h3>
+        <label class="chk"><input type="checkbox" id="ptDup"><span>Друкувати з обох боків паперу</span></label>
+        <div class="fmts pt2" id="ptEdgeF" role="radiogroup" aria-label="Перегортання">
+          <label><input type="radio" name="ptEdge" value="long"><span><b>Довгий край</b><small id="ptEl"></small></span></label>
+          <label><input type="radio" name="ptEdge" value="short"><span><b>Короткий край</b><small id="ptEs"></small></span></label>
+        </div>
+        <p class="hint" id="ptDupH" hidden></p>
+        <h3>Розмір на аркуші</h3>
+        <div class="seg" id="ptSizeF" role="radiogroup" aria-label="Розмір на аркуші"><label><input type="radio" name="ptSize" value="fit" checked><span>Вмістити</span></label><label><input type="radio" name="ptSize" value="shrink"><span>Зменшити завеликі</span></label><label><input type="radio" name="ptSize" value="actual"><span>Справжній</span></label><label><input type="radio" name="ptSize" value="custom"><span>Свій</span></label></div>
+        <label class="f" id="ptPctF" hidden><span>Масштаб, %</span><input type="number" id="ptPct" min="10" max="400" step="1" value="100"></label>
+        <label class="f"><span>Сторінок на аркуші</span><select id="ptPer"><option value="1">Одна</option><option value="2">Дві</option><option value="4">Чотири</option><option value="6">Шість</option><option value="9">Дев’ять</option><option value="book">Брошура: зігнути навпіл</option></select></label>
+        <label class="chk"><input type="checkbox" id="ptGut"><span>Відступ для зшивання</span></label>
+        <div class="hfo" id="ptGutF" hidden><label class="f"><span>Відступ, мм</span><input type="number" id="ptGutN" min="1" max="50" step="1" value="10"></label>
+          <label class="f" id="ptGutAtF"><span>Зшивати</span><select id="ptGutAt"><option value="left">Зліва</option><option value="top">Зверху</option></select></label></div>
+        <details id="ptMore"><summary>Інші параметри</summary>
+          <label class="f" id="ptSidesF"><span>Які боки друкувати</span><select id="ptSides"><option value="all">Усі</option><option value="odd">Лише лицьові</option><option value="even">Лише зворотні</option></select></label>
+          <label class="chk"><input type="checkbox" id="ptRev"><span>У зворотному порядку</span></label>
+          <label class="chk" id="ptGrayF"><input type="checkbox" id="ptGray"><span>Чорно-білий друк</span></label></details>
+      </div>
+      <div class="ptr">
+        <div id="ptBox"><canvas id="ptCv" role="img" aria-label="Перегляд аркуша"></canvas></div>
+        <div class="ptnav"><button class="ib" data-pt="prev" aria-label="Попередній аркуш"><svg class="i" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button><div><b id="ptAt"></b><small id="ptBack"></small></div><button class="ib" data-pt="next" aria-label="Наступний аркуш"><svg class="i" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div>
+        <p class="hint" id="ptInfo" aria-live="polite"></p>
+        <p class="hint" id="ptWarn" hidden>Краї сторінки не вміщуються на аркуш і будуть обрізані.</p>
+      </div>
+    </div>
+    <p class="hint" id="ptWeb"></p>
+    <div class="row" style="justify-content:flex-end;flex-wrap:wrap;margin:0"><button class="btn" data-pt="sys" id="ptSys" style="margin-right:auto">Системне вікно…</button><button class="btn" data-pt="cancel">Скасувати</button><button class="btn pri" data-pt="go" id="ptGo">Друкувати</button></div>
   </div>
 </div>
 <div id="prm" class="modal" hidden>
@@ -2489,17 +2533,134 @@ function pwDone(v){$('#pwm').hidden=true;$('#pwIn').value='';const r=pwRes;pwRes
 $('#pwForm').addEventListener('submit',e=>{e.preventDefault();pwDone($('#pwIn').value)});
 $('#pwm [data-pw=cancel]').onclick=()=>pwDone(null);
 
-/* ---------- print ---------- */
+/* ---------- print ----------
+   One layout (prPlan) serves the preview, the browser and the Windows program: it says where each page lies on each side of a sheet.
+   prCompose turns it into a PDF whose pages are whole sheets, so margins, binding space and scale are already in it and the printer
+   prints one to one. The program sends the sheets straight to the printer (print.rs) and sets two-sided printing itself; Chrome and
+   Edge read the two-sided mode and copies from the PDF; other browsers get pictures of the sheets. */
+const PRK='pdfed.print.v1',PR_PAPER={A4:[210,297,9],A3:[297,420,8],A5:[148,210,11],Letter:[215.9,279.4,1]},
+  PR0={printer:'',paper:'A4',duplex:true,edge:{p:'long',l:'short'},size:'fit',pct:100,gut:false,gutN:10,gutAt:'left',gray:false};
+let prSet={...PR0,edge:{...PR0.edge}},pr=null,prSeq=0,prFr=null;try{const s=JSON.parse(localStorage.getItem(PRK)||'{}');prSet={...PR0,...s,edge:{...PR0.edge,...s.edge}}}catch{}
+/* sheet turned sideways? Two and six pages fill a sheet best when it lies the other way than the pages */
+function prLand(S,sizes,idx){if(S.per==='book')return true;if(S.orient!=='auto')return S.orient==='l';const [w,h]=sizes[idx[0]],l=w>h;return S.per===2||S.per===6?!l:l}
+/* sheet: {w,h,m:[left,top,right,bottom]} in points. Slots count from the top left corner; turn: the page lies on its side */
+function prPlan(S,sizes,idx,sh){
+  const g0=S.gut?S.gutN*MM:0,book=S.per==='book',land=sh.w>sh.h,[ml,mt,mr,mb]=sh.m,sides=[];let crop=false;
+  const place=(p,x,y,w,h,fit)=>{const [pw,ph]=sizes[p],turn=!book&&S.orient==='auto'&&pw!==ph&&(pw>ph)!==(w>h),a=turn?ph:pw,b=turn?pw:ph,f=Math.min(w/a,h/b),
+    k=fit||S.size==='fit'?f:S.size==='shrink'?Math.min(1,f):S.size==='custom'?S.pct/100:1;return{p,turn,k,w:a*k,h:b*k,x:x+(w-a*k)/2,y:y+(h-b*k)/2}};
+  if(book){const n=Math.ceil(idx.length/4)*4,half=sh.w/2;
+    for(let s=0;s<n/2;s++){const pair=s%2?[s,n-1-s]:[n-1-s,s];
+      sides.push({back:s%2===1,gut:g0?{at:'mid',g:g0}:null,slots:pair.flatMap((q,i)=>q<idx.length?[i?place(idx[q],half+g0,mt,half-g0-mr,sh.h-mt-mb,true):place(idx[q],ml,mt,half-g0-ml,sh.h-mt-mb,true)]:[])})}
+  }else{const cols=S.per===1?1:S.per===2?(land?2:1):S.per===4?2:S.per===6?(land?3:2):3,rows=S.per/cols,two=S.duplex||S.sides!=='all',
+      /* over which side the sheet turns: like a book (round the upright edge) or like a wall calendar */
+      upright=(S.edge==='long')===!land;
+    for(let n=0;n*S.per<idx.length;n++){const back=two&&n%2===1,at=!back?S.gutAt:S.gutAt==='left'?(upright?'right':'left'):upright?'top':'bottom',g=e=>g0&&at===e?g0:0,
+        fixed=S.per===1&&(S.size==='actual'||S.size==='custom'),
+        x0=fixed?g('left')-g('right'):ml+g('left'),y0=fixed?g('top')-g('bottom'):mt+g('top'),W=fixed?sh.w:sh.w-ml-mr-g('left')-g('right'),H=fixed?sh.h:sh.h-mt-mb-g('top')-g('bottom'),
+        gap=S.per>1?6:0,cw=(W-gap*(cols-1))/cols,ch=(H-gap*(rows-1))/rows,
+        slots=idx.slice(n*S.per,(n+1)*S.per).map((p,i)=>place(p,x0+(i%cols)*(cw+gap),y0+Math.floor(i/cols)*(ch+gap),cw,ch,S.per>1));
+      for(const s of slots)if(s.x<-1||s.y<-1||s.x+s.w>sh.w+1||s.y+s.h>sh.h+1)crop=true;
+      sides.push({back,gut:g0?{at,g:g0}:null,slots})}}
+  const blank={back:true,gut:null,slots:[]};let out=sides;
+  if(!S.duplex&&S.sides!=='all'){if(sides.length%2)sides.push(blank);out=sides.filter((_,i)=>i%2===(S.sides==='even'?1:0))}
+  /* two-sided: whole sheets change places, not their sides */
+  if(S.rev){const st=S.duplex?2:1,r=[];if(out.length%st)out.push(blank);for(let i=out.length-st;i>=0;i-=st)r.push(...out.slice(i,i+st));out=r}
+  return{sides:out,crop}}
+/* PDF of whole sheets. Pages go in as they are (text stays text); a page with annotations or form fields, or one that cannot be embedded, as a picture */
+async function prCompose(plan,sh,S,pics=false){
+  const {PDFDocument,PDFName,pushGraphicsState,popGraphicsState,concatTransformationMatrix,drawObject,Duplex,PrintScaling}=PL,out=await PDFDocument.create(),src=await PDFDocument.load(pr.bytes),
+    used=[...new Set(plan.sides.flatMap(s=>s.slots.map(o=>o.p)))],form=new Map(),vec=[];out.setTitle(docName);
+  for(const p of used){const page=src.getPage(p);
+    if(pics||page.node.Annots()?.size()){stopErr();const c=await renderPdfPage(pr.pdf,p+1,Math.max(200,prefs.printDpi)),b=await new Promise(r=>c.toBlob(r,'image/jpeg',.93));form.set(p,{im:await out.embedJpg(await b.arrayBuffer())})}
+    else if(page.node.Contents())vec.push(p)}
+  try{const boxes=[];for(const p of vec){const q=await pr.pdf.getPage(p+1),[l,b,r,t]=q.view;boxes.push({left:l,bottom:b,right:r,top:t});form.set(p,{rot:((q.rotate%360)+360)%360,w:r-l,h:t-b})}
+    const em=await out.embedPages(vec.map(p=>src.getPage(p)),boxes);for(const [i,p] of vec.entries()){await em[i].embed();form.get(p).im=em[i]}
+  }catch(err){if(pics)throw err;console.warn('print: pages as pictures',err);return prCompose(plan,sh,S,true)}
+  for(const s of plan.sides){const page=out.addPage([sh.w,sh.h]);
+    for(const o of s.slots){const f=form.get(o.p);if(!f)continue;const [dw,dh]=pr.sizes[o.p],cm=(...m)=>concatTransformationMatrix(...m);
+      page.pushOperators(pushGraphicsState(),cm(o.k,0,0,o.k,o.x,sh.h-o.y-o.h),...(o.turn?[cm(0,1,-1,0,dh,0)]:[]),
+        ...(f.rot===undefined?[cm(dw,0,0,dh,0,0)]:f.rot===90?[cm(0,-1,1,0,0,f.w)]:f.rot===180?[cm(-1,0,0,-1,f.w,f.h)]:f.rot===270?[cm(0,1,-1,0,f.h,0)]:[]),
+        drawObject(page.node.newXObject('Pg',f.im.ref)),popGraphicsState())}}
+  const v=out.catalog.getOrCreateViewerPreferences();v.setPrintScaling(PrintScaling.None);v.setNumCopies(S.copies);v.setDuplex(!S.duplex?Duplex.Simplex:S.edge==='short'?Duplex.DuplexFlipShortEdge:Duplex.DuplexFlipLongEdge);
+  return out.save()}
+/* Chrome and Edge on a computer print a PDF themselves and take the two-sided mode from it */
+const prNative=()=>CHANNEL==='web'&&!!navigator.pdfViewerEnabled&&!!navigator.userAgentData?.brands?.some(b=>b.brand==='Chromium')&&!navigator.userAgentData.mobile;
+function prRead(){const v=(n)=>$(`#ptm input[name=${n}]:checked`)?.value,num=(id,a,b,d)=>{const x=parseFloat($(id).value);return isFinite(x)?clamp(x,a,b):d},per=$('#ptPer').value,book=per==='book',can=!pr.caps||pr.caps.duplex,
+    n=state.pages.length,pg=v('ptPg'),idx=pg==='cur'?[pr.cur]:pg==='range'?parseRange($('#ptRange').value,n)||[]:[...Array(n).keys()],
+    S={printer:$('#ptPr').value,copies:Math.round(num('#ptN',1,999,1)),paper:$('#ptPaper').value,orient:$('#ptOr').value,per:book?per:+per,size:v('ptSize')||'fit',pct:num('#ptPct',10,400,100),
+      gut:$('#ptGut').checked,gutN:num('#ptGutN',1,50,10),gutAt:$('#ptGutAt').value,rev:$('#ptRev').checked,gray:!!TAURI&&$('#ptGray').checked,want:$('#ptDup').checked,sides:$('#ptSides').value,idx};
+  S.duplex=can&&(S.want||book);if(S.duplex)S.sides='all';S.land=idx.length?prLand(S,pr.sizes,idx):false;S.edge=book?'short':pr.edge[S.land?'l':'p'];return S}
+/* sheet of the chosen paper; the program asks the printer for its real size and margins, a browser does not tell them */
+function prSheet(S){const c=pr.caps;if(c)return{w:c.width*MM,h:c.height*MM,m:c.margins.map(x=>Math.max(x,3)*MM)};const [a,b]=PR_PAPER[S.paper],m=5*MM;return{w:(S.land?b:a)*MM,h:(S.land?a:b)*MM,m:[m,m,m,m]}}
+async function prCaps(S){if(!TAURI||!S.printer||!S.idx.length)return;const key=[S.printer,S.paper,S.land].join('|');if(pr.capKey===key)return;
+  const c=pr.capAll.get(key)||await TAURI.invoke('print_caps',{name:S.printer,paper:PR_PAPER[S.paper][2],landscape:S.land}).catch(err=>{console.warn('print_caps',err);return{bad:true}});
+  if(!pr)return;if(!c.bad)pr.capAll.set(key,c);pr.capKey=key;pr.caps=c.bad?null:c;pr.bad=!!c.bad}
+async function prUpd(){if(!pr)return;const seq=++prSeq;let S=prRead();await prCaps(S);if(!pr||seq!==prSeq)return;S=prRead();
+  const book=S.per==='book',noDup=!!pr.caps&&!pr.caps.duplex,ok=S.idx.length>0,sh=prSheet(S),plan=ok?prPlan(S,pr.sizes,S.idx,sh):{sides:[],crop:false},up=!S.land;Object.assign(pr,{S,sh,plan});
+  $('#ptRange').hidden=$('#ptm input[name=ptPg]:checked').value!=='range';$('#ptPctF').hidden=S.size!=='custom'||S.per!==1;$('#ptSizeF').hidden=S.per!==1;$('#ptGutF').hidden=!S.gut;$('#ptGutAtF').hidden=book;
+  $('#ptDup').disabled=noDup||book;$('#ptDup').checked=noDup?false:book||pr.want;$('#ptEdgeF').classList.toggle('off',book||!(S.duplex||S.sides!=='all'));for(const i of $$('#ptm input[name=ptEdge]')){i.checked=i.value===S.edge;i.disabled=book||!(S.duplex||S.sides!=='all')}
+  $('#ptOr').disabled=book;$('#ptSides').disabled=S.duplex;
+  $('#ptEl').textContent=up?'Перегортати, як книгу':'Перегортати вгору, як календар';$('#ptEs').textContent=up?'Перегортати вгору, як календар':'Перегортати, як книгу';
+  const h=$('#ptDupH');h.hidden=!noDup;if(noDup)h.textContent='Цей принтер сам не друкує з обох боків. В «Інших параметрах» надрукуйте спершу лицьові боки, перекладіть папір і надрукуйте зворотні.';
+  $('#ptWarn').hidden=!plan.crop;pr.at=clamp(pr.at,0,Math.max(0,plan.sides.length-1));$('#ptGo').disabled=$('#ptSys').disabled=!ok;
+  const w=$('#ptWeb');w.hidden=!!TAURI&&!pr.bad;w.textContent=pr.bad?'Принтер не відповідає. Перевірте, чи він увімкнений, або виберіть інший.':CHANNEL==='claude'?'Принтер виберете в наступному вікні.':prNative()?'Принтер виберете в наступному вікні. Двобічний друк, край і копії будуть там уже встановлені.':S.duplex?(S.edge==='short'?'Принтер виберете в наступному вікні. Увімкніть там двобічний друк і перегортання за коротким краєм.':'Принтер виберете в наступному вікні. Увімкніть там двобічний друк і перегортання за довгим краєм.'):'Принтер виберете в наступному вікні.';
+  await prShow(seq)}
+async function prThumb(p){let c=pr.thumbs.get(p);if(!c){const [w,h]=pr.sizes[p];c=await renderPdfPage(pr.pdf,p+1,Math.min(110,72*900/Math.max(w,h)));if(!pr)return c;pr.thumbs.set(p,c);if(pr.thumbs.size>24)pr.thumbs.delete(pr.thumbs.keys().next().value)}return c}
+async function prShow(seq=++prSeq){const {S,sh,plan,at}=pr,n=plan.sides.length,s=plan.sides[at],cv=$('#ptCv'),box=$('#ptBox');$('#ptm [data-pt=prev]').disabled=at<=0;$('#ptm [data-pt=next]').disabled=at>=n-1;cv.hidden=!n;
+  if(!n){$('#ptAt').textContent='';$('#ptBack').textContent='';$('#ptInfo').textContent='Вкажіть сторінки, наприклад: 1-3, 5';return}
+  const two=S.duplex,sheets=two?Math.ceil(n/2):n;$('#ptAt').textContent=`Аркуш ${two?Math.floor(at/2)+1:at+1} з ${sheets}`;$('#ptBack').textContent=two?(s.back?'Зворотний бік':'Лицьовий бік'):'';
+  const mm=x=>Math.round(x/MM),k=s.slots[0]?.k;$('#ptInfo').textContent=k?`${mm(sh.w)} × ${mm(sh.h)} мм, масштаб ${Math.round(k*100)}%`:`${mm(sh.w)} × ${mm(sh.h)} мм`;
+  const f=Math.min((box.clientWidth-32)/sh.w,(box.clientHeight-32)/sh.h),d=Math.max(1,devicePixelRatio||1),K=Math.max(.05,f)*d,ims=[];for(const o of s.slots)ims.push(await prThumb(o.p));if(!pr||seq!==prSeq)return;
+  cv.width=Math.round(sh.w*K);cv.height=Math.round(sh.h*K);cv.style.width=cv.width/d+'px';cv.style.height=cv.height/d+'px';const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);if(S.gray)x.filter='grayscale(1)';
+  s.slots.forEach((o,i)=>{const [w,h]=pr.sizes[o.p];x.save();x.setTransform(K,0,0,K,o.x*K,o.y*K);x.scale(o.k,o.k);if(o.turn){x.translate(0,w);x.rotate(-Math.PI/2)}x.drawImage(ims[i],0,0,w,h);x.restore();if(S.per!==1){x.strokeStyle='#c9ced3';x.strokeRect(o.x*K,o.y*K,o.w*K,o.h*K)}});x.filter='none';
+  if(s.gut){const {at:a,g}=s.gut,W=cv.width,H=cv.height,G=g*K,L=sh.m,r=a==='left'?[0,0,G+L[0]*K,H]:a==='right'?[W-G-L[2]*K,0,G+L[2]*K,H]:a==='top'?[0,0,W,G+L[1]*K]:a==='bottom'?[0,H-G-L[3]*K,W,G+L[3]*K]:[W/2-G,0,2*G,H];
+    if(S.per===1&&(S.size==='actual'||S.size==='custom')){if(a==='left'||a==='right'){r[2]=G;r[0]=a==='left'?0:W-G}else{r[3]=G;r[1]=a==='top'?0:H-G}}
+    x.fillStyle='rgba(199,54,43,.13)';x.fillRect(...r)}
+  cv.dataset.gut=s.gut?.at||''}
 async function doPrint(){
-  endEdit();if(!state.pages.length){toast('Немає сторінок для друку');return}
-  busy(true,'Готую документ до друку…');const urls=[];let fr=null;
-  try{
-    const pdf=await openDoc({data:await buildPdf()});
-    for(let i=1;i<=pdf.numPages;i++){busy(true,`Готую сторінку ${i} з ${pdf.numPages} до друку…`);const c=await renderPdfPage(pdf,i,prefs.printDpi);urls.push(URL.createObjectURL(await new Promise(r=>c.toBlob(r,'image/jpeg',.92))))}
-    const v=(await pdf.getPage(1)).getViewport({scale:1});
-    fr=document.createElement('iframe');fr.setAttribute('aria-hidden','true');fr.tabIndex=-1;fr.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';document.body.append(fr);
+  endEdit();if(!state.pages.length){toast('Немає сторінок для друку');return}if(pr)return;
+  const cur=Math.max(0,state.pages.findIndex(p=>p.id===curPage()));busy(true,'Готую документ до друку…');
+  try{const bytes=await buildPdf(),pdf=await openDoc({data:bytes.slice()}),sizes=[];for(let i=1;i<=pdf.numPages;i++){const v=(await pdf.getPage(i)).getViewport({scale:1});sizes.push([v.width,v.height])}
+    let list=[],def=null;if(TAURI)try{[list,def]=await TAURI.invoke('printers')}catch(err){console.warn('printers',err)}
+    pr={bytes,pdf,sizes,cur,at:0,caps:null,capAll:new Map(),thumbs:new Map(),edge:{...prSet.edge},want:prSet.duplex};
+    $('#ptPrF').hidden=!list.length;$('#ptPr').replaceChildren(...list.map(n=>new Option(n,n)));if(list.length)$('#ptPr').value=list.includes(prSet.printer)?prSet.printer:list.includes(def)?def:list[0];
+    $('#ptSys').hidden=$('#ptGrayF').hidden=!TAURI;$('#ptN').value='1';$('#ptPaper').value=PR_PAPER[prSet.paper]?prSet.paper:'A4';$('#ptOr').value='auto';$('#ptPer').value='1';$('#ptRange').value='';$('#ptSides').value='all';$('#ptRev').checked=false;$('#ptMore').open=false;
+    $('#ptm input[name=ptPg][value=all]').checked=true;$(`#ptm input[name=ptSize][value=${['fit','shrink','actual','custom'].includes(prSet.size)?prSet.size:'fit'}]`).checked=true;$('#ptPct').value=prSet.pct;$('#ptDup').checked=prSet.duplex;$('#ptGut').checked=prSet.gut;$('#ptGutN').value=prSet.gutN;$('#ptGutAt').value=prSet.gutAt;$('#ptGray').checked=prSet.gray;
+    busy(false);$('#ptm').hidden=false;$('#ptGo').disabled=false;await prUpd();$('#ptGo').focus({preventScroll:true})
+  }catch(err){console.error(err);prClose();toast('Не вдалося підготувати друк: '+(err.message||err),6000)}
+  finally{busy(false)}
+}
+function prClose(){$('#ptm').hidden=true;const p=pr;pr=null;prSeq++;p?.pdf.destroy?.()}
+async function prGo(sys){
+  await prUpd();if(!pr||!pr.plan.sides.length)return;const {S,sh,plan}=pr;let gone=false;
+  prSet={printer:S.printer||prSet.printer,paper:S.paper,duplex:pr.want,edge:pr.edge,size:S.size,pct:S.pct,gut:S.gut,gutN:S.gutN,gutAt:S.gutAt,gray:S.gray};try{localStorage.setItem(PRK,JSON.stringify(prSet))}catch{}
+  btBusy=true;stoppable(true);busy(true,'Готую документ до друку…');
+  try{const bytes=await prCompose(plan,sh,S);
+    if(TAURI&&!sys&&S.printer){await prDirect(bytes,S);gone=true;toast(`Надіслано на принтер: ${S.printer}`,5000)}
+    else if(prNative()&&prPdf(bytes))gone=true;
+    else gone=await prHtml(bytes,sh);
+  }catch(err){if(err?.name==='AbortError')toast('Друк скасовано');else{console.error(err);toast('Не вдалося надрукувати: '+(err?.message||err),7000)}}
+  finally{btBusy=false;stoppable(false);busy(false)}
+  if(gone)prClose()}
+/* the Windows program: every side of a sheet goes to the printer as a picture; the driver gets the two-sided mode, paper and copies */
+async function prDirect(bytes,S){
+  const doc=await openDoc({data:bytes}),n=doc.numPages,own=pr.caps&&pr.caps.copies>=S.copies,runs=own?1:S.copies;
+  try{for(let r=0;r<runs;r++){
+      await TAURI.invoke('print_start',{name:S.printer,title:docName||'PDF',paper:PR_PAPER[S.paper][2],landscape:S.land,duplex:pr.caps&&!pr.caps.duplex?0:S.duplex?(S.edge==='short'?3:2):1,copies:own?S.copies:1,gray:S.gray});
+      for(let i=1;i<=n;i++){stopErr();busy(true,`Друкую: ${i} з ${n}`);const c=await renderPdfPage(doc,i,prefs.printDpi),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+        if(S.gray)for(let k=0;k<d.length;k+=4)d[k]=d[k+1]=d[k+2]=(d[k]*77+d[k+1]*150+d[k+2]*29)>>8;
+        await TAURI.invoke('print_page',new Uint8Array(d.buffer),{headers:{w:String(c.width),h:String(c.height)}})}
+      stopErr();await TAURI.invoke('print_end',{abort:false})}
+  }catch(err){await TAURI.invoke('print_end',{abort:true}).catch(()=>{});throw err}
+  finally{doc.destroy?.()}}
+function prFrame(){prFr?.remove();const f=prFr=document.createElement('iframe');f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';return f}
+function prPdf(bytes){const f=prFrame(),u=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));f.onload=()=>setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(err){console.warn(err);toast('Не вдалося відкрити вікно друку',6000)}},300);f.src=u;document.body.append(f);setTimeout(()=>URL.revokeObjectURL(u),600000);return true}
+async function prHtml(bytes,sh){
+  const urls=[],pdf=await openDoc({data:bytes});let fr=null;
+  try{for(let i=1;i<=pdf.numPages;i++){stopErr();busy(true,`Готую сторінку ${i} з ${pdf.numPages} до друку…`);const c=await renderPdfPage(pdf,i,prefs.printDpi);urls.push(URL.createObjectURL(await new Promise(r=>c.toBlob(r,'image/jpeg',.92))))}
+    fr=prFrame();document.body.append(fr);
     const d=fr.contentDocument,st=d.createElement('style');
-    st.textContent=`@page{size:${v.width}pt ${v.height}pt;margin:0}html,body{margin:0;padding:0}img{display:block;width:100vw;height:100vh;object-fit:contain;break-after:page}img:last-child{break-after:auto}`;
+    st.textContent=`@page{size:${sh.w}pt ${sh.h}pt;margin:0}html,body{margin:0;padding:0}img{display:block;width:100vw;height:100vh;object-fit:contain;break-after:page}img:last-child{break-after:auto}`;
     d.head.append(st);d.title=docName;const ims=urls.map(u=>{const i=d.createElement('img');i.src=u;d.body.append(i);return i});
     await Promise.all(ims.map(i=>i.decode().catch(()=>{})));busy(false);
     const w=fr.contentWindow;let fired=false,done=false;
@@ -2507,11 +2668,13 @@ async function doPrint(){
     w.addEventListener('beforeprint',()=>{fired=true});w.addEventListener('afterprint',()=>{done=true;setTimeout(clean,500)});
     try{w.focus();w.print()}catch(err){console.warn(err)}
     await new Promise(r=>setTimeout(r,900));
-    if(fired){if(!done)setTimeout(clean,120000)}
-    else{clean();$('#prm').hidden=false}
-  }catch(err){console.error(err);fr?.remove();urls.forEach(u=>URL.revokeObjectURL(u));toast('Не вдалося підготувати друк: '+(err.message||err),6000);$('#prm').hidden=false}
-  finally{busy(false)}
+    if(fired){if(!done)setTimeout(clean,120000);return true}
+    clean();$('#prm').hidden=false;return true
+  }catch(err){fr?.remove();urls.forEach(u=>URL.revokeObjectURL(u));throw err}
+  finally{pdf.destroy?.()}
 }
+$('#ptm').addEventListener('input',e=>{const t=e.target;if(!pr)return;if(t.name==='ptEdge')pr.edge[pr.S.land?'l':'p']=t.value;if(t.id==='ptDup')pr.want=t.checked;prUpd()});
+$('#ptm').addEventListener('click',e=>{const a=e.target.closest('[data-pt]')?.dataset.pt;if(!a||!pr)return;if(a==='cancel')prClose();else if(a==='prev'||a==='next'){pr.at=clamp(pr.at+(a==='next'?1:-1),0,pr.plan.sides.length-1);prShow()}else prGo(a==='sys')});
 $('#prm').addEventListener('click',e=>{const a=e.target.closest('[data-p]')?.dataset.p;if(!a)return;$('#prm').hidden=true;if(a==='pdf')exportAs('pdf',state.pages)});
 const xe=s=>String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 async function makeDocx(list,m,imgsOut){
@@ -3237,7 +3400,7 @@ function helpHtml(t){
     pb('Перенести таблиці в Excel',['Відкрийте документ і натисніть «Файл» → «Таблиці в Excel».','За потреби вкажіть сторінки та натисніть «Зберегти».'],'Кожна таблиця стає окремим аркушем; таблиця, що переходить на наступну сторінку, збирається в одну. Найкраще працюють таблиці з лініями. Після розпізнавання скана звірте цифри.')+
     pb('Поставити штамп',['«Додати й підписати» → «Штамп».','Виберіть готовий напис або введіть свій, за потреби додайте посаду, прізвище й дату.','Натисніть «Поставити» і клацніть місце на сторінці.'],'Позначка «На всі сторінки» ставить штамп на те саме місце кожної сторінки.')+
     pb('Захистити документ паролем',['Натисніть замок угорі.','Оберіть «Пароль» (від 6 символів) або «PIN-код» (6–12 цифр), введіть двічі.','За бажання заборонити друк, копіювання тексту чи зміни. Для цього можна задати окремий пароль власника.','Натисніть «Зберегти захищений PDF».'],'Пароль ніде не зберігається. Якщо його забути, відкрити файл буде неможливо.')+
-    pb('Надрукувати',['«Друк» або <kbd>Ctrl</kbd>+<kbd>P</kbd>.','Відкриється системне вікно друку з вашими принтерами.','Якщо браузер не показав вікно друку, програма запропонує зберегти PDF, щоб надрукувати його з іншої програми.'])+
+    pb('Надрукувати',['«Друк» або <kbd>Ctrl</kbd>+<kbd>P</kbd>.','Виберіть сторінки, розмір і папір. Праворуч видно, як ляже кожен аркуш.','«Друкувати з обох боків паперу»: «Довгий край» — книжкові сторінки гортаються, як книга; для альбомних так само працює «Короткий край».','«Відступ для зшивання» залишає місце під скоби чи дірокол. На звороті відступ сам переходить на потрібний бік.','«Брошура» розкладає сторінки так, щоб зігнути аркуші навпіл.','У програмі для Windows принтер вибирається тут же, у браузері — в наступному вікні.','Якщо браузер не показав вікно друку, програма запропонує зберегти PDF, щоб надрукувати його з іншої програми.'])+
     pb('Читати книгу чи великий документ',['Відкрийте файл і натисніть «Читати» або <kbd>B</kbd>.','Гортайте: змахування, дотик до правого чи лівого краю, <kbd>→</kbd>/<kbd>←</kbd>, пробіл, коліщатко.','Швидкий перехід: повзунок унизу, номер сторінки, «Зміст і закладки» (<kbd>K</kbd>), пошук (<kbd>Ctrl+F</kbd>).','Закладка на цій сторінці — значок закладки або <kbd>M</kbd>. Повторне натискання її прибирає.','Збільшити: зведення двома пальцями, подвійний дотик, <kbd>+</kbd>/<kbd>−</kbd> або Ctrl і коліщатко. Збільшену сторінку можна рухати.','У книгах EPUB, FB2 і Kindle кнопки A− та A+ змінюють розмір літер, а текст розкладається на сторінки наново.','«Занотувати» (<kbd>C</kbd>): проведіть по тексту, щоб узяти цитату, або торкніться сторінки, щоб записати примітку. На телефоні досить притримати палець на слові. «Мої нотатки» (<kbd>L</kbd>) збирає все разом; звідти їх можна вивантажити у Word чи TXT або скопіювати.','Дотик до середини сторінки ховає або показує панель. Є також «Одна» чи «Розворот», місяць і повний екран (<kbd>F</kbd>).','<kbd>Esc</kbd> — назад до редагування на тій самій сторінці.'],'Програма пам’ятає сторінку, на якій ви зупинилися, закладки й нотатки. Усе це зберігається лише на цьому пристрої, у цьому браузері: щоб не втратити нотатки, вивантажуйте їх у файл. Щоб закладки були й у самому документі, збережіть його.')+
     pb("Читати ввечері без втоми очей",['Натисніть місяць угорі або <kbd>N</kbd>.','Налаштування → Інтерфейс: теплі або темні сторінки, сила ефекту.','«За розкладом» — режим вмикатиметься сам, наприклад з 20:00 до 07:00.'],'Збережені файли не змінюються — тільки вигляд на екрані.')+
     pb('Зібрати один PDF з кількох',['Відкрийте перший файл.','«Файл» → «Додати PDF» — сторінки другого файлу додадуться в кінець.','Кнопками над сторінкою переставте, поверніть, дублюйте чи видаліть сторінки. Збережіть.'])}
@@ -4115,7 +4278,7 @@ addEventListener('keydown',e=>{
   if(!$('#helpm').hidden){if(e.key==='Escape'||e.key==='F1'){e.preventDefault();closeHelp()}return}
   if(e.key==='F1'){e.preventDefault();if(!anyModal()){if(reading)exitReading();openHelp()}return}
   if(e.key==='F7'){e.preventDefault();if(!anyModal())toggleSpell();return}
-  for(const id of ['#ntm','#setm','#lockm','#pwm','#newm','#svm','#hfm','#vim','#fsm','#wmm','#wmx','#updm','#scx','#wsx','#cpm','#cmpm','#btm','#stm'])if(!$(id).hidden){if(e.key==='Escape'&&!btBusy){if(id==='#svm')afterSave=null;if(id==='#pwm')pwDone(null);else $(id).hidden=true}return}
+  for(const id of ['#ntm','#setm','#lockm','#pwm','#newm','#svm','#hfm','#vim','#fsm','#wmm','#wmx','#updm','#scx','#wsx','#cpm','#cmpm','#btm','#stm','#ptm'])if(!$(id).hidden){if(e.key==='Escape'&&!btBusy){if(id==='#svm')afterSave=null;if(id==='#pwm')pwDone(null);else if(id==='#ptm')prClose();else $(id).hidden=true}return}
   if(!$('#prm').hidden){if(e.key==='Escape')$('#prm').hidden=true;return}
   if(!$('#exm').hidden){if(e.key==='Escape'){$('#exm').hidden=true;afterSave=null}return}
   if(!$('#crm').hidden){if(e.key==='Escape')closeCrop();else if(e.key==='Enter'&&C){e.preventDefault();applyCrop()}return}

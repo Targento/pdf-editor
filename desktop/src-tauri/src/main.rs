@@ -14,11 +14,14 @@
 // Записувати сторінка може лише у файли, які відкрила система або вибрав користувач у цих вікнах.
 // Нещодавні файли: програма сама веде список (recent.txt у теці налаштувань) — файли з провідника й вибрані у
 // «Зберегти як». Сторінка бачить шляхи (recent_files) і може відкрити лише файл із цього списку (open_recent).
+// Друк: сторінка показує своє вікно (принтер, двобічний режим, поля) і надсилає готові аркуші (print_start, print_page,
+// print_end у print.rs) просто на принтер.
 // Закриття: поки в документі є незбережені зміни (set_dirty), вікно не закривається одразу, а питає сторінку
 // (подія close-requested): «Зберегти», «Вийти без збереження», «Скасувати»; вийти — команда quit_app.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod files;
+mod print;
 
 use files::file_args;
 use serde::Serialize;
@@ -352,6 +355,68 @@ fn write_file(request: tauri::ipc::Request<'_>, state: tauri::State<'_, Mutex<Op
     })
 }
 
+#[derive(Serialize)]
+struct PrinterCaps {
+    duplex: bool,
+    color: bool,
+    copies: i32,
+    width: f64,
+    height: f64,
+    margins: [f64; 4],
+}
+
+/// Принтери Windows і принтер за замовчуванням.
+#[tauri::command]
+async fn printers() -> (Vec<String>, Option<String>) {
+    print::list()
+}
+
+/// Розмір аркуша, поля й можливості принтера для вибраного паперу та орієнтації.
+#[tauri::command]
+async fn print_caps(name: String, paper: i16, landscape: bool) -> Result<PrinterCaps, String> {
+    let c = print::caps(&name, &print::Setup { paper, landscape, ..Default::default() })?;
+    Ok(PrinterCaps { duplex: c.duplex, color: c.color, copies: c.copies, width: c.width, height: c.height, margins: c.margins })
+}
+
+/// Почати друк: далі print_page для кожного боку аркуша й print_end. Незавершений попередній друк скасовується.
+#[tauri::command]
+#[allow(clippy::too_many_arguments)]
+async fn print_start(
+    app: tauri::AppHandle,
+    name: String,
+    title: String,
+    paper: i16,
+    landscape: bool,
+    duplex: i16,
+    copies: i16,
+    gray: bool,
+) -> Result<(), String> {
+    let job = print::Job::start(&name, &title, &print::Setup { paper, landscape, duplex, copies, gray }, None)?;
+    *app.state::<Mutex<Option<print::Job>>>().lock().unwrap() = Some(job);
+    Ok(())
+}
+
+/// Один бік аркуша: тіло запиту — RGBA, заголовки `w` і `h` — розмір зображення.
+#[tauri::command]
+async fn print_page(request: tauri::ipc::Request<'_>, state: tauri::State<'_, Mutex<Option<print::Job>>>) -> Result<(), String> {
+    let size = |k: &str| request.headers().get(k).and_then(|v| v.to_str().ok()).and_then(|v| v.parse::<usize>().ok());
+    let (Some(w), Some(h)) = (size("w"), size("h")) else { return Err("немає розміру сторінки".into()) };
+    let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else {
+        return Err("немає даних".into());
+    };
+    state.lock().unwrap().as_mut().ok_or("друк не почато")?.page(w, h, bytes)
+}
+
+/// Завершити друк або скасувати його (abort).
+#[tauri::command]
+async fn print_end(app: tauri::AppHandle, abort: bool) -> Result<(), String> {
+    let job = app.state::<Mutex<Option<print::Job>>>().lock().unwrap().take();
+    match job {
+        Some(j) if !abort => j.finish(),
+        _ => Ok(()),
+    }
+}
+
 fn main() {
     let cwd = std::env::current_dir().unwrap_or_default();
     let first = file_args(std::env::args(), &cwd);
@@ -372,6 +437,7 @@ fn main() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(Mutex::new(Opened::default()))
+        .manage(Mutex::new(None::<print::Job>))
         .on_window_event(|window, event| {
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
                 let dirty = window.app_handle().state::<Mutex<Opened>>().lock().unwrap().dirty;
@@ -411,7 +477,12 @@ fn main() {
             recent_files,
             open_recent,
             recent_forget,
-            recent_clear
+            recent_clear,
+            printers,
+            print_caps,
+            print_start,
+            print_page,
+            print_end
         ])
         .run(tauri::generate_context!())
         .expect("не вдалося запустити «Редактор PDF»");
