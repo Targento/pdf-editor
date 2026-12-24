@@ -45,12 +45,14 @@ jobs:
 
       - name: Rust
         run: rustup toolchain install stable --profile minimal && rustup default stable
-      - name: Files from Explorer (unit tests)
+      - name: Files from Explorer, printing (unit tests)
         working-directory: desktop/src-tauri
         shell: pwsh
         run: |
           rustc --test src/files.rs -o "$env:RUNNER_TEMP/files-test.exe"; if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          & "$env:RUNNER_TEMP/files-test.exe"; exit $LASTEXITCODE
+          & "$env:RUNNER_TEMP/files-test.exe"; if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          rustc --edition 2021 --test src/print.rs -o "$env:RUNNER_TEMP/print-test.exe"; if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & "$env:RUNNER_TEMP/print-test.exe" --nocapture; exit $LASTEXITCODE
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: desktop/src-tauri -> target
