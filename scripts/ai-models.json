@@ -1,0 +1,36 @@
+[
+  {
+    "id": "background-removal",
+    "name": "Прибирання фону з фото",
+    "used": "index.html → aiOp(), лише коли користувач натисне «AI для фото»",
+    "library": "@imgly/background-removal@1.4.5",
+    "license": "власна ліцензія бібліотеки (LICENSE.md пакета), не MIT",
+    "input": "зображення, яке вибрав користувач; обробляється в браузері",
+    "output": "маска прозорості (числа 0–255), не текст і не код",
+    "source": "https://staticimgly.com/@imgly/background-removal-data/1.4.5/dist/",
+    "manifest": "resources.json",
+    "sha256": "368ca5d3dbe86c380deb37ee5834b28a3e9c08bd858c85292a5ab19d1b4764f8",
+    "check": [
+      "/onnxruntime-web/ort-wasm.wasm",
+      "/onnxruntime-web/ort-wasm-threaded.wasm",
+      "/onnxruntime-web/ort-wasm-simd.wasm",
+      "/onnxruntime-web/ort-wasm-simd.jsep.wasm",
+      "/onnxruntime-web/ort-wasm-simd-threaded.wasm",
+      "/onnxruntime-web/ort-wasm-simd-threaded.jsep.wasm",
+      "/models/medium"
+    ]
+  },
+  {
+    "id": "ocr",
+    "name": "Розпізнавання тексту",
+    "used": "index.html → getOcr()",
+    "library": "tesseract.js@5.1.1",
+    "license": "Apache-2.0",
+    "input": "зображення сторінки; обробляється в браузері",
+    "output": "текст: лише дані, показується як текст",
+    "files": {
+      "tessdata/ukr.js": "dc2a47af79d27708bc73dbc3038086bd8178b2d4b4bdfaeb4bff4ea84c732c2f",
+      "tessdata/eng.js": "5a3b43028e5c21c9399916d32c6a128b4f904fb0c209775d65d908aea881ad58"
+    }
+  }
+]
