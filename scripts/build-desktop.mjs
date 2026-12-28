@@ -1,6 +1,6 @@
 // Prepares the page for the desktop app (desktop/dist): every library is downloaded once,
 // checked and served from the app itself, so the program works without the internet.
-// Online-only on purpose: the update check (version.json) and the optional AI background removal (~40 MB model).
+// Online-only on purpose: the update check (version.json) and the optional AI background removal (~100 MB).
 // Usage: node scripts/build-desktop.mjs [--out desktop/dist]
 import { readFileSync, writeFileSync, mkdirSync, cpSync, rmSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -112,7 +112,7 @@ rep('rel="noopener">Відкрити нову версію</a>', 'rel="noopener"
 
 // 5. nothing else may still come from a CDN
 const left = [...html.matchAll(/https:\/\/(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|unpkg\.com|fonts\.googleapis\.com|fonts\.gstatic\.com)[^'"`\s)]*/g)].map(m => m[0])
-  .filter(u => !/version\.json|@imgly\/background-removal/.test(u))
+  .filter(u => !/version\.json|onnxruntime-web@/.test(u))
   .filter(u => !u.startsWith('https://cdn.jsdelivr.net/npm/${DICTS[id][1]}/')); /* dictUrl(): extra dictionaries the user adds from the catalog */
 if (left.length) fail('still loaded from a CDN: ' + left.join(', '));
 
