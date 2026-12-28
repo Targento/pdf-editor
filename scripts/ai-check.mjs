@@ -25,6 +25,9 @@ for (const [f, t] of Object.entries(shipped)) { const m = t.match(CHAT); if (m) 
 // 3. LLM05: recognition data in the repository is what was reviewed
 for (const m of models) for (const [f, h] of Object.entries(m.files || {})) if (sha(await readFile(f)) !== h) fail(`${f} differs from scripts/ai-models.json`);
 
+// 3b. LLM04: the page itself refuses a model or runtime that differs from the reviewed one
+for (const m of models.filter(m => m.source)) for (const h of [m.sha256, ...Object.values(m.runtime)]) if (!html.includes(`'${h}'`)) fail(`index.html does not check ${m.library} against ${h.slice(0, 12)}… from scripts/ai-models.json`);
+
 // 4. LLM01: rules for AI agents hold no invisible text (Unicode tags, text direction overrides, zero-width characters)
 for (const f of ['AGENTS.md', 'CLAUDE.md', 'README.md', ...(await readdir('docs')).map(f => 'docs/' + f)]) {
   const m = (await readFile(f, 'utf8')).match(/[\u{E0000}-\u{E007F}\u202A-\u202E\u2066-\u2069\u200B\u2060]/u);
@@ -57,6 +60,13 @@ if (process.argv.includes('--online')) for (const m of models.filter(m => m.sour
       const b = await get(m.source + c.hash); n++; size += b.length;
       if (sha(b) !== c.hash) fail(`${m.library}: ${k}, part ${c.hash.slice(0, 12)}… has other content`);
     }
+    for (const [u, h] of Object.entries(m.runtime)) {
+      const b = await get(u); n++; size += b.length;
+      if (sha(b) !== h) fail(`${m.library}: ${u} has changed since the review`);
+    }
+    // LLM06: the size promised on the button is the real one
+    const said = Number(html.match(/AI для фото \([^)]*~(\d+) МБ\)/)?.[1]);
+    if (!(Math.abs(said - size / 1e6) <= 5)) fail(`index.html promises ${said} MB for «AI для фото», the download is ${Math.round(size / 1e6)} MB`);
     console.log(`${m.library}: ${n} model files, ${Math.round(size / 1e6)} MB, content as reviewed`);
   } catch (e) { fail(`${m.library}: could not check the model: ${e.message}`); }
 }

@@ -3,22 +3,18 @@
     "id": "background-removal",
     "name": "Прибирання фону з фото",
     "used": "index.html → aiOp(), лише коли користувач натисне «AI для фото»",
-    "library": "@imgly/background-removal@1.4.5",
-    "license": "власна ліцензія бібліотеки (LICENSE.md пакета), не MIT",
+    "library": "onnxruntime-web@1.17.1",
+    "license": "ONNX Runtime — MIT; модель з пакета @imgly/background-removal-data@1.4.5, ліцензія в його LICENSE.md, не MIT",
     "input": "зображення, яке вибрав користувач; обробляється в браузері",
     "output": "маска прозорості (числа 0–255), не текст і не код",
     "source": "https://staticimgly.com/@imgly/background-removal-data/1.4.5/dist/",
     "manifest": "resources.json",
     "sha256": "368ca5d3dbe86c380deb37ee5834b28a3e9c08bd858c85292a5ab19d1b4764f8",
-    "check": [
-      "/onnxruntime-web/ort-wasm.wasm",
-      "/onnxruntime-web/ort-wasm-threaded.wasm",
-      "/onnxruntime-web/ort-wasm-simd.wasm",
-      "/onnxruntime-web/ort-wasm-simd.jsep.wasm",
-      "/onnxruntime-web/ort-wasm-simd-threaded.wasm",
-      "/onnxruntime-web/ort-wasm-simd-threaded.jsep.wasm",
-      "/models/medium"
-    ]
+    "check": ["/models/medium"],
+    "runtime": {
+      "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.17.1/dist/ort.wasm.min.js": "8a92d50cc9ad51a9ea62f4a44e7e73158bf8e6c2a28ad7c1f68c733e7a667ce3",
+      "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.17.1/dist/ort-wasm-simd.wasm": "0855759fb0ef86d4c64df1ccaaabead0ec402a68a658ad107cf2e3616b5fd48f"
+    }
   },
   {
     "id": "ocr",

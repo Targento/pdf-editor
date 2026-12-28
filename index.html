@@ -540,7 +540,7 @@ html.i18n-wait body{visibility:hidden}
       <div class="quick">
         <button class="btn pri" data-b="ink">Підпис / печатка на папері</button>
         <button class="btn" data-b="auto">Прибрати фон від країв</button>
-        <button class="btn" data-b="ai" title="Нейромережа для фото; потрібен інтернет">AI для фото (повільно)</button>
+        <button class="btn" data-b="ai" title="Нейромережа для фото; потрібен інтернет">AI для фото (повільно, ~100 МБ)</button>
       </div>
       <label class="chk"><input type="checkbox" id="onlyColor"><span>Лише кольорове чорнило: прибрати чорний друк і лінії</span></label>
       <div class="seg" role="radiogroup" aria-label="Інструмент">
@@ -1545,15 +1545,47 @@ bgc.addEventListener('pointerdown',e=>{
   pushU();brush(p.x,p.y,t==='erase');paintBg();let last=p;
   drag(e,ev=>{if(!B)return;const q=bgPos(ev),r=Math.max(1,brushR()),n=Math.max(1,Math.ceil(Math.hypot(q.x-last.x,q.y-last.y)/(r/3)));for(let i=1;i<=n;i++)brush(last.x+(q.x-last.x)*i/n,last.y+(q.y-last.y)*i/n,t==='erase');last=q;schedPaint()});
 });
+/* «AI for photos»: ONNX Runtime + the model, nothing else. Every byte is compared with the reviewed one (scripts/ai-models.json)
+   before it runs, so a file replaced on the server is refused. Photos stay in the browser: the worker has no reason to ask the network. */
+const AI_RT='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.17.1/dist/',AI_SRC='https://staticimgly.com/@imgly/background-removal-data/1.4.5/dist/';
+const AI_SHA={js:'8a92d50cc9ad51a9ea62f4a44e7e73158bf8e6c2a28ad7c1f68c733e7a667ce3',wasm:'0855759fb0ef86d4c64df1ccaaabead0ec402a68a658ad107cf2e3616b5fd48f',list:'368ca5d3dbe86c380deb37ee5834b28a3e9c08bd858c85292a5ab19d1b4764f8'};
+const AI_WORKER=`;let S;onmessage=async({data:d})=>{try{
+  if(d.model){const w=ort.env.wasm;w.numThreads=1;w.wasmPaths={'ort-wasm-simd.wasm':URL.createObjectURL(new Blob([d.wasm],{type:'application/wasm'}))};
+    S=await ort.InferenceSession.create(d.model,{executionProviders:['wasm']});postMessage({})}
+  else{const r=await S.run({[S.inputNames[0]]:new ort.Tensor('float32',d.px,[1,3,d.n,d.n])});postMessage({mask:r[S.outputNames[0]].data})}
+}catch(e){postMessage({err:String(e)})}}`;
+const AI_N=1024;let aiNet=null,aiBusy=false;
+async function aiGet(url,sha,tick){
+  const r=await fetch(url);if(!r.ok)throw new Error(r.status+' '+url);
+  const b=await r.arrayBuffer(),h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(x=>x.toString(16).padStart(2,'0')).join('');
+  if(h!==sha)throw Object.assign(new Error('not the reviewed file: '+url),{changed:true});
+  tick?.(b.byteLength);return b;
+}
+async function aiLoad(){
+  const m=JSON.parse(new TextDecoder().decode(await aiGet(AI_SRC+'resources.json',AI_SHA.list)))['/models/medium'],all=m.size+10550433;let got=0;
+  const tick=n=>{got+=n;if(B)msg(`Завантаження моделі: ${Math.min(100,Math.round(got/all*100))}%`)};
+  const [js,wasm,...parts]=await Promise.all([aiGet(AI_RT+'ort.wasm.min.js',AI_SHA.js),aiGet(AI_RT+'ort-wasm-simd.wasm',AI_SHA.wasm,tick),...m.chunks.map(c=>aiGet(AI_SRC+c.hash,c.hash,tick))]);
+  const model=await new Blob(parts).arrayBuffer(),u=URL.createObjectURL(new Blob([js,AI_WORKER],{type:'text/javascript'})),w=new Worker(u);
+  const ask=(d,tr)=>new Promise((ok,no)=>{w.onmessage=e=>e.data.err?no(new Error(e.data.err)):ok(e.data);w.onerror=e=>no(new Error(e.message||'worker'));w.postMessage(d,tr)});
+  try{await ask({model,wasm},[model,wasm])}catch(e){w.terminate();throw e}finally{URL.revokeObjectURL(u)}
+  return ask;
+}
 async function aiOp(){
-  msg('Завантажую нейромережу (~40 МБ, лише вперше)…');
+  if(aiBusy)return;aiBusy=true;const b=B;
   try{
-    const m=await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.4.5/+esm');
-    const blob=await new Promise(r=>B.e.orig.toBlob(r,'image/png'));
-    const res=await m.removeBackground(blob,{progress:(k,c,t)=>{if(t)msg(`Завантаження моделі: ${Math.round(c/t*100)}%`)}});
-    if(!B)return;const c=await toCanvas(res,1e5),x=document.createElement('canvas');x.width=B.W;x.height=B.H;const g=x.getContext('2d');g.drawImage(c,0,0,B.W,B.H);
-    const a=g.getImageData(0,0,B.W,B.H).data;pushU();for(let i=0;i<B.W*B.H;i++)B.alpha[i]=Math.min(B.origA[i],a[i*4+3]);paintBg();msg('Готово. Перевірте краї й доправте гумкою.');
-  }catch(err){console.error(err);msg('AI тут недоступний: браузер чи перегляд блокує завантаження моделі. Скористайтеся кнопками вище або паличкою. Для підписів AI не потрібен.')}
+    if(!aiNet)msg('Завантажую нейромережу (~100 МБ, лише вперше)…');
+    const ask=await(aiNet||=aiLoad());if(B!==b)return;
+    msg('Шукаю фон. Це може тривати до хвилини…');
+    const n=AI_N,N=n*n,c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(b.e.orig,0,0,n,n);
+    const d=g.getImageData(0,0,n,n).data,px=new Float32Array(3*N);for(let i=0;i<N;i++)for(let k=0;k<3;k++)px[k*N+i]=(d[i*4+k]-128)/256;
+    const {mask}=await ask({px,n},[px.buffer]);if(B!==b)return;
+    const q=g.createImageData(n,n);for(let i=0;i<N;i++)q.data[i*4+3]=mask[i]*255;g.putImageData(q,0,0);
+    const x=document.createElement('canvas');x.width=b.W;x.height=b.H;const xg=x.getContext('2d');xg.drawImage(c,0,0,b.W,b.H);
+    const a=xg.getImageData(0,0,b.W,b.H).data;pushU();for(let i=0;i<b.W*b.H;i++)b.alpha[i]=Math.min(b.origA[i],a[i*4+3]);paintBg();msg('Готово. Перевірте краї й доправте гумкою.');
+  }catch(err){
+    aiNet=null;console.warn(err);if(B!==b)return;
+    msg(err.changed?'Файли нейромережі на сервері відрізняються від перевірених, тому програма їх не запустила. Скористайтеся кнопками вище або паличкою.':'AI тут недоступний: браузер чи перегляд блокує завантаження моделі. Скористайтеся кнопками вище або паличкою. Для підписів AI не потрібен.');
+  }finally{aiBusy=false}
 }
 async function applyBg(){
   const {W,H,alpha,o,e}=B;let x0=0,y0=0,x1=W-1,y1=H-1;
@@ -3633,7 +3665,7 @@ function helpHtml(t){
     pb('Змінити мову інтерфейсу',['Шестерня вгорі → «Мова й правопис».','Виберіть українську, англійську або російську — інтерфейс зміниться одразу.'],'Текст ваших документів не перекладається.')+
     pb('Виправити текст у самому документі (скан чи PDF)',['Відкрийте вкладку «Редагувати».','Натисніть «Розпізнати» — програма знайде рядки тексту на сторінці (перший раз завантажує словники, ~7 МБ).','Клацніть потрібний рядок і змініть текст. Старий текст накривається, новий вписується тим самим розміром.','Для заміни слова в усьому документі скористайтеся полями «Знайти» та «Замінити всі» на панелі праворуч. Там же — «Розпізнати всі сторінки» і «Копіювати весь текст».'],'Якщо скан має «прихований» текстовий шар іншої програми з помилками, програма сама розпізнає сторінку заново. Примусово — Налаштування → Документ і файли.')+
     pb('Прибрати чи приховати фрагмент',['Інструмент «Замазка» (<kbd>W</kbd>) — накрити білим прямокутником.','Або вкладка «Редагувати» → «Область» (<kbd>A</kbd>): виділіть фрагмент і виберіть «Стерти», «Вирізати в окремий об’єкт», «Копіювати в окремий об’єкт» чи «Розпізнати текст тут».','Щоб прихований текст точно не залишився у файлі, зберігайте у форматі «PDF без прихованого вмісту».'])+
-    pb('Вставити картинку чи печатку з прозорим фоном',['«Зображення» (<kbd>I</kbd>), перетягування файлу або <kbd>Ctrl</kbd>+<kbd>V</kbd>.','Виберіть картинку і натисніть «Прибрати фон…» на панелі праворуч.','«Прибрати фон від країв» — для однотонного тла, «Підпис / печатка на папері» — для сканів, «AI для фото» — для складних фото (повільно, потрібен інтернет).','Паличкою, гумкою чи «Відновити» доправте вручну й натисніть «Застосувати».'])+
+    pb('Вставити картинку чи печатку з прозорим фоном',['«Зображення» (<kbd>I</kbd>), перетягування файлу або <kbd>Ctrl</kbd>+<kbd>V</kbd>.','Виберіть картинку і натисніть «Прибрати фон…» на панелі праворуч.','«Прибрати фон від країв» — для однотонного тла, «Підпис / печатка на папері» — для сканів, «AI для фото» — для складних фото (повільно; уперше завантажує ~100 МБ).','Паличкою, гумкою чи «Відновити» доправте вручну й натисніть «Застосувати».'])+
     pb('Позначити, підкреслити, намалювати',['Вкладка «Малювання».','Перо (<kbd>P</kbd>), маркер (<kbd>H</kbd>), лінія (<kbd>L</kbd>), стрілка (<kbd>G</kbd>), рамка (<kbd>R</kbd>), еліпс (<kbd>E</kbd>).','Shift під час малювання лінії чи стрілки тримає кут кроком 15°.','Гумка (<kbd>X</kbd>) стирає малюнки й фігури; підписи й текст не чіпає.'])+
     pb('Заповнити PDF-форму',['Відкрийте PDF із полями (заява, анкета, бланк). Поля підсвітяться блакитним.','Клацніть у поле й пишіть; <kbd>Tab</kbd> — до наступного поля.','Галочки й перемикачі ставляться клацанням, списки — вибором.','Поверх поля можна поставити підпис: він лягає над полем.','Збережіть (<kbd>Ctrl</kbd>+<kbd>S</kbd>): значення запишуться в поля, і файл лишиться формою.']),
     pb('Додати або прибрати водяний знак',['Вкладка «Редагувати» → «Водяний знак».','Щоб додати: напишіть текст («КОПІЯ», «ЗРАЗОК», «ЧЕРНЕТКА»), виберіть шрифт, розмір, колір, прозорість і напрям, «Застосувати». Знак з’явиться на всіх сторінках.','Щоб змінити чи прибрати свій знак, відкрийте «Водяний знак» ще раз.','Щоб прибрати водяний знак, який уже є в документі (наприклад, «ЗРАЗОК»), натисніть «Знайти й прибрати», позначте знайдене — видно, якою стане сторінка, — і «Прибрати». Далі з документом працюєте як зі звичайним: редагуєте, підписуєте, зберігаєте.'],'Прибираються написи й знаки, які лежать у PDF окремо від тексту. Якщо знак — частина скану чи фото, накрийте його «Замазкою».')+
