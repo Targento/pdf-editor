@@ -1592,4 +1592,7 @@ self.PDFED_I18N.en = {
 "Кілька PDF-форм в одному документі зберігають кожна свої шрифти полів.": "Several PDF forms in one document each keep their own field fonts.",
 "Шукаю фон. Це може тривати до хвилини…": "Looking for the background. This can take up to a minute…",
 "Файли нейромережі на сервері відрізняються від перевірених, тому програма їх не запустила. Скористайтеся кнопками вище або паличкою.": "The neural network files on the server differ from the reviewed ones, so the program did not run them. Use the buttons above or the wand.",
+"Перед кожним випуском редактор перевіряється за OWASP AI: нейромережі звіряються з перевіреними, а текст, розпізнаний на сторінці, лишається лише текстом.": "Before every release the editor is reviewed against OWASP AI: the neural networks are compared with the reviewed ones, and text recognised on a page stays only text.",
+"«AI для фото» звіряє вміст нейромережі з перевіреним і не запускає змінений файл.": "“AI for photos” compares the neural network with the reviewed one and does not run a changed file.",
+"«AI для фото» знову працює, а кнопка показує справжній розмір завантаження: близько 100 МБ, а не 40.": "“AI for photos” works again, and the button shows the real download size: about 100 MB, not 40.",
 };
