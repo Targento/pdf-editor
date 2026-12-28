@@ -31,3 +31,6 @@ jobs:
         run: cargo tree --manifest-path desktop/src-tauri/Cargo.toml --target x86_64-pc-windows-msvc --edges normal --prefix none > "$RUNNER_TEMP/crates.txt"
       - name: Ask osv.dev
         run: node scripts/audit-libs.mjs --list --crates "$RUNNER_TEMP/crates.txt"
+      - name: OWASP AI, the neural network on its server is the reviewed one
+        if: ${{ !cancelled() }}
+        run: node scripts/ai-check.mjs --online

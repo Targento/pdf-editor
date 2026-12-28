@@ -9,10 +9,11 @@
   },
   "scripts": {
     "start": "node scripts/serve.mjs . 4173",
-    "check": "node tests/static-check.mjs",
+    "check": "node tests/static-check.mjs && node scripts/ai-check.mjs",
     "test": "playwright test",
     "test:smoke": "playwright test --grep @smoke",
     "build": "node scripts/build-site.mjs",
+    "audit:ai": "node scripts/ai-check.mjs --online",
     "audit:libs": "node scripts/audit-libs.mjs",
     "bump": "node scripts/bump.mjs"
   },
