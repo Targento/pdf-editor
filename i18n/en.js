@@ -448,6 +448,7 @@ self.PDFED_I18N.en = {
 "Не вдалося розпізнати:": "Could not recognize:",
 "Не вдалося розпізнати: {0}": "Could not recognize: {0}",
 "Не вдалося розпізнати: {0}. Перевірте інтернет і спробуйте ще раз.": "Could not recognize: {0}. Check the internet connection and try again.",
+"Файли модуля розпізнавання на сервері відрізняються від перевірених, тому програма їх не запустила.": "The recognition module files on the server differ from the reviewed ones, so the program did not run them.",
 "не завантажився модуль розпізнавання": "the recognition module did not load",
 "не завантажився переклад": "the translation did not load",
 "невідомий формат відповіді": "unknown response format",
@@ -1593,6 +1594,8 @@ self.PDFED_I18N.en = {
 "Шукаю фон. Це може тривати до хвилини…": "Looking for the background. This can take up to a minute…",
 "Файли нейромережі на сервері відрізняються від перевірених, тому програма їх не запустила. Скористайтеся кнопками вище або паличкою.": "The neural network files on the server differ from the reviewed ones, so the program did not run them. Use the buttons above or the wand.",
 "Перед кожним випуском редактор перевіряється за OWASP AI: нейромережі звіряються з перевіреними, а текст, розпізнаний на сторінці, лишається лише текстом.": "Before every release the editor is reviewed against OWASP AI: the neural networks are compared with the reviewed ones, and text recognised on a page stays only text.",
+"Розпізнавання тексту звіряє вміст свого модуля з перевіреним і не запускає змінений файл.": "Text recognition compares its module with the reviewed one and does not run a changed file.",
+"«AI для фото»: якщо файл нейромережі не завантажився або змінений, пояснення лишається на екрані, а решта завантажень зупиняється.": "“AI for photos”: if a neural network file did not load or was changed, the explanation stays on the screen and the other downloads stop.",
 "«AI для фото» звіряє вміст нейромережі з перевіреним і не запускає змінений файл.": "“AI for photos” compares the neural network with the reviewed one and does not run a changed file.",
 "«AI для фото» знову працює, а кнопка показує справжній розмір завантаження: близько 100 МБ, а не 40.": "“AI for photos” works again, and the button shows the real download size: about 100 MB, not 40.",
 };

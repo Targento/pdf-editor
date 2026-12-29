@@ -12,10 +12,6 @@ const arg = k => { const i = process.argv.indexOf(k); return i > 0 ? process.arg
 const OUT = resolve(arg('--out') || join(ROOT, 'desktop/dist'));
 const fail = m => { console.error('build-desktop: ' + m); process.exit(1); };
 
-const TESS = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/';
-const CORE = 'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1/';
-const CORE_FILES = ['tesseract-core-simd-lstm.wasm.js', 'tesseract-core-lstm.wasm.js', 'tesseract-core-simd.wasm.js', 'tesseract-core.wasm.js'];
-
 async function get(url) {
   // CI runners sometimes lose DNS for a while (getaddrinfo ENOTFOUND): retry for about a minute
   for (let i = 0; i < 6; i++) {
@@ -49,12 +45,9 @@ for (const m of [...html.matchAll(/<script( type="module")? src="(https:\/\/[^"]
 
 // 2. OCR engine: main script, worker and the WebAssembly core
 const rep = (a, b) => { if (!html.includes(a)) fail('pattern not found: ' + a); html = html.split(a).join(b); };
-await vendor(TESS + 'tesseract.min.js', 'tesseract/tesseract.min.js');
-await vendor(TESS + 'worker.min.js', 'tesseract/worker.min.js');
-for (const f of CORE_FILES) await vendor(CORE + f, 'tesseract-core/' + f);
-rep(`loadScript('${TESS}tesseract.min.js')`, `loadScript('vendor/tesseract/tesseract.min.js')`);
-rep(`importScripts('${TESS}worker.min.js');`, "importScripts(${JSON.stringify(new URL('vendor/tesseract/worker.min.js',document.baseURI).href)});");
-rep(`cacheMethod:'none',`, `cacheMethod:'none',corePath:new URL('vendor/tesseract-core',document.baseURI).href,`);
+const ocr = [...html.matchAll(/\['(https:\/\/cdn\.jsdelivr\.net\/npm\/(tesseract\.js[^']+))','([0-9a-f]{64})'\]/g)];
+if (ocr.length !== 4) fail('OCR_SHA: expected 4 files, found ' + ocr.length);
+for (const [, u, rel, hex] of ocr) rep(`'${u}'`, `'${await vendor(u, rel, 'sha256-' + Buffer.from(hex, 'hex').toString('base64'))}'`);
 
 // 2b. spelling: the Hunspell engine and the three default dictionaries (with their licenses) go inside;
 //     the other dictionaries of the catalog stay downloadable on demand, as on the web
