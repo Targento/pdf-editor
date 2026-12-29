@@ -4,6 +4,7 @@ import { PDFDocument } from 'pdf-lib';
 
 const CDN = /cdn\.jsdelivr\.net\/npm\/tesseract\.js/;
 const CHANGED = 'відрізняються від перевірених';
+const REFUSED = /відрізняються від перевірених|^Error$/; // Firefox reports a logged Error object without its message
 
 // a scan made here: the text is only a picture
 async function openScan(app) {
@@ -26,7 +27,7 @@ async function expectText(app) {
 }
 
 test.describe('changed files', () => {
-  test.use({ expectedConsole: /відрізняються від перевірених/ });
+  test.use({ expectedConsole: REFUSED });
   for (const f of ['tesseract.min.js', 'worker.min.js', 'tesseract-core']) {
     test(`a changed ${f} is refused: nothing runs`, async ({ app }) => {
       let hit = 0;
@@ -53,7 +54,7 @@ test('the reviewed files read a scan, each is downloaded once', async ({ app }) 
 
 // Claude allows the artifact only its own files
 test.describe('inside Claude', () => {
-  test.use({ expectedConsole: /відрізняються від перевірених|ERR_FAILED|CORS/ });
+  test.use({ expectedConsole: new RegExp(REFUSED.source + '|ERR_FAILED|CORS') });
   for (const changed of [false, true]) test(changed ? 'its own changed copy is refused too' : 'the artifact reads with its own copy', async ({ app }) => {
     test.setTimeout(120_000);
     await app.addInitScript(() => { window.claude = { use: async () => null }; });
