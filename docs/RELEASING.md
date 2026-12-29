@@ -23,7 +23,7 @@
 2. Гілка `release/X.Y.Z`: `npm run bump -- X.Y.Z` (оновить `index.html`, `version.json`, `CHANGELOG.md`, `package.json`), перевірка за OWASP AI з новим розділом у `docs/OWASP-AI.md` і `npm run audit:ai`, PR, зелений CI, злиття.
 3. **З дозволу власника**: `git tag vX.Y.Z origin/main && git push origin vX.Y.Z`.
 4. Дочекатися зеленого Release. Прод: https://targento.github.io/pdf-editor/ — у Допомозі має бути нова версія. Якщо smoke каже, що сайт віддає стару, запустити **Deploy** вручну з порожнім `prod_ref`.
-5. Claude оновлює артефакт (дзеркало) файлом `index.html` з тегу.
+5. Claude оновлює артефакт (дзеркало) файлом `index.html` з тегу. Для розпізнавання там мають лежати чотири файли з `OCR_SHA` у `vendor/tesseract.js…`: інші сервери артефакту недоступні.
 
 Користувачі старої версії побачать червону крапку на «?» і повідомлення про оновлення (перевірка раз на добу через jsDelivr `@main/version.json`; Deploy оновлює цей кеш, щойно версія з `main` з'явилася в проді).
 

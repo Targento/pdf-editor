@@ -1999,17 +1999,30 @@ async function nativeLines(p){
       else{l={...q};L.push(l)}}}
   return L.filter(l=>l.s.trim()).map(l=>({x:r1(l.x),y:r1(l.b-l.h*.82),w:r1(l.w),h:r1(l.h*1.08),size:r1(l.h),text:l.s.trim()}));
 }
+const OCR_CHANGED='Файли модуля розпізнавання на сервері відрізняються від перевірених, тому програма їх не запустила.';
 let ocrP=null,ocrLabel='',ocrBusy=false,findQ='',replQ='';
 const loadScript=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('не завантажився модуль розпізнавання'));document.head.append(s)});
 const OST={'loading tesseract core':'Завантажую модуль розпізнавання…','initializing tesseract':'Запускаю модуль розпізнавання…','loading language traineddata':'Завантажую мовні дані (укр + англ)…','initializing api':'Готую розпізнавання…'};
+/* Tesseract: every file is compared with the reviewed one (scripts/ai-models.json) before it runs. The Claude artifact may not
+   fetch from other hosts, so it carries its own copy in vendor/, compared the same way. */
+const OCR_SHA={main:['https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js','a8e29918d098b2b06e1012bdaeffb4aec0445c5d5654709023e0bd1f442a80e8'],worker:['https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js','aca1229639fc9907d86f96e825955a2b7c5716d17f3bc3acd71f9c7ab66181fc'],
+  simd:['https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1/tesseract-core-simd-lstm.wasm.js','ce20eda9533cbed1e6c2b4276fbae1e0adc61b6754b5513084be601787b457cf'],plain:['https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1/tesseract-core-lstm.wasm.js','8f04aa0cc81e7bde33f80e92fa01a7a665f0b4884d098acf5de9c7104a11dfaa']};
+const WASM_SIMD=()=>WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11]));
+async function ocrGet(k){
+  const [u,sha]=OCR_SHA[k],get=x=>aiGet(new URL(x,document.baseURI).href,sha);
+  try{return await get(u).catch(e=>{if(e.changed||CHANNEL!=='claude')throw e;return get(u.replace(/^.*\/npm\//,'vendor/'))})}
+  catch(e){console.warn(e);throw e.changed?Object.assign(new Error(OCR_CHANGED),{changed:true}):new Error('не завантажився модуль розпізнавання')}
+}
 function getOcr(){
-  ocrP??=(async()=>{if(!window.Tesseract)await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
+  ocrP??=(async()=>{busy(true,OST['loading tesseract core']);
+    const [main,worker,core]=await Promise.all(['main','worker',WASM_SIMD()?'simd':'plain'].map(ocrGet));
+    if(!window.Tesseract){const s=document.createElement('script');s.textContent=new TextDecoder().decode(main);document.head.append(s);s.remove()}
     /* language data ships with the page as tessdata/<lang>.js (base64 of <lang>.traineddata.gz); the worker serves it to Tesseract in place of a download */
     const base=new URL('tessdata/',document.baseURI).href;
-    const src=`const F=self.fetch.bind(self);self.fetch=(u,o)=>{u=String(u);const m=u.match(/\\/(ukr|eng)\\.traineddata\\.gz$/);if(m){importScripts(${JSON.stringify(base).replace(/[<>\u2028\u2029]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'))}+m[1]+'.js');const s=atob(self.TD[m[1]]);delete self.TD[m[1]];const b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return Promise.resolve(new Response(b))}return F(u,o)};importScripts('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js');`;
-    const workerPath=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
+    const src=`const F=self.fetch.bind(self);self.fetch=(u,o)=>{u=String(u);const m=u.match(/\\/(ukr|eng)\\.traineddata\\.gz$/);if(m){importScripts(${JSON.stringify(base).replace(/[<>\u2028\u2029]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'))}+m[1]+'.js');const s=atob(self.TD[m[1]]);delete self.TD[m[1]];const b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return Promise.resolve(new Response(b))}return F(u,o)};\n`;
+    const workerPath=URL.createObjectURL(new Blob([src,core,'\n;\n',worker],{type:'text/javascript'})); /* the core is already there, so the worker downloads no code */
     return Tesseract.createWorker(['ukr','eng'],1,{workerPath,workerBlobURL:false,langPath:base.replace(/\/$/,''),cacheMethod:'none',
-      logger:m=>{if(m.status==='recognizing text')busy(true,`${ocrLabel}: ${Math.round(m.progress*100)}%`);else if(OST[m.status])busy(true,OST[m.status])}})})();
+      logger:m=>{if(m.status==='recognizing text')busy(true,`${ocrLabel}: ${Math.round(m.progress*100)}%`);else if(OST[m.status])busy(true,OST[m.status])}}).finally(()=>URL.revokeObjectURL(workerPath))})();
   return ocrP.catch(e=>{ocrP=null;throw e});
 }
 /* An invisible text layer (render mode 3 or 7) on a page is someone else's OCR of a scan, often poor
@@ -2038,7 +2051,7 @@ async function recognize(list,quiet){
     lastOcr=`Готово: ${total} рядків на ${list.length} стор. Клацайте рядки на сторінці, щоб змінити їх.`;
     if(!quiet){if(mode!=='edit')setMode('edit');else setTool('edit');toast(lastOcr,5000)}
     return true;
-  }catch(e){console.error(e);lastOcr='Не вдалося розпізнати: '+(e.message||e)+'. Перевірте інтернет і спробуйте ще раз.';toast(lastOcr,7000);if(!quiet)renderProps();return false}
+  }catch(e){console.error(e);lastOcr=e.changed?OCR_CHANGED:'Не вдалося розпізнати: '+(e.message||e)+'. Перевірте інтернет і спробуйте ще раз.';toast(lastOcr,7000);if(!quiet)renderProps();return false}
   finally{ocrBusy=false;busy(false)}
 }
 async function ensureText(list){const need=list.filter(p=>!(p.lines&&p.linesRot===tot(p)));if(need.length&&!(await recognize(need,true)))throw new Error('текст не розпізнано')}
@@ -2079,7 +2092,7 @@ async function areaAct(a){
   const p=pageById(s.pid);if(!p)return;
   if(a==='ocr'){ocrLabel='Розпізнаю область';busy(true,ocrLabel+'…');
     try{const ls=await ocrPage(p,s);snap();const keep=p.lines&&p.linesRot===tot(p)?p.lines.filter(l=>!(l.x<s.x+s.w&&l.x+l.w>s.x&&l.y<s.y+s.h&&l.y+l.h>s.y)):[];p.lines=keep.concat(ls);p.linesRot=tot(p);areaSel=null;setTool('edit');toast(`Знайдено рядків: ${ls.length}. Клацніть рядок, щоб змінити його.`,5000)}
-    catch(e){console.error(e);toast('Не вдалося розпізнати: '+(e.message||e),6000)}finally{busy(false)}return}
+    catch(e){console.error(e);toast(e.changed?OCR_CHANGED:'Не вдалося розпізнати: '+(e.message||e),6000)}finally{busy(false)}return}
   busy(true,'Обробляю область…');
   try{
     const S=3,cv=await pageHi(p),paper=pixStats(cv,S,s,true).paper;snap();
@@ -3556,13 +3569,14 @@ function toggleEye(){const on=!eyeOn();if(prefs.eye==='auto')prefs.eyeOv={v:on,u
 $('#bEye').onclick=toggleEye;applyEye();setInterval(applyEye,60000);
 
 /* ---------- help: about, user guide, buttons, keys, settings, version & updates ---------- */
-const APP_VERSION='1.14.1',APP_DATE='2026-12-28';
+const APP_VERSION='1.14.2',APP_DATE='2026-12-29';
 const REPO='Targento/pdf-editor',HOME_URL='https://targento.github.io/pdf-editor/';
 /* jsDelivr is the only update source the page's security policy allows; it mirrors the GitHub repository */
 const UPDATE_URL=`https://cdn.jsdelivr.net/gh/${REPO}@main/version.json`;
 /* the Windows program (Tauri) updates itself: latest.json of the newest GitHub Release, installer checked by its signature */
 const TAURI=window.__TAURI__?.core?.invoke?window.__TAURI__.core:null;
 const CHANGES=[
+  ['1.14.2','2026-12-29',['Розпізнавання тексту звіряє вміст свого модуля з перевіреним і не запускає змінений файл.','«AI для фото»: якщо файл нейромережі не завантажився або змінений, пояснення лишається на екрані, а решта завантажень зупиняється.']],
   ['1.14.1','2026-12-28',['Перед кожним випуском редактор перевіряється за OWASP AI: нейромережі звіряються з перевіреними, а текст, розпізнаний на сторінці, лишається лише текстом.','«AI для фото» звіряє вміст нейромережі з перевіреним і не запускає змінений файл.','«AI для фото» знову працює, а кнопка показує справжній розмір завантаження: близько 100 МБ, а не 40.']],
   ['1.14.0','2026-12-24',['«Комплект» (вкладка «Файл»): з кількох файлів (PDF, Word, книги, зображення) складається один PDF. На початку зміст із клікабельними рядками, далі наскрізна нумерація сторінок і закладка на кожен документ. Можна змінити порядок і назви, вибрати місце номера й перший номер.','Номер сторінки в комплекті не лягає на текст: якщо місце зайняте, він стає в інший вільний кут, а на сторінці без вільного місця додається смужка паперу.','Про файли з електронним підписом комплект попереджає й просить підтвердження, бо в об’єднаному файлі такий підпис не діє.','Під час збереження PDF посилання всередині документа ведуть на потрібну сторінку, а приховані шари лишаються прихованими.','Кілька PDF-форм в одному документі зберігають кожна свої шрифти полів.']],
   ['1.13.0','2026-12-24',['Нове вікно друку з переглядом аркуша: двобічний друк із вибором довгого чи короткого краю, розмір («Вмістити», «Зменшити завеликі», «Справжній», свій відсоток), папір, орієнтація, кілька сторінок на аркуші, брошура.','Відступ для зшивання: на зворотному боці він сам переходить на потрібний край.','Програма для Windows друкує одразу на вибраний принтер, без вікна браузера.']],
