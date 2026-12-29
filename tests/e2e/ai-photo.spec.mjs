@@ -31,10 +31,14 @@ for (const [what, broken] of [['list of parts', /resources\.json$/], ['part of t
       if (parts++) return; // one replaced part of the right size is enough; the others stay unanswered
       await r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*' }, body: broken.source.includes('json') ? '{"/models/medium":{"size":1,"chunks":[]}}' : Buffer.alloc(4194304, 7) });
     });
+    // the runtime arrives after the refusal: it must not write a progress over the explanation
+    let late; const arrived = new Promise(r => { late = r; });
+    await app.route(/ort-wasm-simd\.wasm$/, async r => { await new Promise(t => setTimeout(t, 2000)); await r.continue().catch(() => {}); setTimeout(late, 2000); });
     await openPhoto(app);
     await app.evaluate(() => { window.__workers = 0; const W = window.Worker; window.Worker = class extends W { constructor(...a) { super(...a); window.__workers++; } }; });
     await app.locator('#bgm [data-b=ai]').click();
     await expect(app.locator('#bgMsg')).toContainText('відрізняються від перевірених', { timeout: 30_000 });
+    if (broken.source.includes('64')) { await arrived; await expect(app.locator('#bgMsg')).toContainText('відрізняються від перевірених'); }
     expect(await app.evaluate(() => window.__workers)).toBe(0);
     expect(await alphaAt(app, .5, .5)).toBe(255);
   });
