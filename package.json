@@ -18,7 +18,7 @@
     "bump": "node scripts/bump.mjs"
   },
   "devDependencies": {
-    "@playwright/test": "^1.66.0",
+    "@playwright/test": "^1.66.1",
     "acorn": "^8.19.2",
     "pdf-lib": "1.17.1"
   },
