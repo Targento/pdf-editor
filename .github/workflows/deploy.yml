@@ -75,7 +75,7 @@ jobs:
           echo "prod=$(ver _site/version.json)" >> "$GITHUB_OUTPUT"
           echo "staging=$(ver _site/staging/version.json)" >> "$GITHUB_OUTPUT"
       - uses: actions/configure-pages@v6
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v5
         with: { path: _site }
 
   deploy:
